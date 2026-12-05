@@ -70,6 +70,12 @@ export function validateEnvironment(
         "CSP_ENFORCE is not enabled; Content-Security-Policy-Report-Only mode active."
       );
     }
+
+    if (env.JUDGE_DEMO_ENABLED === "true") {
+      warnings.push(
+        "JUDGE_DEMO_ENABLED=true is active in production; ensure it is disabled after hackathon evaluation."
+      );
+    }
   }
 
   return {

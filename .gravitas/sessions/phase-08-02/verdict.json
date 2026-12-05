@@ -1,0 +1,11 @@
+{
+  "task_id": "phase-08-02",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T17:59:30+05:30",
+  "evidence": [
+    "POST /api/auth/judge-demo enforces Origin/CSRF, rate limiting, JUDGE_DEMO_ENABLED==='true', and mints a single-use 30s token consumed atomically by Auth.js Credentials provider 'judge-demo' for user.isDemo && role==='judge_demo'",
+    "Demo safety locks enforced across Auth.js signIn OAuth guard, /api/integrations/github, /api/settings, /api/settings/2fa/*, /api/auth/{forgot,reset}-password, /api/onboarding, and /api/evidence DELETE on seededDemo artifacts",
+    "AuthView renders 'Explore as Judge' cleanly in Luxury Editorial palette with shared-workspace notice; AppShell renders persistent JUDGE DEMO MODE indicator and Reset Demo confirmation dialog",
+    "npx tsc --noEmit && npm run lint && npm run build passed (42/42 routes)"
+  ]
+}

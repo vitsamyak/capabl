@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { encryptSecret } from "@/lib/security/crypto";
+import { demoForbiddenResponse, isDemoUser } from "@/lib/security/demo-guard";
 import {
   invalidOriginResponse,
   validateRequestOrigin,
@@ -25,12 +26,20 @@ export async function POST(req: Request) {
     select: {
       id: true,
       email: true,
+      isDemo: true,
+      role: true,
       twoFactorEnabled: true,
     },
   });
 
   if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
+  }
+
+  if (isDemoUser(user) || isDemoUser(session.user)) {
+    return demoForbiddenResponse(
+      "Two-factor authentication cannot be configured on the Judge Demo account."
+    );
   }
 
   if (user.twoFactorEnabled) {

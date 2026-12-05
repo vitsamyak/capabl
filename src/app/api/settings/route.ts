@@ -4,6 +4,10 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import {
+  demoForbiddenResponse,
+  isDemoUser,
+} from "@/lib/security/demo-guard";
+import {
   invalidOriginResponse,
   validateRequestOrigin,
 } from "@/lib/security/request-origin";
@@ -78,6 +82,27 @@ export async function PATCH(req: Request) {
       twoFactorEnabled,
       ...profileFields
     } = parsed.data;
+
+    const actorState = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { isDemo: true, role: true },
+    });
+    if (isDemoUser(session.user) || isDemoUser(actorState)) {
+      const restrictedAttempt =
+        profileFields.name !== undefined ||
+        profileFields.bio !== undefined ||
+        profileFields.image !== undefined ||
+        profileFields.isPublic !== undefined ||
+        publicHandle !== undefined ||
+        newPassword !== undefined ||
+        currentPassword !== undefined ||
+        typeof twoFactorEnabled === "boolean";
+      if (restrictedAttempt) {
+        return demoForbiddenResponse(
+          "Demo account identity, public handle, password, and 2FA settings cannot be modified."
+        );
+      }
+    }
 
     if (typeof twoFactorEnabled === "boolean") {
       const twoFactorState = await db.user.findUnique({

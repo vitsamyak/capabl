@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/security/crypto";
+import { demoForbiddenResponse, isDemoUser } from "@/lib/security/demo-guard";
 import {
   invalidOriginResponse,
   validateRequestOrigin,
@@ -36,6 +37,8 @@ export async function POST(req: Request) {
       where: { id: session.user.id },
       select: {
         id: true,
+        isDemo: true,
+        role: true,
         passwordHash: true,
         twoFactorEnabled: true,
         twoFactorSecretEnc: true,
@@ -43,6 +46,12 @@ export async function POST(req: Request) {
         twoFactorBackupHashes: true,
       },
     });
+
+    if (isDemoUser(user) || isDemoUser(session.user)) {
+      return demoForbiddenResponse(
+        "Two-factor authentication settings cannot be modified on the Judge Demo account."
+      );
+    }
 
     if (!user || !user.twoFactorEnabled || !user.twoFactorSecretEnc) {
       return NextResponse.json(

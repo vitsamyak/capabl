@@ -20,6 +20,7 @@ export default async function WorkspaceLayout({
       name: true,
       email: true,
       targetRole: true,
+      isDemo: true,
       digitalTwins: {
         orderBy: { updatedAt: "desc" },
         take: 1,
@@ -36,6 +37,7 @@ export default async function WorkspaceLayout({
           email: user?.email ?? session.user.email,
           targetRole: user?.targetRole ?? "Senior Full-Stack Engineer",
           readinessScore: user?.digitalTwins[0]?.readinessScore ?? 0,
+          isDemo: Boolean(user?.isDemo || session.user.isDemo),
         }}
       >
         {children}

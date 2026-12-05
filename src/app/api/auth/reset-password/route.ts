@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { demoForbiddenResponse } from "@/lib/security/demo-guard";
 import {
   enforceRateLimit,
   RATE_LIMIT_POLICIES,
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
         userId: true,
         expiresAt: true,
         usedAt: true,
+        user: { select: { isDemo: true } },
       },
     });
 
@@ -60,6 +62,12 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Reset link is invalid or has expired." },
         { status: 400 }
+      );
+    }
+
+    if (record.user?.isDemo) {
+      return demoForbiddenResponse(
+        "Password reset is disabled for the Judge Demo account."
       );
     }
 

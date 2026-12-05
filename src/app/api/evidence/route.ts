@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
+import { demoForbiddenResponse } from "@/lib/security/demo-guard";
 import { evidenceCreateSchema } from "@/lib/validation";
 
 const ARTIFACT_SELECT = {
@@ -104,13 +105,23 @@ export async function DELETE(req: Request) {
 
   const existing = await db.evidenceArtifact.findFirst({
     where: { id, userId: session.user.id },
-    select: { id: true },
+    select: { id: true, metadata: true },
   });
 
   if (!existing) {
     return NextResponse.json(
       { error: "Evidence artifact not found" },
       { status: 404 }
+    );
+  }
+
+  const meta =
+    existing.metadata && typeof existing.metadata === "object"
+      ? (existing.metadata as Record<string, unknown>)
+      : null;
+  if (meta?.seededDemo === true) {
+    return demoForbiddenResponse(
+      "Canonical Judge Demo evidence records cannot be deleted. Use Reset Demo Data to restore initial state."
     );
   }
 

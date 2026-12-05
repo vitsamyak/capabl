@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: phase_7_awaiting_human_verification
+status: phase_8_awaiting_human_verification
 progress:
-  total_phases: 7
+  total_phases: 8
   completed_phases: 5
-  total_plans: 24
-  completed_plans: 22
-  percent: 92
+  total_plans: 27
+  completed_plans: 24
+  percent: 89
 ---
 
 # Project State
@@ -16,23 +16,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Transform unverified potential into measurable, artifact-linked proof of engineering and professional capability.
-**Current focus:** **Phase 7 Waves 1–5 complete & verified (`22/24` total plans done).** Currently paused at **Wave 6 (`07-06`) blocking human visual verification checkpoint** covering pending `04-03` (`/assessments`), self-hosted Monaco (`/public/monaco/vs`), Report-Only CSP browser check, and Phase 7 Password Reset + TOTP 2FA flows (external hosted `SANDBOX_API_URL` service deployment remains `UNVERIFIED_IN_PROD`).
+**Current focus:** **Phase 8 (Judge Demo Access System) Waves 1–3 automated & live E2E complete (`24/27` total plans done).** Currently paused at the **blocking human visual verification checkpoint** (`08-03`, `07-06`, and pending `04-03`).
 
 ## Current Position
 
-Phase: 7 of 7 (Production Hardening & Launch Readiness — Wave 6 Human Gate)
-Plan: 5 of 6 executed (`07-01..05` PASS locally; `07-06` automated/E2E complete, human checkpoint open)
-Status: Awaiting human visual verification (`04-03` + `07-06`)
-Last activity: 2026-12-05 — Completed Phase 7 Waves 1–5 (`07-01..05`) + Wave 6 Task 1 automated/live DB E2E audit (`07-VERIFICATION.md`)
+Phase: 8 of 8 (Judge Demo Access System — Visual Gate)
+Plan: 2 of 3 complete (`08-01..02` PASS; `08-03` automated/E2E PASS, awaiting human visual check)
+Status: Awaiting human visual verification (`08-03`, `07-06`, `04-03`)
+Last activity: 2026-12-05 — Completed Phase 8 implementation (`08-01..03`) + full `91/91` test suite + live PostgreSQL E2E
 
-Progress: [█████████░] 92%
+Progress: [█████████░] 89%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 22 (`01-01..02`, `02-01..03`, `03-01..03`, `04-01..02`, `04-04`, `05-01..03`, `06-01..03`, `07-01..05`)
+- Total plans completed: 24 (`01-01..02`, `02-01..03`, `03-01..03`, `04-01..02`, `04-04`, `05-01..03`, `06-01..03`, `07-01..05`, `08-01..02`)
 - Average duration: ~7 min
-- Total execution time: ~2.1 hours
+- Total execution time: ~2.4 hours
 
 **By Phase:**
 
@@ -45,6 +45,7 @@ Progress: [█████████░] 92%
 | 5. AI Interview & Career Analytics | 3/3 | 14m | 5m |
 | 6. Career Roadmap & Continuous Loop | 3/3 | 12m | 4m |
 | 7. Production Hardening & Launch Readiness | 5/6 | 25m | 5m |
+| 8. Judge Demo Access System | 2/3 | 18m | 9m |
 
 ## Accumulated Context
 
@@ -62,9 +63,11 @@ Progress: [█████████░] 92%
 
 - [Phase 7 Waves 1–5 Execution]: Implemented fail-closed prod sandbox client + `docker/sandbox-runner/` reference spec (`07-01`), Upstash Redis + atomic PostgreSQL `NOW()` UPSERT `RateLimitBucket` (`07-02`, migration `20261205115043_add_rate_limit_buckets`), self-hosted `/public/monaco/vs` + `Content-Security-Policy-Report-Only` + Origin CSRF + AES-256-GCM OAuth token encryption (`07-03`), SHA-256 single-use Password Reset (`NODE_ENV==="development"` preview + JWT/session invalidation) + anti-replay TOTP 2FA with SHA-256 backup codes (`07-04`, migration `20261205115559_add_auth_hardening`), non-breaking `npm audit fix` (0 runtime advisories) + Prisma 6 retention (`.planning/PRISMA-V7-MIGRATION-NOTE.md`) + Next.js 16 `src/proxy.ts` + env validator + secret-scrubbing logger (`07-05`). Verified 20/20 Vitest files (86/86 tests), clean `next build`, and live Postgres E2E (`07-VERIFICATION.md`).
 
+- [Phase 8 — Judge Demo Access System & Auth Resilience]: Implemented isolated fictional Judge Demo account (`isDemo`, `role: "judge_demo"`, Jordan Mercer), concurrency-safe advisory-locked seeding & transactional reset (`src/lib/demo/judge-seed.ts`), single-use 30s nonce Auth.js `judge-demo` provider (`src/lib/demo/judge-auth.ts`, `POST /api/auth/judge-demo`), demo safety locks across OAuth/GitHub/settings/2FA/reset-password/seeded-evidence/admin, `"Explore as Judge →"` UI (`src/components/auth/AuthView.tsx`), persistent `"JUDGE DEMO MODE"` indicator with reset confirmation modal (`AppShell.tsx`), plus dev HMR `PrismaClient` & legacy pre-Phase-7 `twoFactorEnabled` login compatibility. Verified `91/91` tests and live PostgreSQL E2E (`08-VERIFICATION.md`).
+
 ### Pending Todos
 
-- Human visual inspection & approval of Phase 4 `04-03` (`/assessments`) + Wave 6 (`07-06`) browser checks (self-hosted Monaco, Report-Only CSP, Password Reset + TOTP 2FA).
+- Restart stale pre-migration `localhost:3000` dev server (`PID 43715`) cleanly with `JUDGE_DEMO_ENABLED="true" npm run dev`, then perform human visual inspection across `/auth`, Judge Demo workspace (`/dashboard`..`/settings`), `/assessments` (`04-03`), and Phase 7 Report-Only CSP checks (`07-06`).
 - Deploy external hardened container sandbox (`docker/sandbox-runner/` -> `SANDBOX_API_URL` + `SANDBOX_API_SECRET`) and live Upstash / Resend / OAuth / Gemini credentials in production.
 
 ### Blockers/Concerns
@@ -80,6 +83,6 @@ Progress: [█████████░] 92%
 
 ## Session Continuity
 
-Last session: 2026-12-05 17:35
-Stopped at: Phase 7 Wave 6 (`07-06`) Task 2 blocking human verification checkpoint (`04-03` + `07-06`).
-Resume file: .planning/phases/CAPABL-07-production-hardening-launch-readiness/07-VERIFICATION.md
+Last session: 2026-12-05 18:05
+Stopped at: Phase 8 (`08-03`) blocking human visual verification checkpoint (alongside `04-03` & `07-06`).
+Resume file: .planning/phases/CAPABL-08-judge-demo-access-system/08-VERIFICATION.md

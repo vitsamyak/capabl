@@ -14,6 +14,8 @@ export const RATE_LIMIT_POLICIES = {
   arenaExec: { name: "arena-exec", limit: 20, windowSec: 300 },
   aiSynthesis: { name: "ai-synthesis", limit: 15, windowSec: 900 },
   interviewTurn: { name: "interview-turn", limit: 30, windowSec: 600 },
+  judgeDemo: { name: "judge-demo", limit: 20, windowSec: 900 },
+  demoReset: { name: "demo-reset", limit: 10, windowSec: 300 },
 } as const satisfies Record<string, RateLimitPolicy>;
 
 export type RateLimitBackend = "upstash" | "postgres" | "misconfigured";

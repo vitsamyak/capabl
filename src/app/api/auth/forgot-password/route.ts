@@ -55,10 +55,10 @@ export async function POST(req: Request) {
 
     const user = await db.user.findUnique({
       where: { email: parsed.data.email },
-      select: { id: true, email: true },
+      select: { id: true, email: true, isDemo: true },
     });
 
-    if (user?.email) {
+    if (user?.email && !user.isDemo) {
       const rawToken = crypto.randomBytes(32).toString("base64url");
       const tokenHash = crypto
         .createHash("sha256")

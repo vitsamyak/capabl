@@ -1,0 +1,27 @@
+{
+  "task_id": "phase-08-01",
+  "mode": "implement",
+  "objective": "Add schema isolation flags (isDemo, role), build concurrency-safe advisory-locked Judge Demo seeder & reset engine (safe without GEMINI_API_KEY), and fix pre-Phase 7 HMR PrismaClient & legacy 2FA compatibility without altering existing accounts.",
+  "acceptance_criteria": [
+    "User schema adds isDemo Boolean @default(false) and role String @default('user') with non-destructive Prisma migration",
+    "ensureJudgeDemoAccount & resetJudgeDemoData use transaction + PostgreSQL pg_advisory_xact_lock, never touch non-demo user records or sessions, and seed complete fictional Jordan Mercer data working without GEMINI_API_KEY",
+    "authorizeCredentials preserves normal + verified TOTP 2FA login, skips legacy unverified twoFactorEnabled toggles, and blocks password login on isDemo accounts",
+    "npx prisma validate && npx tsc --noEmit && npm run lint pass"
+  ],
+  "non_goals": [
+    "Do not modify, reset, delete, or invalidate any existing real user account, password, or session"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/schema.prisma",
+    "prisma/migrations/",
+    "src/lib/db.ts",
+    "src/lib/security/credentials-auth.ts",
+    "src/lib/security/demo-guard.ts",
+    "src/lib/demo/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

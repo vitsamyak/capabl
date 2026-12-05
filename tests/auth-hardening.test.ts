@@ -342,7 +342,9 @@ describe("Auth hardening: Password reset, anti-replay TOTP & recovery codes (07-
       email: "2fa@capabl.test",
       image: null,
       passwordHash,
+      isDemo: false,
       twoFactorEnabled: true,
+      twoFactorVerifiedAt: new Date(),
       twoFactorSecretEnc: secretEnc,
       twoFactorLastUsedStep: null,
       twoFactorBackupHashes: [],
@@ -362,7 +364,9 @@ describe("Auth hardening: Password reset, anti-replay TOTP & recovery codes (07-
       email: "2fa@capabl.test",
       image: null,
       passwordHash,
+      isDemo: false,
       twoFactorEnabled: true,
+      twoFactorVerifiedAt: new Date(),
       twoFactorSecretEnc: secretEnc,
       twoFactorLastUsedStep: currentStep,
       twoFactorBackupHashes: [],
@@ -374,5 +378,25 @@ describe("Auth hardening: Password reset, anti-replay TOTP & recovery codes (07-
         totpCode: currentOtp,
       })
     ).rejects.toMatchObject({ code: "TOTP_REPLAYED" });
+
+    // Pre-Phase 7 compatibility: legacy account with unverified twoFactorEnabled=true & null secret does not lock out
+    mockUserFindUnique.mockResolvedValueOnce({
+      id: "legacy_user_1",
+      name: "Legacy User",
+      email: "legacy@capabl.test",
+      image: null,
+      passwordHash,
+      isDemo: false,
+      twoFactorEnabled: true,
+      twoFactorVerifiedAt: null,
+      twoFactorSecretEnc: null,
+      twoFactorLastUsedStep: null,
+      twoFactorBackupHashes: [],
+    });
+    const legacyAuthed = await authorizeCredentials({
+      email: "legacy@capabl.test",
+      password: "CorrectHorse9!",
+    });
+    expect(legacyAuthed?.id).toBe("legacy_user_1");
   });
 });

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { syncGitHubRepositories } from "@/lib/github/sync";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import { decryptSecret } from "@/lib/security/crypto";
+import { requireNonDemoUser } from "@/lib/security/demo-guard";
 import {
   invalidOriginResponse,
   validateRequestOrigin,
@@ -20,6 +21,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const nonDemo = await requireNonDemoUser(userId, session.user);
+  if (!nonDemo.allowed) {
+    return nonDemo.response;
+  }
 
   const account = await db.account.findFirst({
     where: { userId, provider: "github" },
@@ -115,6 +121,11 @@ export async function DELETE() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const nonDemo = await requireNonDemoUser(userId, session.user);
+  if (!nonDemo.allowed) {
+    return nonDemo.response;
+  }
 
   await db.$transaction(async (tx) => {
     await tx.account.deleteMany({

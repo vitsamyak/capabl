@@ -1,0 +1,23 @@
+{
+  "task_id": "phase-08-03",
+  "mode": "implement",
+  "objective": "Configure JUDGE_DEMO_ENABLED / JUDGE_DEMO_EMAIL defaults, update .env.example and production docs, verify AI deterministic fallbacks without GEMINI_API_KEY, and run full TypeScript, ESLint, Vitest (including cross-tenant, reset, rate limit, normal & TOTP login), build, and live PostgreSQL E2E tests.",
+  "acceptance_criteria": [
+    "JUDGE_DEMO_ENABLED defaults to 'false' and JUDGE_DEMO_EMAIL documented in .env.example and PRODUCTION-CHECKLIST.md",
+    "tests/judge-demo.test.ts and tests/auth-hardening.test.ts pass all security, disabled-env, single-use nonce, cross-tenant denial, concurrent reset, AI fallback, normal login, legacy compatibility, Google OAuth JWT, and TOTP 2FA assertions",
+    "npx prisma validate && npx tsc --noEmit && npm run lint && npm run test && npm run build + live PostgreSQL E2E pass without altering real user accounts or deploying"
+  ],
+  "non_goals": [
+    "Do not deploy or claim unverified hosted production readiness or modify existing user accounts"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    ".env.example",
+    "src/lib/env.ts",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}

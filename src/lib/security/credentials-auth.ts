@@ -34,14 +34,16 @@ export async function authorizeCredentials(rawCredentials: unknown) {
       email: true,
       image: true,
       passwordHash: true,
+      isDemo: true,
       twoFactorEnabled: true,
+      twoFactorVerifiedAt: true,
       twoFactorSecretEnc: true,
       twoFactorLastUsedStep: true,
       twoFactorBackupHashes: true,
     },
   });
 
-  if (!user || !user.passwordHash) return null;
+  if (!user || !user.passwordHash || user.isDemo) return null;
 
   const validPassword = await bcrypt.compare(
     parsed.data.password,
@@ -49,7 +51,10 @@ export async function authorizeCredentials(rawCredentials: unknown) {
   );
   if (!validPassword) return null;
 
-  if (user.twoFactorEnabled) {
+  if (
+    user.twoFactorEnabled &&
+    (user.twoFactorVerifiedAt || user.twoFactorSecretEnc)
+  ) {
     const totpCode = parsed.data.totpCode?.trim();
     const backupCode = parsed.data.backupCode?.trim();
 

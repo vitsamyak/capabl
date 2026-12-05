@@ -152,3 +152,17 @@ Plans:
 | 5. AI Interview Simulation & Career Analytics | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 7. Production Hardening & Launch Readiness | 5/6 | Awaiting Human Check (Wave 6 + External Sandbox Infra) | - |
+
+### Phase 8: Judge Demo Access System
+**Goal:** Deliver secure one-click `"Explore as Judge →"` evaluation access into an isolated, pre-seeded fictional demo account (`Jordan Mercer`) via Auth.js without exposing credentials or altering real users or Phase 7 security controls.
+**Mode:** security-feature
+**Depends on:** Phase 7
+**Requirements**: [DEMO-01, DEMO-02, DEMO-03, DEMO-04, DEMO-05, DEMO-06, DEMO-07, DEMO-08, AUTH-FIX-01]
+**Plans**: 3 plans
+
+Plans:
+- [x] 08-01: Add User `isDemo`/`role` isolation flags, advisory-locked Judge Demo seeder/reset engine, dev HMR `PrismaClient` safety, and pre-Phase-7 2FA login compatibility
+- [x] 08-02: Implement single-use nonce Auth.js `judge-demo` provider, `/api/auth/judge-demo`, `/api/demo/reset`, strict demo safety/admin locks, `"Explore as Judge →"` Auth UI, and `"JUDGE DEMO MODE"` workspace bar with confirmation dialog
+- [ ] 08-03: Document `JUDGE_DEMO_ENABLED` / `JUDGE_DEMO_EMAIL`, verify AI fallbacks & security/isolation/E2E suite, and complete human visual check *(Automated & live Postgres E2E verified; awaiting human visual verification)*
+
+| 8. Judge Demo Access System | 2/3 | Awaiting Human Check | - |

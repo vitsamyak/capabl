@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/security/crypto";
+import { demoForbiddenResponse, isDemoUser } from "@/lib/security/demo-guard";
 import {
   invalidOriginResponse,
   validateRequestOrigin,
@@ -34,10 +35,18 @@ export async function POST(req: Request) {
       where: { id: session.user.id },
       select: {
         id: true,
+        isDemo: true,
+        role: true,
         twoFactorSecretEnc: true,
         twoFactorLastUsedStep: true,
       },
     });
+
+    if (isDemoUser(user) || isDemoUser(session.user)) {
+      return demoForbiddenResponse(
+        "Two-factor authentication cannot be enabled on the Judge Demo account."
+      );
+    }
 
     if (!user?.twoFactorSecretEnc) {
       return NextResponse.json(

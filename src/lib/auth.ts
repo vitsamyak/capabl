@@ -4,6 +4,7 @@ import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { db } from "@/lib/db";
+import { authorizeJudgeDemoProof } from "@/lib/demo/judge-auth";
 import { encryptSecret } from "@/lib/security/crypto";
 import {
   authorizeCredentials,
@@ -62,6 +63,17 @@ const providers = [
       return authorizeCredentials(rawCredentials);
     },
   }),
+  Credentials({
+    id: "judge-demo",
+    name: "Judge Demo",
+    credentials: {
+      tokenId: { label: "Token ID", type: "text" },
+      rawSecret: { label: "Secret", type: "password" },
+    },
+    async authorize(rawCredentials) {
+      return authorizeJudgeDemoProof(rawCredentials);
+    },
+  }),
 ];
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -72,18 +84,40 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers,
   callbacks: {
+    async signIn({ user, account }) {
+      if (
+        account &&
+        account.provider !== "credentials" &&
+        account.provider !== "judge-demo"
+      ) {
+        const lookup = user?.id
+          ? { id: user.id }
+          : user?.email
+            ? { email: user.email.toLowerCase() }
+            : null;
+        if (lookup) {
+          const existing = await db.user.findUnique({
+            where: lookup,
+            select: { isDemo: true, role: true },
+          });
+          if (existing?.isDemo || existing?.role === "judge_demo") {
+            return false;
+          }
+        }
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user?.id) {
         token.sub = user.id;
         token.pwdTs = Date.now();
         token.revoked = false;
-        return token;
       }
 
       if (token.sub) {
         const dbUser = await db.user.findUnique({
           where: { id: token.sub },
-          select: { passwordUpdatedAt: true },
+          select: { passwordUpdatedAt: true, isDemo: true, role: true },
         });
         const issuedAtMs =
           typeof token.pwdTs === "number"
@@ -98,6 +132,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         ) {
           token.revoked = true;
           delete token.sub;
+        } else {
+          token.isDemo = dbUser.isDemo;
+          token.role = dbUser.role;
         }
       }
 
@@ -112,6 +149,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       if (session.user && token.sub) {
         session.user.id = token.sub;
+        session.user.isDemo = Boolean(token.isDemo);
+        session.user.role =
+          typeof token.role === "string" ? token.role : "user";
       }
       return session;
     },

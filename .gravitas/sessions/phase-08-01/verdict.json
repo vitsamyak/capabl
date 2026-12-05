@@ -1,0 +1,11 @@
+{
+  "task_id": "phase-08-01",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T17:56:00+05:30",
+  "evidence": [
+    "prisma/schema.prisma + migration 20261205122356_add_judge_demo_flags applied without modifying any existing user accounts",
+    "src/lib/db.ts HMR instanceof PrismaClient guard + src/lib/security/credentials-auth.ts legacy 2FA compatibility & demo password refusal",
+    "src/lib/security/demo-guard.ts + src/lib/demo/judge-seed.ts concurrency-safe advisory-locked fictional Jordan Mercer seeder & reset engine",
+    "npx prisma validate && npx tsc --noEmit && npm run lint && npm run test passed (20/20 files, 86/86 tests)"
+  ]
+}

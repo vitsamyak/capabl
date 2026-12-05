@@ -36,6 +36,7 @@ export interface SettingsUser {
   accentColor: string;
   githubUsername: string | null;
   resumeFileName: string | null;
+  isDemo?: boolean;
 }
 
 type CategoryFilter = "all" | "profile" | "integrations" | "preferences";
@@ -108,6 +109,30 @@ export function SettingsView({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const isDemo = Boolean(initialUser.isDemo);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [resettingDemo, setResettingDemo] = useState(false);
+
+  async function handleDemoReset() {
+    setResettingDemo(true);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/demo/reset", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMessage(data.error || "Unable to reset Judge Demo data.");
+      } else {
+        setConfirmResetOpen(false);
+        setStatusMessage("Judge Demo data restored cleanly.");
+      }
+    } catch {
+      setErrorMessage("Network error resetting demo data.");
+    } finally {
+      setResettingDemo(false);
+    }
+  }
 
   async function patchSettings(
     payload: Record<string, unknown>,
@@ -259,6 +284,65 @@ export function SettingsView({
         </div>
       </div>
 
+      {isDemo && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C6B99F]/35 bg-[#171717] px-4 py-3 text-xs">
+          <div>
+            <p className="font-semibold text-[#C6B99F]">
+              Judge Demo Mode Protection Active
+            </p>
+            <p className="text-[#999999]">
+              Identity, email, password, 2FA, public visibility, and external
+              OAuth linking are locked. You can still explore target role
+              calibration or reset the shared workspace.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setConfirmResetOpen(true)}
+          >
+            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span>Reset Demo Data</span>
+          </Button>
+        </div>
+      )}
+
+      {confirmResetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="rounded-lg border border-[#C6B99F]/40 bg-[#171717] p-4 text-xs"
+        >
+          <p className="font-semibold text-[#F5F3EE]">
+            Confirm Reset of Shared Judge Demo Workspace?
+          </p>
+          <p className="mt-1 text-[#999999]">
+            Restores Jordan Mercer&apos;s seeded Twin, evidence, coding/workplace
+            runs, interviews, and roadmap without affecting any real accounts.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={resettingDemo}
+              onClick={() => setConfirmResetOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={resettingDemo}
+              onClick={handleDemoReset}
+            >
+              {resettingDemo ? "Resetting..." : "Confirm Reset"}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {statusMessage && (
         <div className="rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-4 py-3 text-xs font-medium text-[#91A58C]">
           {statusMessage}
@@ -299,8 +383,10 @@ export function SettingsView({
                 disabled={saving}
                 onClick={() =>
                   patchSettings(
-                    { name, targetRole, bio },
-                    "Personal profile saved."
+                    isDemo ? { targetRole } : { name, targetRole, bio },
+                    isDemo
+                      ? "Target role saved for demo exploration."
+                      : "Personal profile saved."
                   )
                 }
               >
@@ -315,9 +401,10 @@ export function SettingsView({
                 </label>
                 <input
                   type="text"
+                  disabled={isDemo}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] disabled:opacity-60 focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
               <div>
@@ -339,10 +426,11 @@ export function SettingsView({
               </label>
               <textarea
                 rows={3}
+                disabled={isDemo}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Describe your engineering focus, systems experience, and target impact..."
-                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] disabled:opacity-60 focus:border-[#C6B99F] focus:outline-none"
               />
             </div>
           </section>
@@ -395,9 +483,10 @@ export function SettingsView({
                   type="button"
                   variant="secondary"
                   size="sm"
+                  disabled={isDemo}
                   onClick={() => setShowPasswordForm((prev) => !prev)}
                 >
-                  {showPasswordForm ? "Cancel" : "Update"}
+                  {isDemo ? "Locked" : showPasswordForm ? "Cancel" : "Update"}
                 </Button>
               </div>
 
@@ -453,6 +542,12 @@ export function SettingsView({
                   checked={twoFactorEnabled}
                   label="Toggle two-factor authentication"
                   onChange={async (next) => {
+                    if (isDemo) {
+                      setErrorMessage(
+                        "Two-factor authentication is locked on the Judge Demo account."
+                      );
+                      return;
+                    }
                     setStatusMessage(null);
                     setErrorMessage(null);
                     if (next) {
@@ -698,7 +793,7 @@ export function SettingsView({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    disabled={syncingGithub}
+                    disabled={syncingGithub || isDemo}
                     onClick={handleGithubSync}
                   >
                     <RefreshCw
@@ -708,16 +803,22 @@ export function SettingsView({
                       )}
                       strokeWidth={1.6}
                     />
-                    <span>{syncingGithub ? "Syncing..." : "Resync Now"}</span>
+                    <span>
+                      {isDemo
+                        ? "Sample Synced"
+                        : syncingGithub
+                          ? "Syncing..."
+                          : "Resync Now"}
+                    </span>
                   </Button>
                   <Button
                     type="button"
                     variant="destructive"
                     size="sm"
-                    disabled={syncingGithub}
+                    disabled={syncingGithub || isDemo}
                     onClick={handleGithubDisconnect}
                   >
-                    Disconnect
+                    {isDemo ? "Locked" : "Disconnect"}
                   </Button>
                 </div>
               ) : githubOAuthEnabled ? (
@@ -725,7 +826,7 @@ export function SettingsView({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  disabled={syncingGithub}
+                  disabled={syncingGithub || isDemo}
                   onClick={() => signIn("github", { callbackUrl: "/settings" })}
                 >
                   <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -913,6 +1014,12 @@ export function SettingsView({
                 checked={isPublic}
                 label="Toggle public Twin profile"
                 onChange={(next) => {
+                  if (isDemo) {
+                    setErrorMessage(
+                      "Public handle visibility is locked on the Judge Demo account."
+                    );
+                    return;
+                  }
                   setIsPublic(next);
                   patchSettings(
                     { isPublic: next },
@@ -929,15 +1036,16 @@ export function SettingsView({
               <div className="flex gap-2">
                 <input
                   type="text"
+                  disabled={isDemo}
                   value={publicHandle}
                   onChange={(e) => setPublicHandle(e.target.value)}
-                  className="h-9 flex-1 rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                  className="h-9 flex-1 rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] disabled:opacity-60 focus:border-[#C6B99F] focus:outline-none"
                 />
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
-                  disabled={saving}
+                  disabled={saving || isDemo}
                   onClick={() =>
                     patchSettings({ publicHandle }, "Public handle saved.")
                   }

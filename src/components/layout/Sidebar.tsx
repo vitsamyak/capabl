@@ -25,6 +25,7 @@ export interface SidebarUser {
   email?: string | null;
   targetRole?: string | null;
   readinessScore?: number;
+  isDemo?: boolean;
 }
 
 interface SidebarProps {

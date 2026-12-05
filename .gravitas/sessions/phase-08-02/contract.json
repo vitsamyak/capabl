@@ -1,0 +1,34 @@
+{
+  "task_id": "phase-08-02",
+  "mode": "implement",
+  "objective": "Implement server-only Auth.js single-use nonce Judge Demo login (/api/auth/judge-demo), concurrency-safe /api/demo/reset, Luxury Editorial 'Explore as Judge ->' + persistent 'JUDGE DEMO MODE' indicator with reset confirmation dialog, and strict demo identity/security/admin locks.",
+  "acceptance_criteria": [
+    "POST /api/auth/judge-demo enforces JUDGE_DEMO_ENABLED==='true', Origin/CSRF, IP rate limiting, and mints a 30s single-use proof consumed atomically by Auth.js Credentials provider 'judge-demo' strictly for user.isDemo && user.role==='judge_demo'",
+    "Zero demo passwords, secrets, signing keys, or userIds are exposed to browser code",
+    "Demo sessions are strictly blocked (HTTP 403) from changing demo email/name/bio/publicHandle/password/TOTP, linking OAuth accounts, calling forgot/reset password, deleting seededDemo evidence, or accessing admin actions while preserving product workflows",
+    "Persistent JUDGE DEMO MODE indicator explains fictional/temporary/shared data and gates demo reset behind an explicit confirmation dialog; AuthView surfaces Configuration errors accurately",
+    "npx tsc --noEmit && npm run lint && npm run build pass"
+  ],
+  "non_goals": [
+    "Do not create custom insecure session cookies, weaken existing Auth/TOTP/OAuth flows, or invalidate real user sessions"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/security/rate-limit.ts",
+    "src/lib/auth.ts",
+    "src/app/api/auth/",
+    "src/app/api/demo/",
+    "src/app/api/integrations/github/",
+    "src/app/api/evidence/",
+    "src/app/api/settings/",
+    "src/components/auth/",
+    "src/app/(auth)/",
+    "src/app/(workspace)/",
+    "src/components/layout/",
+    "src/components/settings/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}

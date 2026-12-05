@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { onboardingPatchSchema } from "@/lib/validation";
+import { demoForbiddenResponse, isDemoUser } from "@/lib/security/demo-guard";
 
 const ONBOARDING_USER_SELECT = {
   id: true,
@@ -72,6 +73,12 @@ export async function PATCH(req: Request) {
           details: parsed.error.flatten().fieldErrors,
         },
         { status: 400 }
+      );
+    }
+
+    if (isDemoUser(session.user) && parsed.data.name !== undefined) {
+      return demoForbiddenResponse(
+        "Demo account identity name cannot be altered."
       );
     }
 

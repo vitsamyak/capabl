@@ -27,6 +27,7 @@ export default async function SettingsPage() {
       accentColor: true,
       githubUsername: true,
       resumeFileName: true,
+      isDemo: true,
     },
   });
 
@@ -36,7 +37,10 @@ export default async function SettingsPage() {
 
   return (
     <SettingsView
-      initialUser={user}
+      initialUser={{
+        ...user,
+        isDemo: Boolean(user.isDemo || session.user.isDemo),
+      }}
       githubOAuthEnabled={isGitHubOAuthEnabled}
     />
   );
