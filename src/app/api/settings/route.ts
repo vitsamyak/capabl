@@ -89,17 +89,13 @@ export async function PATCH(req: Request) {
     });
     if (isDemoUser(session.user) || isDemoUser(actorState)) {
       const restrictedAttempt =
-        profileFields.name !== undefined ||
-        profileFields.bio !== undefined ||
-        profileFields.image !== undefined ||
-        profileFields.isPublic !== undefined ||
         publicHandle !== undefined ||
         newPassword !== undefined ||
         currentPassword !== undefined ||
         typeof twoFactorEnabled === "boolean";
       if (restrictedAttempt) {
         return demoForbiddenResponse(
-          "Demo account identity, public handle, password, and 2FA settings cannot be modified."
+          "Account credentials, 2FA, and public handle settings cannot be modified in Judge Demo Mode."
         );
       }
     }

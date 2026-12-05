@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { resetJudgeDemoData } from "@/lib/demo/judge-seed";
+import { resetJudgeWorkspace } from "@/lib/demo/workspace";
 import {
   demoForbiddenResponse,
   getUserIsolationState,
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   const user = await getUserIsolationState(session.user.id);
   if (!user || !isDemoUser(user)) {
     return demoForbiddenResponse(
-      "Demo reset is restricted exclusively to the Judge Demo account."
+      "Workspace reset is restricted strictly to individual Judge Demo workspaces."
     );
   }
 
@@ -44,14 +44,16 @@ export async function POST(req: Request) {
   }
 
   try {
-    await resetJudgeDemoData(user.id);
+    const result = await resetJudgeWorkspace(user.id);
     return NextResponse.json({
-      reset: true,
-      message: "Judge Demo workspace restored to its clean initial state.",
+      reset: result.reset,
+      redirectTo: result.redirectTo,
+      message:
+        "Your demo workspace has been cleared back to its starting state.",
     });
   } catch {
     return NextResponse.json(
-      { error: "Unable to reset Judge Demo data right now." },
+      { error: "Unable to reset Judge Demo workspace right now." },
       { status: 500 }
     );
   }

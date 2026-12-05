@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: phase_8_awaiting_human_verification
+status: phase_9_awaiting_human_verification
 progress:
-  total_phases: 8
-  completed_phases: 5
-  total_plans: 27
-  completed_plans: 24
-  percent: 89
+  total_phases: 9
+  completed_phases: 6
+  total_plans: 30
+  completed_plans: 26
+  percent: 87
 ---
 
 # Project State
@@ -16,23 +16,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Transform unverified potential into measurable, artifact-linked proof of engineering and professional capability.
-**Current focus:** **Phase 8 (Judge Demo Access System) Waves 1–3 automated & live E2E complete (`24/27` total plans done).** Currently paused at the **blocking human visual verification checkpoint** (`08-03`, `07-06`, and pending `04-03`).
+**Current focus:** **Phase 9 (Individual Judge Sandbox System) Waves 1–3 automated & live multi-browser E2E complete (`26/30` total plans done).** Currently paused at the **blocking human visual verification checkpoint** (`09-03`, alongside `07-06` and pending `04-03`).
 
 ## Current Position
 
-Phase: 8 of 8 (Judge Demo Access System — Visual Gate)
-Plan: 2 of 3 complete (`08-01..02` PASS; `08-03` automated/E2E PASS, awaiting human visual check)
-Status: Awaiting human visual verification (`08-03`, `07-06`, `04-03`)
-Last activity: 2026-12-05 — Completed Phase 8 implementation (`08-01..03`) + full `91/91` test suite + live PostgreSQL E2E
+Phase: 9 of 9 (Individual Judge Sandbox System — Visual Gate)
+Plan: 2 of 3 complete (`09-01..02` PASS; `09-03` automated/E2E PASS, awaiting human visual check)
+Status: Awaiting human visual verification (`09-03`, `07-06`, `04-03`)
+Last activity: 2026-12-05 — Completed Phase 9 implementation (`09-01..03`) + 91/91 Vitest + live multi-browser PostgreSQL E2E
 
-Progress: [█████████░] 89%
+Progress: [█████████░] 87%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 24 (`01-01..02`, `02-01..03`, `03-01..03`, `04-01..02`, `04-04`, `05-01..03`, `06-01..03`, `07-01..05`, `08-01..02`)
+- Total plans completed: 26 (`01-01..02`, `02-01..03`, `03-01..03`, `04-01..02`, `04-04`, `05-01..03`, `06-01..03`, `07-01..05`, `08-01..02`, `09-01..02`)
 - Average duration: ~7 min
-- Total execution time: ~2.4 hours
+- Total execution time: ~2.7 hours
 
 **By Phase:**
 
@@ -46,6 +46,7 @@ Progress: [█████████░] 89%
 | 6. Career Roadmap & Continuous Loop | 3/3 | 12m | 4m |
 | 7. Production Hardening & Launch Readiness | 5/6 | 25m | 5m |
 | 8. Judge Demo Access System | 2/3 | 18m | 9m |
+| 9. Individual Judge Sandbox System | 2/3 | 15m | 8m |
 
 ## Accumulated Context
 
@@ -65,9 +66,11 @@ Progress: [█████████░] 89%
 
 - [Phase 8 — Judge Demo Access System & Auth Resilience]: Implemented isolated fictional Judge Demo account (`isDemo`, `role: "judge_demo"`, Jordan Mercer), concurrency-safe advisory-locked seeding & transactional reset (`src/lib/demo/judge-seed.ts`), single-use 30s nonce Auth.js `judge-demo` provider (`src/lib/demo/judge-auth.ts`, `POST /api/auth/judge-demo`), demo safety locks across OAuth/GitHub/settings/2FA/reset-password/seeded-evidence/admin, `"Explore as Judge →"` UI (`src/components/auth/AuthView.tsx`), persistent `"JUDGE DEMO MODE"` indicator with reset confirmation modal (`AppShell.tsx`), plus dev HMR `PrismaClient` & legacy pre-Phase-7 `twoFactorEnabled` login compatibility. Verified `91/91` tests and live PostgreSQL E2E (`08-VERIFICATION.md`).
 
+- [Phase 9 — Individual Judge Sandbox System]: Replaced shared Jordan Mercer demo flow with per-browser cookie-bound empty workspaces (`capabl_judge_ws`, `demoWorkspaceHash`, `demoLastActiveAt`, `20261205161000_add_individual_judge_workspace`), `src/lib/demo/workspace.ts` (`provisionOrRestoreJudgeWorkspace`, advisory-locked `resetJudgeWorkspace`, bounded `cleanupExpiredJudgeWorkspaces`), empty `OnboardingWizard` start (`selectedSkills: []`, `DemoModeBanner` on `/onboarding` and `AppShell`), `"Your private demo workspace. Your progress is isolated from other judges."` indicator, and `"Reset your demo workspace?"` -> `"Reset Everything"` redirect to `/onboarding`. Legacy shared row & real accounts untouched.
+
 ### Pending Todos
 
-- Restart stale pre-migration `localhost:3000` dev server (`PID 43715`) cleanly with `JUDGE_DEMO_ENABLED="true" npm run dev`, then perform human visual inspection across `/auth`, Judge Demo workspace (`/dashboard`..`/settings`), `/assessments` (`04-03`), and Phase 7 Report-Only CSP checks (`07-06`).
+- Restart port `3000` cleanly with `JUDGE_DEMO_ENABLED="true" ALLOW_LOCAL_SANDBOX="true" npm run dev`, then complete human visual verification across two browsers (`/auth` -> `/onboarding` -> full Capabl loop -> Reset Everything), `/assessments` (`04-03`), and Report-Only CSP checks (`07-06`).
 - Deploy external hardened container sandbox (`docker/sandbox-runner/` -> `SANDBOX_API_URL` + `SANDBOX_API_SECRET`) and live Upstash / Resend / OAuth / Gemini credentials in production.
 
 ### Blockers/Concerns
@@ -83,6 +86,6 @@ Progress: [█████████░] 89%
 
 ## Session Continuity
 
-Last session: 2026-12-05 18:05
-Stopped at: Phase 8 (`08-03`) blocking human visual verification checkpoint (alongside `04-03` & `07-06`).
-Resume file: .planning/phases/CAPABL-08-judge-demo-access-system/08-VERIFICATION.md
+Last session: 2026-12-05 21:48
+Stopped at: Phase 9 (`09-03`) blocking human visual verification checkpoint (alongside `04-03` & `07-06`).
+Resume file: .planning/phases/CAPABL-09-individual-judge-sandbox/09-VERIFICATION.md

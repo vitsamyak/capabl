@@ -68,6 +68,7 @@ const providers = [
     name: "Judge Demo",
     credentials: {
       tokenId: { label: "Token ID", type: "text" },
+      userId: { label: "User ID", type: "text" },
       rawSecret: { label: "Secret", type: "password" },
     },
     async authorize(rawCredentials) {
@@ -117,7 +118,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.sub) {
         const dbUser = await db.user.findUnique({
           where: { id: token.sub },
-          select: { passwordUpdatedAt: true, isDemo: true, role: true },
+          select: {
+            passwordUpdatedAt: true,
+            isDemo: true,
+            role: true,
+            demoLastActiveAt: true,
+          },
         });
         const issuedAtMs =
           typeof token.pwdTs === "number"
@@ -135,6 +141,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         } else {
           token.isDemo = dbUser.isDemo;
           token.role = dbUser.role;
+          if (
+            dbUser.isDemo &&
+            (!dbUser.demoLastActiveAt ||
+              Date.now() - dbUser.demoLastActiveAt.getTime() > 5 * 60 * 1000)
+          ) {
+            await db.user
+              .update({
+                where: { id: token.sub },
+                data: { demoLastActiveAt: new Date() },
+              })
+              .catch(() => {});
+          }
         }
       }
 

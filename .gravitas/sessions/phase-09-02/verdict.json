@@ -1,0 +1,12 @@
+{
+  "task_id": "phase-09-02",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T21:44:00+05:30",
+  "evidence": [
+    "POST /api/auth/judge-demo sets persistent HttpOnly capabl_judge_ws cookie, mints userId-bound single-use proof into Auth.js signIn('judge-demo'), and routes to /onboarding vs /dashboard",
+    "POST /api/demo/reset clears only caller workspace back to zero and redirects to /onboarding",
+    "DemoModeBanner displays 'JUDGE DEMO MODE' / 'Your private demo workspace. Your progress is isolated from other judges.' across onboarding & workspace pages with 'Reset your demo workspace?' confirmation dialog",
+    "Onboarding starts from empty selectedSkills=[] with clear GitHub OAuth demo skip notice; password/2FA/OAuth/admin remain strictly blocked",
+    "npx tsc --noEmit && npm run lint && npm run build passed (42/42 routes)"
+  ]
+}

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { SessionProviderWrapper } from "@/components/providers/SessionProviderWrapper";
+import { DemoModeBanner } from "@/components/layout/DemoModeBanner";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 
 export default async function OnboardingPage() {
@@ -30,6 +31,7 @@ export default async function OnboardingPage() {
         githubConnectedAt: true,
         resumeFileName: true,
         resumeParsedAt: true,
+        isDemo: true,
       },
     }),
     db.evidenceArtifact.findMany({
@@ -61,8 +63,11 @@ export default async function OnboardingPage() {
         : null,
   }));
 
+  const isDemo = Boolean(user.isDemo || session.user.isDemo);
+
   return (
     <SessionProviderWrapper>
+      {isDemo && <DemoModeBanner />}
       <OnboardingWizard
         initialUser={{
           ...user,
@@ -70,9 +75,13 @@ export default async function OnboardingPage() {
           resumeParsedAt: user.resumeParsedAt?.toISOString() ?? null,
         }}
         initialArtifacts={serializedArtifacts}
-        githubOAuthEnabled={Boolean(
-          process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
-        )}
+        githubOAuthEnabled={
+          !isDemo &&
+          Boolean(
+            process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
+          )
+        }
+        isDemo={isDemo}
       />
     </SessionProviderWrapper>
   );

@@ -63,7 +63,7 @@ export function AuthView({
         setDemoLoading(false);
         return;
       }
-      router.push(data.redirectTo || "/dashboard");
+      router.push(data.redirectTo || "/onboarding");
       router.refresh();
     } catch {
       setError("Network error while initializing Judge Demo workspace.");
@@ -252,8 +252,8 @@ export function AuthView({
                 registration required.
               </p>
               <p className="text-[11px] text-[#707070]">
-                Judges share a fictional demo workspace — temporary changes may
-                be visible to other concurrent judges and can be reset anytime.
+                Creates a private, empty Capabl sandbox in this browser starting
+                from onboarding — isolated from other judges.
               </p>
             </div>
           )}

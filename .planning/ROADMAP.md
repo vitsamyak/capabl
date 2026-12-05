@@ -165,4 +165,18 @@ Plans:
 - [x] 08-02: Implement single-use nonce Auth.js `judge-demo` provider, `/api/auth/judge-demo`, `/api/demo/reset`, strict demo safety/admin locks, `"Explore as Judge →"` Auth UI, and `"JUDGE DEMO MODE"` workspace bar with confirmation dialog
 - [ ] 08-03: Document `JUDGE_DEMO_ENABLED` / `JUDGE_DEMO_EMAIL`, verify AI fallbacks & security/isolation/E2E suite, and complete human visual check *(Automated & live Postgres E2E verified; awaiting human visual verification)*
 
-| 8. Judge Demo Access System | 2/3 | Awaiting Human Check | - |
+| 8. Judge Demo Access System | 3/3 | Replaced by Individual Judge Sandbox (Phase 9) | 2026-12-05 |
+
+### Phase 9: Individual Judge Sandbox System
+**Goal:** Replace the shared pre-seeded demo account with isolated, empty-start per-browser Judge Demo workspaces bound via persistent server-generated `HttpOnly` cookies, starting from Step 1 onboarding through Digital Twin synthesis, Arena, Workplace, Interview, Analytics, Roadmap, and reset-to-zero.
+**Mode:** security-feature
+**Depends on:** Phase 8
+**Requirements**: [SANDBOX-WS-01, SANDBOX-WS-02, SANDBOX-WS-03, SANDBOX-AUTH-01, SANDBOX-FLOW-01, SANDBOX-UX-01, SANDBOX-VERIFY-01]
+**Plans**: 3 plans
+
+Plans:
+- [x] 09-01: Add `demoWorkspaceHash`/`demoLastActiveAt` columns, cookie-bound server provisioning starting from zero, advisory-locked `resetJudgeWorkspace`, and bounded expired-workspace cleanup
+- [x] 09-02: Wire cookie-bound Auth.js `judge-demo` login (`/onboarding` vs `/dashboard`), `/api/demo/reset` (`-> /onboarding`), `"JUDGE DEMO MODE"` private banner, and `"Reset your demo workspace?"` modal
+- [ ] 09-03: Document `JUDGE_DEMO_TTL_HOURS`, verify multi-browser isolation/empty journey/security/TOTP regressions + live Postgres E2E, and complete human visual check *(Automated & live Postgres E2E verified; awaiting human visual verification)*
+
+| 9. Individual Judge Sandbox System | 2/3 | Awaiting Human Check | - |

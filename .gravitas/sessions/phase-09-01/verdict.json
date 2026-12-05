@@ -1,0 +1,11 @@
+{
+  "task_id": "phase-09-01",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T21:40:00+05:30",
+  "evidence": [
+    "Migration 20261205161000_add_individual_judge_workspace added demoWorkspaceHash (@unique) and demoLastActiveAt on User cleanly without touching real users or judge-demo@capabl.demo",
+    "src/lib/demo/workspace.ts provides race-safe cookie-bound provisioning starting from zero, advisory-locked resetJudgeWorkspace, and inactive cleanup",
+    "src/lib/demo/judge-auth.ts verifies single-use SHA-256 proofs bound explicitly to (tokenId, userId)",
+    "npx prisma validate && npx tsc --noEmit && npm run lint passed"
+  ]
+}

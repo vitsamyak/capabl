@@ -122,10 +122,10 @@ export function SettingsView({
       const res = await fetch("/api/demo/reset", { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMessage(data.error || "Unable to reset Judge Demo data.");
+        setErrorMessage(data.error || "Unable to reset your demo workspace.");
       } else {
         setConfirmResetOpen(false);
-        setStatusMessage("Judge Demo data restored cleanly.");
+        window.location.assign(data.redirectTo || "/onboarding");
       }
     } catch {
       setErrorMessage("Network error resetting demo data.");
@@ -288,12 +288,11 @@ export function SettingsView({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C6B99F]/35 bg-[#171717] px-4 py-3 text-xs">
           <div>
             <p className="font-semibold text-[#C6B99F]">
-              Judge Demo Mode Protection Active
+              Private Judge Demo Workspace
             </p>
             <p className="text-[#999999]">
-              Identity, email, password, 2FA, public visibility, and external
-              OAuth linking are locked. You can still explore target role
-              calibration or reset the shared workspace.
+              Your sandbox progress is isolated from other judges. Password, 2FA,
+              public handle, and external OAuth linking remain locked.
             </p>
           </div>
           <Button
@@ -303,7 +302,7 @@ export function SettingsView({
             onClick={() => setConfirmResetOpen(true)}
           >
             <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span>Reset Demo Data</span>
+            <span>Reset Demo</span>
           </Button>
         </div>
       )}
@@ -315,11 +314,11 @@ export function SettingsView({
           className="rounded-lg border border-[#C6B99F]/40 bg-[#171717] p-4 text-xs"
         >
           <p className="font-semibold text-[#F5F3EE]">
-            Confirm Reset of Shared Judge Demo Workspace?
+            Reset your demo workspace?
           </p>
           <p className="mt-1 text-[#999999]">
-            Restores Jordan Mercer&apos;s seeded Twin, evidence, coding/workplace
-            runs, interviews, and roadmap without affecting any real accounts.
+            This will permanently delete all progress, uploaded evidence,
+            submissions, and generated insights from this workspace.
           </p>
           <div className="mt-3 flex gap-2">
             <Button
@@ -337,7 +336,7 @@ export function SettingsView({
               disabled={resettingDemo}
               onClick={handleDemoReset}
             >
-              {resettingDemo ? "Resetting..." : "Confirm Reset"}
+              {resettingDemo ? "Resetting..." : "Reset Everything"}
             </Button>
           </div>
         </div>
@@ -383,10 +382,8 @@ export function SettingsView({
                 disabled={saving}
                 onClick={() =>
                   patchSettings(
-                    isDemo ? { targetRole } : { name, targetRole, bio },
-                    isDemo
-                      ? "Target role saved for demo exploration."
-                      : "Personal profile saved."
+                    { name, targetRole, bio },
+                    "Personal profile saved."
                   )
                 }
               >
@@ -401,10 +398,9 @@ export function SettingsView({
                 </label>
                 <input
                   type="text"
-                  disabled={isDemo}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] disabled:opacity-60 focus:border-[#C6B99F] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
               <div>
@@ -426,11 +422,10 @@ export function SettingsView({
               </label>
               <textarea
                 rows={3}
-                disabled={isDemo}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Describe your engineering focus, systems experience, and target impact..."
-                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] disabled:opacity-60 focus:border-[#C6B99F] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
               />
             </div>
           </section>

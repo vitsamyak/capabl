@@ -1,12 +1,16 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { signIn } from "@/lib/auth";
+import { ensureChallengesSeeded } from "@/lib/assessments/catalog";
 import { db } from "@/lib/db";
 import { hashJudgeDemoSecret } from "@/lib/demo/judge-auth";
+import { isJudgeDemoEnabled } from "@/lib/demo/judge-seed";
 import {
-  ensureJudgeDemoAccount,
-  isJudgeDemoEnabled,
-} from "@/lib/demo/judge-seed";
+  cleanupExpiredJudgeWorkspaces,
+  JUDGE_WORKSPACE_COOKIE,
+  JUDGE_WORKSPACE_COOKIE_MAX_AGE_SEC,
+  provisionOrRestoreJudgeWorkspace,
+} from "@/lib/demo/workspace";
 import {
   enforceRateLimit,
   RATE_LIMIT_POLICIES,
@@ -16,6 +20,22 @@ import {
   invalidOriginResponse,
   validateRequestOrigin,
 } from "@/lib/security/request-origin";
+
+function extractCookieValue(req: Request, name: string): string | null {
+  const cookieHeader = req.headers.get("cookie");
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const eqIndex = trimmed.indexOf("=");
+    if (eqIndex <= 0) continue;
+    const key = trimmed.slice(0, eqIndex).trim();
+    if (key === name) {
+      return decodeURIComponent(trimmed.slice(eqIndex + 1).trim());
+    }
+  }
+  return null;
+}
 
 export async function POST(req: Request) {
   const originCheck = validateRequestOrigin(req);
@@ -42,13 +62,19 @@ export async function POST(req: Request) {
   }
 
   try {
-    await ensureJudgeDemoAccount();
+    await ensureChallengesSeeded();
+    const rawCookie = extractCookieValue(req, JUDGE_WORKSPACE_COOKIE);
+    const provisioned = await provisionOrRestoreJudgeWorkspace(rawCookie);
+
+    await cleanupExpiredJudgeWorkspaces(5).catch(() => 0);
 
     const tokenId = crypto.randomBytes(16).toString("hex");
     const rawSecret = crypto.randomBytes(32).toString("base64url");
     const tokenHash = hashJudgeDemoSecret(rawSecret);
+    const redirectTo = provisioned.user.onboardingCompleted
+      ? "/dashboard"
+      : "/onboarding";
 
-    // Opportunistic expired demo proof cleanup
     await db.verificationToken.deleteMany({
       where: {
         identifier: { startsWith: "judge-demo:" },
@@ -58,7 +84,7 @@ export async function POST(req: Request) {
 
     await db.verificationToken.create({
       data: {
-        identifier: `judge-demo:${tokenId}`,
+        identifier: `judge-demo:${tokenId}:${provisioned.user.id}`,
         token: tokenHash,
         expires: new Date(Date.now() + 30_000),
       },
@@ -66,9 +92,10 @@ export async function POST(req: Request) {
 
     const redirectUrl = await signIn("judge-demo", {
       tokenId,
+      userId: provisioned.user.id,
       rawSecret,
       redirect: false,
-      redirectTo: "/dashboard",
+      redirectTo,
     });
 
     if (typeof redirectUrl === "string" && redirectUrl.includes("error=")) {
@@ -78,13 +105,30 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
-      redirectTo: "/dashboard",
+      redirectTo,
+      created: provisioned.created,
     });
+
+    if (provisioned.workspaceCookieValue) {
+      response.cookies.set(
+        JUDGE_WORKSPACE_COOKIE,
+        provisioned.workspaceCookieValue,
+        {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: JUDGE_WORKSPACE_COOKIE_MAX_AGE_SEC,
+        }
+      );
+    }
+
+    return response;
   } catch {
     return NextResponse.json(
-      { error: "Unable to initialize Judge Demo access right now." },
+      { error: "Unable to initialize Judge Demo workspace right now." },
       { status: 500 }
     );
   }

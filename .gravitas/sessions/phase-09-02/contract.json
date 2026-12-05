@@ -1,0 +1,32 @@
+{
+  "task_id": "phase-09-02",
+  "mode": "implement",
+  "objective": "Wire individual cookie-bound Auth.js login (/api/auth/judge-demo -> /onboarding or /dashboard), reset-to-zero endpoint (/api/demo/reset -> /onboarding), empty-state onboarding experience, persistent 'JUDGE DEMO MODE' private banner, and 'Reset your demo workspace?' confirmation dialog.",
+  "acceptance_criteria": [
+    "POST /api/auth/judge-demo sets HttpOnly SameSite=Lax Secure-in-prod capabl_judge_ws cookie on new provision, mints userId-bound single-use proof into Auth.js signIn('judge-demo'), and routes new workspaces to /onboarding or completed workspaces to /dashboard",
+    "Judges can enter profile/education/skills, upload resume, add projects/certificates, synthesize Digital Twin, and explore Arena/Workplace/Interview/Analytics/Roadmap starting from zero",
+    "Demo sessions remain blocked from changing passwords/2FA, linking real Google/GitHub OAuth accounts, calling admin endpoints, or reading/modifying other workspaces",
+    "Persistent banner shows 'JUDGE DEMO MODE' + 'Your private demo workspace. Your progress is isolated from other judges.' and Reset modal uses 'Reset your demo workspace?' + Cancel / 'Reset Everything'"
+  ],
+  "non_goals": [
+    "Do not expose tokens/secrets to client JS or weaken existing normal login, TOTP 2FA, or Google OAuth"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/auth.ts",
+    "src/app/api/auth/judge-demo/",
+    "src/app/api/demo/reset/",
+    "src/app/api/onboarding/",
+    "src/app/api/evidence/",
+    "src/app/api/settings/",
+    "src/app/(onboarding)/",
+    "src/components/onboarding/",
+    "src/components/auth/",
+    "src/components/layout/",
+    "src/components/settings/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}

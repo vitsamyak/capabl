@@ -19,7 +19,7 @@ Complete every section below before promoting CAPABL from local evaluation to pu
 | `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` | Present | Preferred in Prod | Upstash Redis REST pipeline credentials |
 | `RESEND_API_KEY` & `EMAIL_FROM` | Present | **Yes** | Password reset transactional delivery (dev preview strictly gated to `NODE_ENV=development`) |
 | `CSP_ENFORCE` | `"false"` initially | Toggle `"true"` post-check | Start in `Content-Security-Policy-Report-Only`; flip `"true"` after confirming zero violations |
-| `JUDGE_DEMO_ENABLED` & `JUDGE_DEMO_EMAIL` | `"false"` by default | **No (`"false"` in prod)** | Enables isolated one-click `"Explore as Judge"` sandbox account (`judge-demo@capabl.demo`); keep `"false"` in normal production |
+| `JUDGE_DEMO_ENABLED` & `JUDGE_DEMO_TTL_HOURS` | `"false"` / `"168"` | **No (`"false"` in prod)** | Enables private per-browser Judge Demo sandboxes (`capabl_judge_ws` HttpOnly cookie, inactive TTL hours); keep `"false"` outside hackathon evaluation |
 | `GEMINI_API_KEY` | Present | Recommended | `@google/genai` synthesis, interview & evaluations |
 | `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Present | Optional | OAuth providers |
 | `SENTRY_DSN` | Present | Recommended | Error tracking paired with secret-scrubbing `src/lib/logger.ts` |

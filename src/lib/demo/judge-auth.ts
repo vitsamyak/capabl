@@ -1,17 +1,14 @@
 import crypto from "node:crypto";
 import { db } from "@/lib/db";
-import {
-  isJudgeDemoEnabled,
-  resolveJudgeDemoEmail,
-} from "@/lib/demo/judge-seed";
+import { isJudgeDemoEnabled } from "@/lib/demo/judge-seed";
 
 export function hashJudgeDemoSecret(rawSecret: string): string {
   return crypto.createHash("sha256").update(rawSecret, "utf8").digest("hex");
 }
 
 /**
- * Single-use server-only credential verifier strictly scoped to the dedicated
- * Judge Demo account (`isDemo === true && role === "judge_demo"`).
+ * Single-use server-only credential verifier bound strictly to a specific
+ * individual Judge Demo workspace (`userId`) where `isDemo === true && role === "judge_demo"`.
  * TOTP verification is explicitly bypassed ONLY through this verified nonce channel.
  */
 export async function authorizeJudgeDemoProof(rawCredentials: unknown) {
@@ -26,14 +23,16 @@ export async function authorizeJudgeDemoProof(rawCredentials: unknown) {
   const creds = rawCredentials as Record<string, unknown>;
   const tokenId =
     typeof creds.tokenId === "string" ? creds.tokenId.trim() : "";
+  const userId =
+    typeof creds.userId === "string" ? creds.userId.trim() : "";
   const rawSecret =
     typeof creds.rawSecret === "string" ? creds.rawSecret.trim() : "";
 
-  if (!tokenId || !rawSecret) {
+  if (!tokenId || !userId || !rawSecret) {
     return null;
   }
 
-  const identifier = `judge-demo:${tokenId}`;
+  const identifier = `judge-demo:${tokenId}:${userId}`;
   const tokenHash = hashJudgeDemoSecret(rawSecret);
   const now = new Date();
 
@@ -50,7 +49,7 @@ export async function authorizeJudgeDemoProof(rawCredentials: unknown) {
   }
 
   const demoUser = await db.user.findUnique({
-    where: { email: resolveJudgeDemoEmail() },
+    where: { id: userId },
     select: {
       id: true,
       name: true,

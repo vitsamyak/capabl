@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-09-01",
+  "mode": "implement",
+  "objective": "Add individual judge workspace schema fields (demoWorkspaceHash, demoLastActiveAt), server-side HttpOnly cookie workspace provisioning (zero fingerprinting/IP), empty start-from-zero initialization, advisory-locked reset-to-zero, and inactive lifecycle cleanup without touching existing users or the legacy shared demo row.",
+  "acceptance_criteria": [
+    "User schema adds nullable demoWorkspaceHash (@unique) and demoLastActiveAt with additive Prisma migration preserving judge-demo@capabl.demo and all real users",
+    "provisionOrRestoreJudgeWorkspace generates 256-bit random server tokens, stores only SHA-256 hashes, initializes empty User + draft DigitalTwin (overallScore=0, readinessScore=0), and restores identical workspace on same cookie while isolating distinct browsers",
+    "resetJudgeWorkspace uses pg_advisory_xact_lock + transaction to clear only the target workspace back to onboardingStep=1 without deleting Auth.js sessions, other workspaces, real users, or global challenges",
+    "cleanupExpiredJudgeWorkspaces removes only expired rows with isDemo=true, role='judge_demo', and non-null demoWorkspaceHash"
+  ],
+  "non_goals": [
+    "Do not use browser fingerprinting or IP addresses for workspace identity; do not delete judge-demo@capabl.demo or prepopulate new workspaces"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/schema.prisma",
+    "prisma/migrations/",
+    "src/lib/demo/",
+    "src/lib/security/demo-guard.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

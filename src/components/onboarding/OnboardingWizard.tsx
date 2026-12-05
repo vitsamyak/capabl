@@ -66,6 +66,7 @@ interface OnboardingWizardProps {
   initialUser: OnboardingUserData;
   initialArtifacts: EvidenceArtifactItem[];
   githubOAuthEnabled: boolean;
+  isDemo?: boolean;
 }
 
 const STEPS = [
@@ -121,6 +122,7 @@ export function OnboardingWizard({
   initialUser,
   initialArtifacts,
   githubOAuthEnabled,
+  isDemo = false,
 }: OnboardingWizardProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -144,9 +146,7 @@ export function OnboardingWizard({
     initialUser.targetRole || "Senior Full-Stack Engineer"
   );
   const [selectedSkills, setSelectedSkills] = useState<string[]>(
-    initialUser.selectedSkills?.length
-      ? initialUser.selectedSkills
-      : ["TypeScript", "React", "Node.js", "PostgreSQL"]
+    initialUser.selectedSkills ?? []
   );
   const [customSkillInput, setCustomSkillInput] = useState("");
 
@@ -1001,6 +1001,10 @@ export function OnboardingWizard({
                       Disconnect
                     </Button>
                   </div>
+                ) : isDemo ? (
+                  <span className="rounded border border-[#292929] bg-[#111111] px-2.5 py-1 text-[11px] font-medium text-[#C6B99F]">
+                    Optional • Skippable in Demo
+                  </span>
                 ) : githubOAuthEnabled ? (
                   <Button
                     type="button"
@@ -1042,7 +1046,9 @@ export function OnboardingWizard({
                           : "No GitHub account linked"}
                       </p>
                       <p className="text-xs text-[#999999]">
-                        {githubOAuthEnabled
+                        {isDemo
+                          ? "External OAuth linking is disabled in Judge Demo Mode — continue to add projects, resumes, or certificates in the next step."
+                          : githubOAuthEnabled
                           ? "Read-only repository & commit metadata telemetry"
                           : "GitHub OAuth is not configured in this environment — add your repositories manually in Step 7 or connect once OAuth keys are set."}
                       </p>

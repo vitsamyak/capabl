@@ -32,6 +32,8 @@ model User {
   passwordUpdatedAt     DateTime?
   isDemo                Boolean   @default(false)
   role                  String    @default("user")
+  demoWorkspaceHash     String?   @unique
+  demoLastActiveAt      DateTime?
   notifyAssessments   Boolean   @default(true)
   notifyTwinUpdates   Boolean   @default(true)
   notifyRecruiters    Boolean   @default(false)

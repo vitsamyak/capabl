@@ -1,0 +1,22 @@
+{
+  "task_id": "phase-09-03",
+  "mode": "implement",
+  "objective": "Document JUDGE_DEMO_TTL_HOURS, verify all 16 Individual Judge Sandbox criteria across Vitest + live PostgreSQL multi-browser E2E + normal/TOTP auth regressions, and prepare human verification.",
+  "acceptance_criteria": [
+    ".env.example and .planning/PRODUCTION-CHECKLIST.md document JUDGE_DEMO_TTL_HOURS and individual sandbox lifecycle",
+    "tests/judge-demo.test.ts and live PostgreSQL E2E prove two browsers create distinct isolated empty workspaces, same browser restores workspace, onboarding-to-roadmap works cleanly, Reset Everything clears workspace to empty /onboarding without touching Browser B or real accounts, and rate limits/normal/TOTP auth remain intact",
+    "npx prisma validate && npx tsc --noEmit && npm run lint && npm run test && npm run build pass with zero regressions"
+  ],
+  "non_goals": [
+    "Do not deploy or delete existing real/legacy user rows automatically"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    ".env.example",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}
