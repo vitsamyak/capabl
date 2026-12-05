@@ -28,10 +28,11 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 ## Current Reality vs. Planned Functionality
 
 - **Verified / Existing Today:**
-  - Full-stack Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + PostgreSQL 17 / Prisma 6 implementation across **Phases 1–5** (`/` Landing, `/auth`, `/settings`, `/onboarding`, `/dashboard`, `/twin`, `/twin/[handle]`, `/arena`, `/assessments`, `/interview`, `/analytics`).
-  - Phase 1, Phase 3, and Phase 5 have passed both automated/E2E verification and human visual approval; Phase 2 completed automated + live functional verification; Phase 4 automated + live E2E checks passed (human visual check `04-03` pending).
-- **Planned (Remaining in Phase 6):**
-  - Skill Gap Analysis (`ROAD-01`), Career Roadmap (`/roadmap`, `ROAD-02`), Continuous Skill Profile Loop (`SYNC-01`), and final cross-platform security/E2E hardening.
+  - Full-stack Next.js 16.5.0 + React 19.3.1 + TypeScript 5 + Tailwind CSS v4 + PostgreSQL 17 / Prisma 6.19.3 implementation across all **6 Phases** (`/` Landing, `/auth`, `/onboarding`, `/dashboard`, `/twin`, `/twin/[handle]`, `/arena`, `/assessments`, `/interview`, `/analytics`, `/roadmap`, `/settings`).
+  - Phases **1, 3, 5, and 6** have passed automated tests, builds, live E2E, and human visual approval; **Phase 2** passed automated + live functional verification; **Phase 4** passed all automated/E2E checks and human approval for `04-04` (`/arena` Focus Mode + Resizable Panels), with `04-03` (`/assessments` Workplace Task Simulations Hub) remaining pending human visual inspection.
+- **External Credentials & Hardening Remaining Before Production:**
+  - External APIs (`GEMINI_API_KEY`, `GITHUB_CLIENT_ID`/`SECRET`, `GOOGLE_CLIENT_ID`/`SECRET`, `SANDBOX_API_URL`) remain unset in local `.env` (running verified deterministic fallbacks).
+  - Forgot Password email-token delivery, login-time 2FA enforcement, API rate limiting, security HTTP headers, and remote isolated container sandbox (`SANDBOX_API_URL` + network-blocking hardening) are documented as pre-production requirements in `.planning/FINAL-PROJECT-AUDIT.md`, `.planning/PRODUCTION-CHECKLIST.md`, and `.planning/REMAINING-WORK.md`.
 - **Compliance & Assessment Boundary:**
   - All Capabl scores, readiness percentages, and Twin Verification badges represent **AI-assisted, evidence-backed platform evaluations** and **never** constitute formally accredited academic degrees or third-party industry certifications.
 
@@ -44,16 +45,18 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 - ✓ Onboarding & Evidence Ingestion (`ONBD-01`, `EVID-01`–`EVID-04`): 8-step `/onboarding` persistence, magic-byte PDF/DOCX parsing (`/api/evidence/resume`), conditional GitHub OAuth + Octokit telemetry (`/api/integrations/github`), project/certificate CRUD (`/api/evidence`), and `<untrusted_artifact_data>`-hardened skill extraction (`/api/twin/synthesize`) — Phase 2 (Plans 02-01..03; automated & live Postgres checks verified 2026-12-05; Chrome visual & external OAuth/Gemini API keys noted pending live env)
 - ✓ Digital Twin Core & Main Dashboard (`TWIN-01`–`TWIN-04`): Deterministic 6-domain Twin engine (`src/lib/twin/engine.ts`), `/api/twin` & `/api/twin/recalculate`, 12-column Main Dashboard (`/dashboard`) with Recharts + React Bits `CountUp`, My Digital Twin (`/twin`) Recharts Radar/Growth & Evidence ledger, and privacy-respecting `/twin/[handle]` — Phase 3 (Plans 03-01..03; human visual verification approved 2026-12-05)
 - ✓ AI Interview Simulation & Career Analytics (`INTV-01`, `INTV-02`, `ANLY-01`): Prompt-injection-hardened adaptive Aria engine (`src/lib/ai/interview-engine.ts`), `/api/interview/*` routes with `TwinSkill` sync, interactive `/interview` workspace with optional browser voice capture, deterministic longitudinal telemetry (`src/lib/analytics/engine.ts`), `/api/analytics`, and 12-column `/analytics` Recharts suite with JSON Report Export — Phase 5 (Plans 05-01..03; human visual verification approved 2026-12-05)
+- ✓ Career Roadmap, Continuous Loop & Verification Hardening (`ROAD-01`, `ROAD-02`, `SYNC-01`): Role-calibrated Skill Gap Analysis (`src/lib/roadmap/engine.ts`), Gemini + deterministic roadmap generation, `/api/roadmap` & `/api/roadmap/tasks` with task ownership checks, `triggerContinuousProfileSync` across evidence/resume/GitHub/settings/assessments/interviews, and `/roadmap` UI with `@react-bits/AnimatedContent` — Phase 6 (Plans 06-01..03; human visual verification approved 2026-12-05)
 
 ### Active
 
 - [x] Foundation: Next.js + React + TypeScript + Tailwind CSS + shadcn/ui + Capabl dark design system tokens
-- [ ] All 10 UI surfaces matching the Google Stitch visual archive (9 of 10 built: Landing, Auth, Onboarding, Main Dashboard, My Digital Twin, Coding Arena, AI Interview, Skill Analytics, Settings; **Career Roadmap `/roadmap` pending in Phase 6**)
+- [x] All 10 UI surfaces matching the Google Stitch visual archive implemented (Landing, Auth, Onboarding, Main Dashboard, My Digital Twin, Coding Arena, AI Interview, Skill Analytics, Settings, Career Roadmap)
 - [x] PostgreSQL + Prisma data model for users, Digital Twins, skills, evidence artifacts, assessments, interviews, and roadmaps
 - [x] Evidence ingestion pipeline (Resume PDF/DOCX parsing, GitHub integration, projects/certificates)
-- [ ] AI assessment engines via Gemini API & deterministic fallbacks (skill extraction, technical interview simulation, workplace task evaluation built; **roadmap milestone generation pending in Phase 6**)
-- [x] Sandboxed practical coding arena with Monaco Editor and deterministic test execution
-- [ ] Continuous Digital Twin recalculation, skill gap analysis, career readiness scoring, and analytics visualizations (Dashboard, Twin, & Analytics built; **Skill Gap Analysis + `/roadmap` continuous sync loop pending in Phase 6**)
+- [x] AI assessment engines via Gemini API & deterministic fallbacks (skill extraction, technical interview simulation, workplace task evaluation, roadmap milestone generation)
+- [x] Sandboxed practical coding arena with Monaco Editor (`04-04` Focus Mode & Resizable 3-Panel layout) and deterministic test execution
+- [x] Continuous Digital Twin recalculation, skill gap analysis, career readiness scoring, and analytics visualizations (Recharts)
+- [ ] Pending closure & production hardening: human visual inspection of `04-03` (`/assessments`) plus pre-launch security/env hardening tracked in `.planning/REMAINING-WORK.md`
 
 ### Out of Scope
 
@@ -110,4 +113,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after Phase 5 completion & visual approval*
+*Last updated: 2026-12-05 after Phase 6 visual approval & final project-wide audit*

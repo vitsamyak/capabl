@@ -43,9 +43,9 @@
 - [x] **ANLY-01**: Career Analytics page renders Weekly/Monthly Overall Skill Growth chart, weighted Assessment Performance breakdown, Skill-wise Competency bars, Industry Benchmark Comparison (vs. target role P75), Core Strengths, Growth Areas, Historical Log, AI Recommendations, and report export
 
 ### Career Roadmap, Gap Analysis & Continuous Updates
-- [ ] **ROAD-01**: Skill Gap Analysis computes current vs. target role benchmark percentages with `All`, `Missing`, and `Acquired` filters
-- [ ] **ROAD-02**: Career Roadmap renders role selector, estimated timeline/pace stats, Readiness Score ring, and expandable week-by-week milestone accordions with persistent task checkboxes and curated learning resources
-- [ ] **SYNC-01**: Continuous Skill Profile Update pipeline automatically recalculates Twin scores, readiness %, skill gaps, and activity feed events whenever Coding Arena, Workplace Task, AI Interview, Resume, or GitHub evidence is updated
+- [x] **ROAD-01**: Skill Gap Analysis computes current vs. target role benchmark percentages with `All`, `Missing`, and `Acquired` filters
+- [x] **ROAD-02**: Career Roadmap renders role selector, estimated timeline/pace stats, Readiness Score ring, and expandable week-by-week milestone accordions with persistent task checkboxes and curated learning resources
+- [x] **SYNC-01**: Continuous Skill Profile Update pipeline automatically recalculates Twin scores, readiness %, skill gaps, and activity feed events whenever Coding Arena, Workplace Task, AI Interview, Resume, or GitHub evidence is updated
 
 ## v2 Requirements
 
@@ -90,9 +90,9 @@
 | INTV-01 | Phase 5 | Complete |
 | INTV-02 | Phase 5 | Complete |
 | ANLY-01 | Phase 5 | Complete |
-| ROAD-01 | Phase 6 | Pending |
-| ROAD-02 | Phase 6 | Pending |
-| SYNC-01 | Phase 6 | Pending |
+| ROAD-01 | Phase 6 | Complete |
+| ROAD-02 | Phase 6 | Complete |
+| SYNC-01 | Phase 6 | Complete |
 
 **Coverage:**
 - v1 requirements: 26 total
@@ -101,4 +101,4 @@
 
 ---
 *Requirements defined: 2026-12-05*
-*Last updated: 2026-12-05 after initial GSD roadmap mapping*
+*Last updated: 2026-12-05 after Phase 6 visual approval & project-wide audit*
