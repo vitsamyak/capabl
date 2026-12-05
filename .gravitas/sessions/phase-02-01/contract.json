@@ -1,0 +1,30 @@
+{
+  "task_id": "phase-02-01",
+  "mode": "implement",
+  "objective": "Execute Phase 2 Plan 01: Extend User schema for 8-step Onboarding persistence, implement GET/PATCH /api/onboarding and GET/POST/DELETE /api/evidence with row-level auth, and build /onboarding 8-step Capabl UI matching 02-UI-SPEC.",
+  "acceptance_criteria": [
+    "prisma/schema.prisma defines location, headline, educationInstitution, educationDegree, graduationYear, and selectedSkills on User and passes npx prisma validate and npx prisma generate",
+    "GET/PATCH /api/onboarding returns 401 when unauthenticated and persists 8-step draft state scoped to session.user.id",
+    "GET/POST/DELETE /api/evidence enforces userId ownership and validates http/https URLs for project and certificate EvidenceArtifacts",
+    "/onboarding renders all 8 step indicators, Save & Exit, Step 7 Projects & Certificates CRUD, and passes tsc --noEmit, npm run lint, npm run test, and npm run build with zero bright blue/neon styles"
+  ],
+  "non_goals": [
+    "Do not modify or delete design.zip, designImage.jpg, or stitch_skilltwin_digital_twin_platform/",
+    "Do not leak passwords or sensitive account tokens in API responses"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    "src/lib/validation.ts",
+    "src/app/api/onboarding/",
+    "src/app/api/evidence/",
+    "src/app/(onboarding)/",
+    "src/components/onboarding/",
+    "src/components/ui/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

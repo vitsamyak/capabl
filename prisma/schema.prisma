@@ -14,9 +14,15 @@ model User {
   emailVerified       DateTime?
   image               String?
   passwordHash        String?
-  targetRole          String?   @default("Senior Full-Stack Engineer")
-  bio                 String?
-  publicHandle        String?   @unique
+  targetRole           String?   @default("Senior Full-Stack Engineer")
+  bio                  String?
+  location             String?
+  headline             String?
+  educationInstitution String?
+  educationDegree      String?
+  graduationYear       String?
+  selectedSkills       String[]  @default([])
+  publicHandle         String?   @unique
   isPublic            Boolean   @default(false)
   twoFactorEnabled    Boolean   @default(false)
   notifyAssessments   Boolean   @default(true)

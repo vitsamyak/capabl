@@ -1,0 +1,11 @@
+{
+  "task_id": "phase-02-01",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T11:05:10+05:30",
+  "evidence": [
+    "npx prisma migrate dev --name phase2_onboarding_fields (20261205053328_phase2_onboarding_fields) and npx prisma validate exited 0",
+    "npx tsc --noEmit, npm run lint, and npm run build exited 0 with /onboarding, /api/onboarding, and /api/evidence compiled",
+    "npm run test passed 3 files / 13 tests including 401 checks, Zod validation, and userId-scoped CRUD",
+    "Design check grep for legacy colors/names returned 0 design violations"
+  ]
+}

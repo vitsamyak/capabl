@@ -35,6 +35,52 @@ export const settingsPatchSchema = z.object({
   newPassword: z.string().min(8).max(128).optional(),
 });
 
+const safeHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (val) => {
+      if (!val) return true;
+      try {
+        const u = new URL(val);
+        return u.protocol === "http:" || u.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "URL must start with http:// or https://" }
+  );
+
+export const onboardingPatchSchema = z.object({
+  onboardingStep: z.number().int().min(1).max(8).optional(),
+  onboardingCompleted: z.boolean().optional(),
+  name: z.string().trim().min(2).max(80).optional(),
+  location: z.string().trim().max(120).optional(),
+  headline: z.string().trim().max(160).optional(),
+  educationInstitution: z.string().trim().max(160).optional(),
+  educationDegree: z.string().trim().max(160).optional(),
+  graduationYear: z.string().trim().max(20).optional(),
+  targetRole: z.string().trim().min(2).max(100).optional(),
+  selectedSkills: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+});
+
+export const evidenceCreateSchema = z.object({
+  type: z.enum(["project", "certificate"]),
+  title: z.string().trim().min(2, "Title is required").max(160),
+  subtitle: z.string().trim().max(240).optional().or(z.literal("")),
+  sourceUrl: safeHttpUrlSchema.optional().or(z.literal("")),
+  metadata: z
+    .object({
+      summary: z.string().trim().max(1000).optional(),
+      techStack: z.array(z.string().trim().min(1).max(50)).max(15).optional(),
+      issuer: z.string().trim().max(120).optional(),
+      credentialId: z.string().trim().max(120).optional(),
+      issuedYear: z.string().trim().max(20).optional(),
+    })
+    .optional(),
+});
+
 export function buildDefaultHandle(name: string, suffix: string): string {
   const base = name
     .toLowerCase()
