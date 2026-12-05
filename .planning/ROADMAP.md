@@ -82,9 +82,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 04-01: Build Zod assessment schemas, pluggable security-isolated sandbox runner (`src/lib/sandbox/runner.ts`), and seeded Coding/Workplace challenge catalog (`src/lib/assessments/catalog.ts`)
-- [ ] 04-02: Install `@monaco-editor/react`, build prompt-injection-hardened evaluator (`src/lib/ai/evaluate-submission.ts`), `/api/arena/*` endpoints, and 3-pane Coding Arena (`/arena`)
-- [ ] 04-03: Implement `/api/assessments` + `/api/assessments/workplace` and Skill Assessments & Workplace Task Simulations Hub (`/assessments`)
+- [x] 04-01: Build Zod assessment schemas, pluggable security-isolated sandbox runner (`src/lib/sandbox/runner.ts`), and seeded Coding/Workplace challenge catalog (`src/lib/assessments/catalog.ts`)
+- [x] 04-02: Install `@monaco-editor/react`, build prompt-injection-hardened evaluator (`src/lib/ai/evaluate-submission.ts`), `/api/arena/*` endpoints, and 3-pane Coding Arena (`/arena`)
+- [ ] 04-03: Implement `/api/assessments` + `/api/assessments/workplace` and Skill Assessments & Workplace Task Simulations Hub (`/assessments`) (awaiting human verify)
 
 ### Phase 5: AI Interview Simulation & Career Analytics
 **Goal:** Deliver interactive multi-turn AI technical interviews ("Aria") and comprehensive longitudinal Career Analytics with industry benchmark comparisons.
@@ -116,6 +116,6 @@ Plans:
 | 1. Foundation, Design System & Authentication | 2/2 | Complete | 2026-12-05 |
 | 2. Onboarding & Evidence Ingestion Pipeline | 3/3 | Complete (automated+live verified) | 2026-12-05 |
 | 3. Digital Twin Core & Main Dashboard | 3/3 | Complete (Visually Approved) | 2026-12-05 |
-| 4. Coding Arena & Workplace Task Simulations | 0/3 | Planned (Awaiting review) | - |
+| 4. Coding Arena & Workplace Task Simulations | 2/3 | Awaiting Human Verification | - |
 | 5. AI Interview Simulation & Career Analytics | 0/0 | Not started | - |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 0/0 | Not started | - |
