@@ -28,10 +28,10 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 ## Current Reality vs. Planned Functionality
 
 - **Verified / Existing Today:**
-  - Google Stitch visual design archive (`design.zip` and `designImage.jpg`) containing `DESIGN.md` and 10 complete HTML/CSS/screenshot page references.
-  - Persistent GSD project initialization and documentation under `.planning/` plus global Antigravity MCP setup (`shadcn`, `motionsites`).
-- **Planned (Not Yet Built):**
-  - Application codebase (Next.js, React, TypeScript, Tailwind CSS), PostgreSQL/Prisma schema, authentication, GitHub OAuth, Gemini AI pipelines, sandboxed code execution, and all 10 interactive pages.
+  - Full-stack Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + PostgreSQL 17 / Prisma 6 implementation across **Phases 1–5** (`/` Landing, `/auth`, `/settings`, `/onboarding`, `/dashboard`, `/twin`, `/twin/[handle]`, `/arena`, `/assessments`, `/interview`, `/analytics`).
+  - Phase 1, Phase 3, and Phase 5 have passed both automated/E2E verification and human visual approval; Phase 2 completed automated + live functional verification; Phase 4 automated + live E2E checks passed (human visual check `04-03` pending).
+- **Planned (Remaining in Phase 6):**
+  - Skill Gap Analysis (`ROAD-01`), Career Roadmap (`/roadmap`, `ROAD-02`), Continuous Skill Profile Loop (`SYNC-01`), and final cross-platform security/E2E hardening.
 - **Compliance & Assessment Boundary:**
   - All Capabl scores, readiness percentages, and Twin Verification badges represent **AI-assisted, evidence-backed platform evaluations** and **never** constitute formally accredited academic degrees or third-party industry certifications.
 
@@ -43,16 +43,17 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 - ✓ Landing, Auth & Settings (`FND-03`, `AUTH-01`, `AUTH-02`, `AUTH-03`): Capabl Luxury Editorial Landing (`/`), Auth.js Credentials + Google OAuth (`/auth`), protected middleware, and persisted `/settings` — Phase 1 (Plan 01-02, human visual verification approved 2026-12-05)
 - ✓ Onboarding & Evidence Ingestion (`ONBD-01`, `EVID-01`–`EVID-04`): 8-step `/onboarding` persistence, magic-byte PDF/DOCX parsing (`/api/evidence/resume`), conditional GitHub OAuth + Octokit telemetry (`/api/integrations/github`), project/certificate CRUD (`/api/evidence`), and `<untrusted_artifact_data>`-hardened skill extraction (`/api/twin/synthesize`) — Phase 2 (Plans 02-01..03; automated & live Postgres checks verified 2026-12-05; Chrome visual & external OAuth/Gemini API keys noted pending live env)
 - ✓ Digital Twin Core & Main Dashboard (`TWIN-01`–`TWIN-04`): Deterministic 6-domain Twin engine (`src/lib/twin/engine.ts`), `/api/twin` & `/api/twin/recalculate`, 12-column Main Dashboard (`/dashboard`) with Recharts + React Bits `CountUp`, My Digital Twin (`/twin`) Recharts Radar/Growth & Evidence ledger, and privacy-respecting `/twin/[handle]` — Phase 3 (Plans 03-01..03; human visual verification approved 2026-12-05)
+- ✓ AI Interview Simulation & Career Analytics (`INTV-01`, `INTV-02`, `ANLY-01`): Prompt-injection-hardened adaptive Aria engine (`src/lib/ai/interview-engine.ts`), `/api/interview/*` routes with `TwinSkill` sync, interactive `/interview` workspace with optional browser voice capture, deterministic longitudinal telemetry (`src/lib/analytics/engine.ts`), `/api/analytics`, and 12-column `/analytics` Recharts suite with JSON Report Export — Phase 5 (Plans 05-01..03; human visual verification approved 2026-12-05)
 
 ### Active
 
-- [ ] Foundation: Next.js + React + TypeScript + Tailwind CSS + shadcn/ui + Capabl dark design system tokens
-- [ ] All 10 UI surfaces matching the Google Stitch visual archive (Landing, Auth, Onboarding, Main Dashboard, My Digital Twin, Coding Arena, AI Interview, Skill Analytics, Settings, Career Roadmap)
-- [ ] PostgreSQL + Prisma data model for users, Digital Twins, skills, evidence artifacts, assessments, interviews, and roadmaps
-- [ ] Evidence ingestion pipeline (Resume PDF/DOCX parsing, GitHub integration, projects/certificates)
-- [ ] AI assessment engines via Gemini API (skill extraction, technical interview simulation, workplace task evaluation, roadmap generation)
-- [ ] Sandboxed practical coding arena with Monaco Editor and deterministic test execution
-- [ ] Continuous Digital Twin recalculation, skill gap analysis, career readiness scoring, and analytics visualizations (Recharts)
+- [x] Foundation: Next.js + React + TypeScript + Tailwind CSS + shadcn/ui + Capabl dark design system tokens
+- [ ] All 10 UI surfaces matching the Google Stitch visual archive (9 of 10 built: Landing, Auth, Onboarding, Main Dashboard, My Digital Twin, Coding Arena, AI Interview, Skill Analytics, Settings; **Career Roadmap `/roadmap` pending in Phase 6**)
+- [x] PostgreSQL + Prisma data model for users, Digital Twins, skills, evidence artifacts, assessments, interviews, and roadmaps
+- [x] Evidence ingestion pipeline (Resume PDF/DOCX parsing, GitHub integration, projects/certificates)
+- [ ] AI assessment engines via Gemini API & deterministic fallbacks (skill extraction, technical interview simulation, workplace task evaluation built; **roadmap milestone generation pending in Phase 6**)
+- [x] Sandboxed practical coding arena with Monaco Editor and deterministic test execution
+- [ ] Continuous Digital Twin recalculation, skill gap analysis, career readiness scoring, and analytics visualizations (Dashboard, Twin, & Analytics built; **Skill Gap Analysis + `/roadmap` continuous sync loop pending in Phase 6**)
 
 ### Out of Scope
 
@@ -109,4 +110,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after Phase 1 completion & visual approval*
+*Last updated: 2026-12-05 after Phase 5 completion & visual approval*

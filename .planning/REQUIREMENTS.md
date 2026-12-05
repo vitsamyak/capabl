@@ -38,9 +38,9 @@
 - [ ] **WORK-01**: Skill Assessment hub supports scenario-based Workplace Task Simulations (architecture trade-offs, debugging, PR/system review) graded against structured Gemini rubrics
 
 ### AI Interview Simulation & Skill Analytics
-- [ ] **INTV-01**: User can configure and run an adaptive multi-turn AI technical/system-design interview ("Aria") with role, difficulty, duration, and category parameters
-- [ ] **INTV-02**: AI Interview workspace captures text and optional browser voice responses with live transcription log and generates structured rubric scores (`Technical Accuracy`, `Communication`, `Problem-Solving`), strengths, improvement areas, and next steps
-- [ ] **ANLY-01**: Career Analytics page renders Weekly/Monthly Overall Skill Growth chart, weighted Assessment Performance breakdown, Skill-wise Competency bars, Industry Benchmark Comparison (vs. target role P75), Core Strengths, Growth Areas, Historical Log, AI Recommendations, and report export
+- [x] **INTV-01**: User can configure and run an adaptive multi-turn AI technical/system-design interview ("Aria") with role, difficulty, duration, and category parameters
+- [x] **INTV-02**: AI Interview workspace captures text and optional browser voice responses with live transcription log and generates structured rubric scores (`Technical Accuracy`, `Communication`, `Problem-Solving`), strengths, improvement areas, and next steps
+- [x] **ANLY-01**: Career Analytics page renders Weekly/Monthly Overall Skill Growth chart, weighted Assessment Performance breakdown, Skill-wise Competency bars, Industry Benchmark Comparison (vs. target role P75), Core Strengths, Growth Areas, Historical Log, AI Recommendations, and report export
 
 ### Career Roadmap, Gap Analysis & Continuous Updates
 - [ ] **ROAD-01**: Skill Gap Analysis computes current vs. target role benchmark percentages with `All`, `Missing`, and `Acquired` filters
@@ -87,9 +87,9 @@
 | ARENA-02 | Phase 4 | Pending |
 | ARENA-03 | Phase 4 | Pending |
 | WORK-01 | Phase 4 | Pending |
-| INTV-01 | Phase 5 | Pending |
-| INTV-02 | Phase 5 | Pending |
-| ANLY-01 | Phase 5 | Pending |
+| INTV-01 | Phase 5 | Complete |
+| INTV-02 | Phase 5 | Complete |
+| ANLY-01 | Phase 5 | Complete |
 | ROAD-01 | Phase 6 | Pending |
 | ROAD-02 | Phase 6 | Pending |
 | SYNC-01 | Phase 6 | Pending |
