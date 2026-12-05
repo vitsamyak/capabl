@@ -62,7 +62,12 @@ Plans:
   2. Main Dashboard renders all KPI tiles, Target Role alignment banner, Skill Distribution, Recommended Actions, filterable assessment results, Readiness ring, Skill Growth, and achievements.
   3. My Digital Twin renders interactive Recharts Skill Radar/Growth toggle, 6 technical categories, filterable Evidence-Backed Skills table, Portfolio & Certifications, and Activity feed.
   4. Public `/twin/[handle]` renders verified Twin evidence when opted in, omits private PII, and displays a non-accreditation evaluation disclaimer.
-**Plans**: TBD (planned after Phase 2 verification)
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01: Build deterministic Twin Core scoring/provenance engine (`src/lib/twin/engine.ts`), `/api/twin`, `/api/twin/recalculate`, and Recharts + React Bits `CountUp` foundation
+- [ ] 03-02: Build full 12-column Capabl Main Dashboard (`/dashboard`) with KPI tiles, alignment banner, skill distribution, recommendations, activity table, and Readiness ring
+- [ ] 03-03: Build My Digital Twin (`/twin`) interactive Radar/Growth & Evidence ledger and privacy-preserving Public Twin (`/twin/[handle]`)
 
 ### Phase 4: Coding Arena & Workplace Task Simulations
 **Goal:** Deliver hands-on practical coding assessments in a sandboxed Monaco IDE arena and scenario-based workplace task simulations with deterministic + AI rubric evaluation.
@@ -105,7 +110,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation, Design System & Authentication | 2/2 | Complete | 2026-12-05 |
 | 2. Onboarding & Evidence Ingestion Pipeline | 3/3 | Complete (automated+live verified) | 2026-12-05 |
-| 3. Digital Twin Core & Main Dashboard | 0/0 | Not started | - |
+| 3. Digital Twin Core & Main Dashboard | 0/3 | Planned (Ready to execute) | - |
 | 4. Coding Arena & Workplace Task Simulations | 0/0 | Not started | - |
 | 5. AI Interview Simulation & Career Analytics | 0/0 | Not started | - |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 0/0 | Not started | - |
