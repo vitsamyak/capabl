@@ -1,0 +1,106 @@
+# Roadmap: CAPABL
+
+## Overview
+
+**Capabl** (*Turn Potential Into Proof.*) will be built across 6 vertical phases that progressively deliver an end-to-end, evidence-backed Professional Digital Twin platform. Phase 1 establishes the Next.js + PostgreSQL/Prisma foundation, the Google Stitch dark obsidian design system, Landing Page, Authentication, App Shell, and Settings. Phases 2–6 deliver evidence ingestion (Onboarding, Resume, GitHub), the Digital Twin Core & Dashboard, sandboxed Coding Arena & Workplace Task Simulations, AI Interview & Skill Analytics, and finally the Career Roadmap, Continuous Update loop, and full verification hardening.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1–6): Planned v1.0 milestone work
+- Decimal phases (e.g., 2.1): Urgent insertions if needed
+
+- [ ] **Phase 1: Foundation, Design System & Authentication** - Scaffold Next.js/Tailwind/shadcn/React Bits/Prisma foundation, Landing Page, Auth, App Shell, and Settings
+- [ ] **Phase 2: Onboarding & Evidence Ingestion Pipeline** - 8-step Onboarding wizard, PDF/DOCX Resume parsing, GitHub OAuth sync, Project/Cert evidence, and Gemini Skill Extraction
+- [ ] **Phase 3: Digital Twin Core & Main Dashboard** - Deterministic Twin synthesis, Overview Dashboard, My Digital Twin profile (Radar, Evidence table, Portfolio), and public share view
+- [ ] **Phase 4: Coding Arena & Workplace Task Simulations** - Split-pane Monaco Coding Arena, isolated sandboxed test runner, AI code review, and Workplace Task simulations
+- [ ] **Phase 5: AI Interview Simulation & Career Analytics** - Adaptive multi-turn AI Interview ("Aria") with live transcription/telemetry and Recharts Career Analytics suite
+- [ ] **Phase 6: Career Roadmap, Continuous Loop & Verification Hardening** - Skill Gap Analysis, interactive Career Roadmap, continuous Twin score recalculation, and full E2E verification
+
+## Phase Details
+
+### Phase 1: Foundation, Design System & Authentication
+**Goal:** Establish the Next.js + TypeScript + Tailwind CSS + PostgreSQL/Prisma foundation, implement Capabl's Google Stitch dark design system, and ship working Landing, Authentication, App Shell, and Settings flows.
+**Mode:** mvp
+**Depends on:** Nothing (first phase)
+**Requirements**: [FND-01, FND-02, FND-03, FND-04, AUTH-01, AUTH-02, AUTH-03]
+**Success Criteria** (what must be TRUE):
+  1. Developer can run typecheck, lint, build, and Prisma migrations cleanly with all `.planning/research/DESIGN.md` tokens (`#080808`/`#131313`/`#4055FF`, `Manrope`/`Inter`/`JetBrains Mono`) configured and **CAPABL** ("Turn Potential Into Proof.") branding verified.
+  2. Visitor can view the responsive Landing Page matching the Google Stitch reference and navigate into Authentication.
+  3. User can register, sign in (email/password or Google OAuth), refresh the browser while staying authenticated, and manage profile/privacy/appearance preferences on Settings.
+  4. Authenticated routes render inside the shared 240px collapsible sidebar + 64px top utility bar App Shell across desktop, tablet, and mobile viewports.
+**Plans**: 2 plans
+
+Plans:
+- [ ] 01-01: Scaffold Next.js + TypeScript + Tailwind + shadcn/ui + React Bits tokens, Prisma PostgreSQL schema, and shared App Shell
+- [ ] 01-02: Implement Capabl Landing Page, Authentication (email/password + Google OAuth), session middleware, and Settings page
+
+### Phase 2: Onboarding & Evidence Ingestion Pipeline
+**Goal:** Enable users to complete the 8-step Onboarding wizard and ingest real career evidence from resumes, GitHub repositories, projects, and certificates into AI-extracted baseline skills.
+**Mode:** mvp
+**Depends on:** Phase 1
+**Requirements**: [ONBD-01, EVID-01, EVID-02, EVID-03, EVID-04]
+**Success Criteria** (what must be TRUE):
+  1. User can step through all 8 Onboarding stages, select core skills, and persist progress via `Save & Exit`.
+  2. User can upload a PDF or DOCX resume (<= 10MB) and see parsed education, experience, and skill claims extracted safely.
+  3. User can connect a GitHub account via OAuth, index repositories/languages/commits, and attach project/certificate evidence items.
+  4. Gemini skill-extraction pipeline produces Zod-validated normalized skill records linked to their source evidence artifacts.
+**Plans**: TBD
+
+### Phase 3: Digital Twin Core & Main Dashboard
+**Goal:** Synthesize extracted evidence into a versioned Professional Digital Twin and power the Main Dashboard, My Digital Twin profile, and privacy-respecting public Twin view.
+**Mode:** mvp
+**Depends on:** Phase 2
+**Requirements**: [TWIN-01, TWIN-02, TWIN-03, TWIN-04]
+**Success Criteria** (what must be TRUE):
+  1. Deterministic Twin engine computes overall competency, role readiness %, and category scores linked directly to `EvidenceArtifact` provenance.
+  2. Main Dashboard renders all KPI tiles, Target Role alignment banner, Skill Distribution, Recommended Actions, filterable assessment results, Readiness ring, Skill Growth, and achievements.
+  3. My Digital Twin renders interactive Recharts Skill Radar/Growth toggle, 6 technical categories, filterable Evidence-Backed Skills table, Portfolio & Certifications, and Activity feed.
+  4. Public `/twin/[handle]` renders verified Twin evidence when opted in, omits private PII, and displays a non-accreditation evaluation disclaimer.
+**Plans**: TBD
+
+### Phase 4: Coding Arena & Workplace Task Simulations
+**Goal:** Deliver hands-on practical coding assessments in a sandboxed Monaco IDE arena and scenario-based workplace task simulations with deterministic + AI rubric evaluation.
+**Mode:** mvp
+**Depends on:** Phase 3
+**Requirements**: [ARENA-01, ARENA-02, ARENA-03, WORK-01]
+**Success Criteria** (what must be TRUE):
+  1. User can open a challenge in the 3-pane Coding Arena with problem brief, constraints, Monaco Editor, language switcher, and timer.
+  2. User can run and submit code inside an isolated execution sandbox that returns deterministic test-case pass/fail results without exposing server secrets or host access.
+  3. Submitted code receives a structured Code Quality score and AI Twin Feedback persisted to the database.
+  4. User can complete scenario-based Workplace Task Simulations (architecture/debugging/trade-off prompts) graded against Gemini structured rubrics.
+**Plans**: TBD
+
+### Phase 5: AI Interview Simulation & Career Analytics
+**Goal:** Deliver interactive multi-turn AI technical interviews ("Aria") and comprehensive longitudinal Career Analytics with industry benchmark comparisons.
+**Mode:** mvp
+**Depends on:** Phase 4
+**Requirements**: [INTV-01, INTV-02, ANLY-01]
+**Success Criteria** (what must be TRUE):
+  1. User can configure role, difficulty, duration, and category, then conduct a multi-turn AI interview with live transcription and optional voice capture.
+  2. Interview completion generates structured rubric telemetry (Technical Accuracy, Communication, Problem-Solving), strengths, improvement areas, and next steps.
+  3. Career Analytics displays Weekly/Monthly growth curves, weighted assessment breakdowns, P75 Industry Benchmark bar charts, historical log, AI recommendations, and report export.
+**Plans**: TBD
+
+### Phase 6: Career Roadmap, Continuous Loop & Verification Hardening
+**Goal:** Close the adaptive growth loop with Skill Gap Analysis, interactive Career Roadmap milestones, automatic continuous Digital Twin updates, and full security/verification hardening.
+**Mode:** mvp
+**Depends on:** Phase 5
+**Requirements**: [ROAD-01, ROAD-02, SYNC-01]
+**Success Criteria** (what must be TRUE):
+  1. Skill Gap Analysis accurately compares current Twin skills against target role benchmarks with `All`, `Missing`, and `Acquired` filters.
+  2. Career Roadmap renders interactive expandable milestones, persists task checkbox state, and updates overall readiness progress.
+  3. Completing any assessment, interview, resume update, or GitHub resync automatically updates Digital Twin scores, activity events, and roadmap gap metrics end-to-end.
+  4. Full security, accessibility, non-accreditation copy, build, and E2E Gravitas + GSD verification checks pass with `VERDICT: PASS`.
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation, Design System & Authentication | 0/2 | Planned (Ready to execute) | - |
+| 2. Onboarding & Evidence Ingestion Pipeline | 0/0 | Not started | - |
+| 3. Digital Twin Core & Main Dashboard | 0/0 | Not started | - |
+| 4. Coding Arena & Workplace Task Simulations | 0/0 | Not started | - |
+| 5. AI Interview Simulation & Career Analytics | 0/0 | Not started | - |
+| 6. Career Roadmap, Continuous Loop & Verification Hardening | 0/0 | Not started | - |
