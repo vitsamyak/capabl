@@ -651,11 +651,13 @@ export async function recalculateDigitalTwin(userId: string) {
         const hasVerifiedArtifact = skill.evidenceLinks.some(
           (l) => l.artifact.verified
         );
-        const nextStatus = hasVerifiedArtifact
-          ? "Verified"
-          : skill.evidenceLinks.length > 0
-            ? "Inferred"
-            : "Unverified";
+        const nextStatus =
+          skill.verificationStatus === "Verified" || hasVerifiedArtifact
+            ? "Verified"
+            : skill.verificationStatus === "Inferred" ||
+                skill.evidenceLinks.length > 0
+              ? "Inferred"
+              : "Unverified";
         if (nextStatus !== skill.verificationStatus) {
           await tx.twinSkill.update({
             where: { id: skill.id },
