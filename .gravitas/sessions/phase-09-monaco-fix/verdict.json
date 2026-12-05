@@ -1,0 +1,24 @@
+{
+  "task_id": "phase-09-monaco-fix",
+  "verdict": "PASS",
+  "summary": "Upgraded monaco-editor from 0.53.0 back to 0.58.0 with npm overrides dompurify@^3.5.1 (zero runtime audit advisories), resynced clean AMD-scoped /public/monaco/vs assets without global window.m/Object.defineProperty collisions, added MONACO_LOAD_TIMEOUT_MS timeout, Retry Editor recovery state, secret-free logging, Web Worker check, and fallback editor toggle in CodingArenaWorkspace.tsx, and added tests/monaco-arena.test.ts.",
+  "root_cause": "npm audit fix during Phase 7 downgraded monaco-editor from 0.58.0 to 0.53.0 to bypass dompurify <=3.4.18. The 0.53.0 AMD build leaked top-level var m into window; yaml.contribution overwrote window.m with Object.defineProperty, breaking language/css/monaco.contribution.js with TypeError: Property description must be an object inside AMD _invokeFactory and leaving @monaco-editor/react stuck on Loading... for all users.",
+  "checks": {
+    "typescript": "npx tsc --noEmit -> exit 0",
+    "eslint": "npm run lint -> exit 0",
+    "vitest": "npm run test -> 22/22 files, 97/97 tests passed (including tests/monaco-arena.test.ts with Node vm + macOS Safari JavaScriptCore jsc AMD execution checks)",
+    "build": "npm run build -> exit 0 (prebuild sync:monaco + 42/42 routes compiled cleanly)",
+    "npm_audit": "0 runtime monaco-editor/dompurify advisories (only the 4 documented Prisma 6 dev CLI advisories remain)",
+    "live_http": "Verified /monaco/vs/* (5/5 HTTP 200), /arena HTTP 200 + CSP worker-src 'self' blob: without jsDelivr, and /api/arena/run (TypeScript & JavaScript HTTP 200) + /api/arena/submit (HTTP 201) for both individual Judge Demo workspaces and normal registered accounts",
+    "browser_automation_limitation": "Google Chrome is not installed locally on macOS (Chrome CDP browser subagent failed ENOENT DevToolsActivePort); live DOM interaction verified via HTTP/SSR/CSP + macOS Safari JavaScriptCore (jsc) + Vitest suite, while visual check in Safari window remains user-verified."
+  },
+  "files_changed": [
+    "package.json",
+    "package-lock.json",
+    "src/components/arena/CodingArenaWorkspace.tsx",
+    "tests/monaco-arena.test.ts",
+    ".planning/STATE.md",
+    ".gravitas/sessions/phase-09-monaco-fix/contract.json",
+    ".gravitas/sessions/phase-09-monaco-fix/verdict.json"
+  ]
+}

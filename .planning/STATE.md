@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-12-05)
 Phase: 9 of 9 (Individual Judge Sandbox System — Visual Gate)
 Plan: 2 of 3 complete (`09-01..02` PASS; `09-03` automated/E2E PASS, awaiting human visual check)
 Status: Awaiting human visual verification (`09-03`, `07-06`, `04-03`)
-Last activity: 2026-12-05 — Completed Phase 9 implementation (`09-01..03`) + 91/91 Vitest + live multi-browser PostgreSQL E2E
+Last activity: 2026-12-05 — Fixed self-hosted Monaco `0.53.0` global `var` AMD collision (`monaco-editor@0.58.0` + `dompurify@^3.5.1` override + timeout/retry/fallback UI in `CodingArenaWorkspace.tsx`, `97/97` Vitest PASS, clean `next build`)
 
 Progress: [█████████░] 87%
 

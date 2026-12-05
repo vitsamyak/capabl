@@ -1,0 +1,28 @@
+{
+  "task_id": "phase-09-monaco-fix",
+  "mode": "fix",
+  "root_cause": "During Phase 7 Wave 5, `npm audit fix` downgraded `monaco-editor` from `0.58.0` to `0.53.0` to avoid `dompurify <=3.4.18`. `monaco-editor@0.53.0`'s `/min/vs` AMD scripts emit unwrapped top-level `var` identifiers (`var h`, `var m`, `var r`) into global `window` scope. When AMD `loader.js` loads `language/css/monaco.contribution.js` (`m` = helper) and `yaml.contribution.6f43d486.js` (`m` = `Object.defineProperty`), `yaml.contribution` overwrites global `window.m` before CSS's factory executes `r(this, '_options')`, throwing `Uncaught TypeError: Property description must be an object` inside `_invokeFactory` for ALL users (both normal and Judge Demo). Because `_invokeFactory` throws uncaught inside RequireJS/AMD, `@monaco-editor/loader`'s `loader.init()` promise never settles and `@monaco-editor/react` stays permanently stuck rendering `Loading...` with zero error UI.",
+  "objective": "Fix self-hosted Monaco initialization by upgrading `monaco-editor` cleanly back to `0.58.0` with `"overrides": { "dompurify": "^3.5.1" }` (zero runtime advisories, IIFE-scoped AMD bundles without global var collisions), resyncing `/public/monaco/vs`, and adding explicit loading timeout, visible error state, Retry button, secret-free error logging, and Worker fallback handling in CodingArenaWorkspace.tsx.",
+  "acceptance_criteria": [
+    "`monaco-editor@0.58.0` + `dompurify@^3.5.1` override resolves `0` runtime `npm audit` advisories and `public/monaco/vs` contains clean IIFE-scoped bundles with zero top-level `Object.defineProperty` global `var` collisions",
+    "CodingArenaWorkspace.tsx preserves self-hosted `/monaco/vs`, CSP headers, Focus Mode, resizable 3-panel layout, language switching, Run Code, Submit Solution, and judge workspace isolation",
+    "CodingArenaWorkspace.tsx adds a deterministic loading timeout, visible dark-editorial error state with Retry button on init failure/timeout, non-secret console/logger diagnostics, and graceful browser Worker/Blob fallback",
+    "Verified across normal authenticated account AND individual Judge Demo workspace via TypeScript, ESLint, Vitest, next build, and live server + JSC/bundle collision checks"
+  ],
+  "non_goals": [
+    "Do not reintroduce cdn.jsdelivr.net or any external CDN, weaken CSP, deploy, or alter existing user accounts"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "scripts/sync-monaco.mjs",
+    "public/monaco/",
+    "src/components/arena/CodingArenaWorkspace.tsx",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}

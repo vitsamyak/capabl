@@ -53,6 +53,17 @@ import {
 } from "@/lib/arena/layout";
 import { cn } from "@/lib/utils";
 
+const MONACO_LOAD_TIMEOUT_MS = 12_000;
+
+function supportsWebWorkers(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof Worker !== "undefined" &&
+    typeof Blob !== "undefined" &&
+    typeof URL?.createObjectURL === "function"
+  );
+}
+
 const MonacoEditor = dynamic(
   async () => {
     const mod = await import("@monaco-editor/react");
@@ -62,8 +73,9 @@ const MonacoEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full items-center justify-center bg-[#0B0B0B] font-mono text-xs text-[#707070]">
-        Loading Monaco IDE...
+      <div className="flex h-full flex-col items-center justify-center gap-2 bg-[#0B0B0B] font-mono text-xs text-[#999999]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#C6B99F]" />
+        <span>Loading Monaco IDE...</span>
       </div>
     ),
   }
@@ -170,6 +182,82 @@ export function CodingArenaWorkspace({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submissions, setSubmissions] =
     useState<ArenaSubmissionSummary[]>(initialSubmissions);
+
+  // Self-hosted Monaco initialization health, timeout & retry state
+  const [monacoStatus, setMonacoStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
+  const [monacoError, setMonacoError] = useState<string | null>(null);
+  const [monacoAttempt, setMonacoAttempt] = useState(0);
+  const [usePlainFallback, setUsePlainFallback] = useState(false);
+  const monacoStatusRef = useRef<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    monacoStatusRef.current = monacoStatus;
+  }, [monacoStatus]);
+
+  const handleRetryMonaco = () => {
+    setUsePlainFallback(false);
+    setMonacoError(null);
+    setMonacoStatus("loading");
+    setMonacoAttempt((prev) => prev + 1);
+  };
+
+  useEffect(() => {
+    if (usePlainFallback) return;
+
+    if (!supportsWebWorkers()) {
+      console.warn(
+        "[CodingArena] Web Workers or Blob API unavailable; Monaco will run without worker acceleration if needed."
+      );
+    }
+
+    const onWindowError = (event: ErrorEvent) => {
+      const source = event.filename || "";
+      if (
+        source.includes("/monaco/vs/") ||
+        source.includes("monaco") ||
+        (event.message || "").toLowerCase().includes("monaco")
+      ) {
+        const safeMessage =
+          event.message || "Self-hosted Monaco asset failed to initialize.";
+        console.error("[CodingArena] Self-hosted Monaco script error:", safeMessage);
+        setMonacoStatus("error");
+        setMonacoError(safeMessage);
+      }
+    };
+
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason =
+        event.reason instanceof Error
+          ? event.reason.message
+          : String(event.reason ?? "");
+      if (reason.toLowerCase().includes("monaco") || reason.includes("/monaco/vs")) {
+        console.error("[CodingArena] Self-hosted Monaco load rejection:", reason);
+        setMonacoStatus("error");
+        setMonacoError(reason || "Self-hosted Monaco initialization rejected.");
+      }
+    };
+
+    window.addEventListener("error", onWindowError);
+    window.addEventListener("unhandledrejection", onUnhandledRejection);
+
+    const timeoutId = window.setTimeout(() => {
+      if (monacoStatusRef.current === "loading") {
+        const msg =
+          "Timed out initializing the self-hosted Monaco editor. You can retry loading or switch to the fallback code editor.";
+        console.error("[CodingArena] Self-hosted Monaco load timeout.");
+        setMonacoStatus("error");
+        setMonacoError(msg);
+      }
+    }, MONACO_LOAD_TIMEOUT_MS);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener("error", onWindowError);
+      window.removeEventListener("unhandledrejection", onUnhandledRejection);
+    };
+  }, [monacoAttempt, usePlainFallback]);
 
   // IDE Focus Mode & Three-Panel Resize State
   const [isFocusMode, setIsFocusMode] = useState(false);
@@ -752,27 +840,108 @@ export function CodingArenaWorkspace({
 
           <div
             ref={editorWrapperRef}
-            className="min-h-[320px] flex-1 overflow-hidden bg-[#0B0B0B]"
+            className="relative min-h-[320px] flex-1 overflow-hidden bg-[#0B0B0B]"
           >
-            <MonacoEditor
-              height="100%"
-              language={monacoLang}
-              theme="vs-dark"
-              value={activeCode}
-              onChange={handleCodeChange}
-              onMount={(editor) => {
-                editorInstanceRef.current = editor;
-              }}
-              options={{
-                minimap: { enabled: isFocusMode },
-                fontSize: 13,
-                fontFamily: "var(--font-jetbrains-mono), monospace",
-                lineNumbersMinChars: 3,
-                scrollBeyondLastLine: false,
-                padding: { top: 14, bottom: 14 },
-                automaticLayout: true,
-              }}
-            />
+            {usePlainFallback ? (
+              <div className="flex h-full flex-col">
+                <div className="flex items-center justify-between border-b border-[#292929] bg-[#111111] px-4 py-1.5 text-[11px] text-[#999999]">
+                  <span>Fallback Plain-Text Editor Active</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUsePlainFallback(false);
+                      handleRetryMonaco();
+                    }}
+                    className="text-[#C6B99F] underline hover:text-[#F5F3EE]"
+                  >
+                    Retry Monaco IDE
+                  </button>
+                </div>
+                <textarea
+                  aria-label="Fallback code editor"
+                  value={activeCode}
+                  onChange={(e) => handleCodeChange(e.target.value)}
+                  spellCheck={false}
+                  className="h-full w-full flex-1 resize-none bg-[#0B0B0B] p-4 font-mono text-[13px] leading-relaxed text-[#F5F3EE] focus:outline-none"
+                />
+              </div>
+            ) : monacoStatus === "error" ? (
+              <div
+                role="alert"
+                className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center"
+              >
+                <ShieldAlert
+                  className="h-6 w-6 text-[#C77D75]"
+                  strokeWidth={1.6}
+                />
+                <div className="max-w-md space-y-1">
+                  <p className="font-display text-sm font-semibold text-[#F5F3EE]">
+                    Code Editor Failed to Initialize
+                  </p>
+                  <p className="text-xs text-[#999999]">
+                    {monacoError ||
+                      "Unable to load self-hosted Monaco assets (/monaco/vs)."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleRetryMonaco}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span>Retry Editor</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setUsePlainFallback(true)}
+                  >
+                    Use Fallback Editor
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <MonacoEditor
+                key={monacoAttempt}
+                height="100%"
+                language={monacoLang}
+                theme="vs-dark"
+                value={activeCode}
+                loading={
+                  <div className="flex h-full flex-col items-center justify-center gap-2 bg-[#0B0B0B] font-mono text-xs text-[#999999]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#C6B99F]" />
+                    <span>Loading Monaco IDE...</span>
+                  </div>
+                }
+                beforeMount={() => {
+                  if (!supportsWebWorkers() && typeof window !== "undefined") {
+                    const win = window as unknown as {
+                      MonacoEnvironment?: { getWorker?: () => Worker };
+                    };
+                    if (!win.MonacoEnvironment) {
+                      win.MonacoEnvironment = {};
+                    }
+                  }
+                }}
+                onChange={handleCodeChange}
+                onMount={(editor) => {
+                  editorInstanceRef.current = editor;
+                  setMonacoError(null);
+                  setMonacoStatus("ready");
+                }}
+                options={{
+                  minimap: { enabled: isFocusMode },
+                  fontSize: 13,
+                  fontFamily: "var(--font-jetbrains-mono), monospace",
+                  lineNumbersMinChars: 3,
+                  scrollBeyondLastLine: false,
+                  padding: { top: 14, bottom: 14 },
+                  automaticLayout: true,
+                }}
+              />
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#292929] bg-[#111111] px-4 py-3">
