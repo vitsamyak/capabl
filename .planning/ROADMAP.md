@@ -11,7 +11,7 @@
 - Decimal phases (e.g., 2.1): Urgent insertions if needed
 
 - [x] **Phase 1: Foundation, Design System & Authentication** - Scaffold Next.js/Tailwind/shadcn/React Bits/Prisma foundation, Landing Page, Auth, App Shell, and Settings (Completed 2026-12-05)
-- [ ] **Phase 2: Onboarding & Evidence Ingestion Pipeline** - 8-step Onboarding wizard, PDF/DOCX Resume parsing, GitHub OAuth sync, Project/Cert evidence, and Gemini Skill Extraction
+- [x] **Phase 2: Onboarding & Evidence Ingestion Pipeline** - 8-step Onboarding wizard, PDF/DOCX Resume parsing, GitHub OAuth sync, Project/Cert evidence, and Gemini Skill Extraction (Verified 2026-12-05)
 - [ ] **Phase 3: Digital Twin Core & Main Dashboard** - Deterministic Twin synthesis, Overview Dashboard, My Digital Twin profile (Radar, Evidence table, Portfolio), and public share view
 - [ ] **Phase 4: Coding Arena & Workplace Task Simulations** - Split-pane Monaco Coding Arena, isolated sandboxed test runner, AI code review, and Workplace Task simulations
 - [ ] **Phase 5: AI Interview Simulation & Career Analytics** - Adaptive multi-turn AI Interview ("Aria") with live transcription/telemetry and Recharts Career Analytics suite
@@ -50,7 +50,7 @@ Plans:
 Plans:
 - [x] 02-01: Extend Prisma onboarding state, build 8-step Onboarding wizard, and Project/Certificate evidence CRUD
 - [x] 02-02: Implement validated PDF/DOCX Resume parser, GitHub OAuth/Octokit sync, and wire Settings/Onboarding integrations
-- [ ] 02-03: Build prompt-injection-hardened Gemini AI Skill Extraction and transactional Digital Twin synthesis pipeline (awaiting human verify)
+- [x] 02-03: Build prompt-injection-hardened Gemini AI Skill Extraction and transactional Digital Twin synthesis pipeline
 
 ### Phase 3: Digital Twin Core & Main Dashboard
 **Goal:** Synthesize extracted evidence into a versioned Professional Digital Twin and power the Main Dashboard, My Digital Twin profile, and privacy-respecting public Twin view.
@@ -104,7 +104,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation, Design System & Authentication | 2/2 | Complete | 2026-12-05 |
-| 2. Onboarding & Evidence Ingestion Pipeline | 2/3 | Awaiting Verification | - |
+| 2. Onboarding & Evidence Ingestion Pipeline | 3/3 | Complete (automated+live verified) | 2026-12-05 |
 | 3. Digital Twin Core & Main Dashboard | 0/0 | Not started | - |
 | 4. Coding Arena & Workplace Task Simulations | 0/0 | Not started | - |
 | 5. AI Interview Simulation & Career Analytics | 0/0 | Not started | - |

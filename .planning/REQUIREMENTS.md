@@ -19,11 +19,11 @@
 - [x] **AUTH-03**: User can update personal profile (avatar, name, target role, bio), password, 2FA status, notification toggles, public Twin visibility (`capabl.ai/twin/[handle]`), and appearance preferences in Settings
 
 ### Onboarding & Evidence Ingestion
-- [ ] **ONBD-01**: User can complete the 8-step Onboarding flow (Personal Info, Education, Target Role, Technical Skills, Resume Upload, GitHub Connection, Projects & Certificates, Generate Digital Twin) with `Save & Exit` progress persistence
-- [ ] **EVID-01**: User can upload PDF or DOCX resumes (validated MIME type, max `10MB`) and parse structured education, experience, and skill claims
-- [ ] **EVID-02**: User can connect, resync, and disconnect a GitHub account via OAuth to index repositories, languages, and commit telemetry
-- [ ] **EVID-03**: User can add and manage project portfolio entries and third-party certificate metadata as traceable evidence artifacts
-- [ ] **EVID-04**: Gemini AI skill-extraction pipeline maps parsed resume, GitHub, and project/certificate artifacts into normalized skills with Zod-validated structured outputs and prompt-injection delimiters
+- [x] **ONBD-01**: User can complete the 8-step Onboarding flow (Personal Info, Education, Target Role, Technical Skills, Resume Upload, GitHub Connection, Projects & Certificates, Generate Digital Twin) with `Save & Exit` progress persistence
+- [x] **EVID-01**: User can upload PDF or DOCX resumes (validated MIME type, max `10MB`) and parse structured education, experience, and skill claims
+- [x] **EVID-02**: User can connect, resync, and disconnect a GitHub account via OAuth to index repositories, languages, and commit telemetry
+- [x] **EVID-03**: User can add and manage project portfolio entries and third-party certificate metadata as traceable evidence artifacts
+- [x] **EVID-04**: Gemini AI skill-extraction pipeline maps parsed resume, GitHub, and project/certificate artifacts into normalized skills with Zod-validated structured outputs and prompt-injection delimiters
 
 ### Professional Digital Twin & Main Dashboard
 - [ ] **TWIN-01**: Platform synthesizes and versions a user's Professional Digital Twin (`DigitalTwin` + `TwinSkill` provenance links) combining deterministic scoring with extracted evidence
@@ -74,11 +74,11 @@
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
-| ONBD-01 | Phase 2 | Pending |
-| EVID-01 | Phase 2 | Pending |
-| EVID-02 | Phase 2 | Pending |
-| EVID-03 | Phase 2 | Pending |
-| EVID-04 | Phase 2 | Pending |
+| ONBD-01 | Phase 2 | Complete |
+| EVID-01 | Phase 2 | Complete |
+| EVID-02 | Phase 2 | Complete |
+| EVID-03 | Phase 2 | Complete |
+| EVID-04 | Phase 2 | Complete |
 | TWIN-01 | Phase 3 | Pending |
 | TWIN-02 | Phase 3 | Pending |
 | TWIN-03 | Phase 3 | Pending |

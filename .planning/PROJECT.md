@@ -41,6 +41,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 
 - ✓ Foundation (`FND-01`, `FND-02`, `FND-04`): Next.js 16 + React 19 + TypeScript strict + Tailwind v4 + `shadcn/ui` (`@react-bits`) + PostgreSQL 17 Prisma schema (`20261205051221_init`, `20261205052535_update_accent_default`) + responsive `AppShell` — Phase 1 (Plan 01-01)
 - ✓ Landing, Auth & Settings (`FND-03`, `AUTH-01`, `AUTH-02`, `AUTH-03`): Capabl Luxury Editorial Landing (`/`), Auth.js Credentials + Google OAuth (`/auth`), protected middleware, and persisted `/settings` — Phase 1 (Plan 01-02, human visual verification approved 2026-12-05)
+- ✓ Onboarding & Evidence Ingestion (`ONBD-01`, `EVID-01`–`EVID-04`): 8-step `/onboarding` persistence, magic-byte PDF/DOCX parsing (`/api/evidence/resume`), conditional GitHub OAuth + Octokit telemetry (`/api/integrations/github`), project/certificate CRUD (`/api/evidence`), and `<untrusted_artifact_data>`-hardened skill extraction (`/api/twin/synthesize`) — Phase 2 (Plans 02-01..03; automated & live Postgres checks verified 2026-12-05; Chrome visual & external OAuth/Gemini API keys noted pending live env)
 
 ### Active
 
