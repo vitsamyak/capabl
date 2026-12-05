@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: ready_to_execute
+status: awaiting_human_verification
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 5
-  completed_plans: 2
-  percent: 40
+  completed_plans: 4
+  percent: 80
 ---
 
 # Project State
@@ -16,16 +16,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Transform unverified potential into measurable, artifact-linked proof of engineering and professional capability.
-**Current focus:** Phase 2 — Onboarding & Evidence Ingestion Pipeline (Planned: `02-01`, `02-02`, `02-03` ready; Phase 1 complete & visually approved)
+**Current focus:** Phase 2 — Onboarding & Evidence Ingestion Pipeline (Implementation complete for `02-01`, `02-02`, `02-03`; paused at blocking `checkpoint:human-verify` gate)
 
 ## Current Position
 
 Phase: 2 of 6 (Onboarding & Evidence Ingestion Pipeline)
-Plan: 0 of 3 in current phase (`02-01-PLAN.md`, `02-02-PLAN.md`, `02-03-PLAN.md` ready)
-Status: Ready to execute Phase 2 (no Phase 2 code written yet)
-Last activity: 2026-12-05 — Closed Phase 1 (visual verification approved) and completed `/gsd-plan-phase 2`
+Plan: 3 of 3 in current phase (`02-01`, `02-02` closed; `02-03` awaiting human verification)
+Status: Awaiting human visual & end-to-end verification of `/onboarding` and Phase 2 pipeline
+Last activity: 2026-12-05 — Executed Phase 2 Waves 1–3 (`23/23` Vitest passing, live Next.js + PostgreSQL smoke verified)
 
-Progress: [████░░░░░░] 40%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
@@ -47,11 +47,11 @@ Progress: [████░░░░░░] 40%
 
 - [Phase 1]: Pinned Prisma v6 (`6.19.3`) and applied migrations `20261205051221_init` and `20261205052535_update_accent_default` to local PostgreSQL 17 `capabl` database.
 - [Phase 1 — Visual Revision]: Standardized Luxury Editorial Meets Professional Enterprise SaaS (`#0B0B0B` / `#111111` / `#171717` / `#1D1D1D`, `#292929` borders, `#F5F3EE` / `#999999` / `#707070` text, `#C6B99F` warm champagne accent, `#91A58C` / `#C6A56B` / `#C77D75` semantic tones). Human visual verification approved 2026-12-05.
-- [Phase 2 Planning]: Split Phase 2 into 3 dependency-ordered waves (`02-01` Onboarding + Evidence CRUD -> `02-02` Resume Parser + GitHub Sync -> `02-03` Gemini AI Skill Extraction + Twin Synthesis) with deterministic fallbacks when optional API keys are unset.
+- [Phase 2 Execution]: Applied migration `20261205053328_phase2_onboarding_fields`, implemented `pdf-parse` v2 (`PDFParse` class) + `mammoth` magic-byte resume parsing, conditional GitHub OAuth + Octokit telemetry sync, and `@google/genai` `<untrusted_artifact_data>` skill extraction with deterministic local fallback.
 
 ### Pending Todos
 
-- Execute Phase 2 Wave 1 (`02-01-PLAN.md`) via `/gsd-execute-phase 2` when ready.
+- Complete blocking human verification checkpoint (`02-03`) for `http://localhost:3000/onboarding`, then close Phase 2 in GSD & Gravitas.
 
 ### Blockers/Concerns
 
@@ -65,6 +65,6 @@ Progress: [████░░░░░░] 40%
 
 ## Session Continuity
 
-Last session: 2026-12-05 11:00
-Stopped at: Phase 1 closed and verified; Phase 2 fully planned (`02-RESEARCH.md`, `02-UI-SPEC.md`, `02-01..03-PLAN.md`, `02-VALIDATION.md`). Zero Phase 2 implementation started.
-Resume file: .planning/phases/CAPABL-02-onboarding-evidence-ingestion-pipeline/02-01-PLAN.md
+Last session: 2026-12-05 11:09
+Stopped at: Phase 2 implementation complete across Waves 1–3; awaiting blocking human verification checkpoint (`02-03`).
+Resume file: .planning/phases/CAPABL-02-onboarding-evidence-ingestion-pipeline/02-VERIFICATION.md

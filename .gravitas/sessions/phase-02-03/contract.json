@@ -1,0 +1,31 @@
+{
+  "task_id": "phase-02-03",
+  "mode": "implement",
+  "objective": "Execute Phase 2 Plan 03: Build prompt-injection-hardened Gemini AI skill extraction service (with deterministic local fallback), transactional POST /api/twin/synthesize endpoint, Step 8 Onboarding synthesis redirect + Dashboard summary update, and Phase 2 human verification.",
+  "acceptance_criteria": [
+    "src/lib/ai/extract-skills.ts encloses all untrusted artifact text inside <untrusted_artifact_data> delimiters, validates outputs strictly with Zod (score 0..100, confidence 0..1), and provides deterministic fallback when GEMINI_API_KEY is unset",
+    "POST /api/twin/synthesize creates normalized Skill, TwinSkill, SkillEvidenceLink, active DigitalTwin, and TwinActivityEvent rows transactionally for authenticated userId",
+    "Onboarding Step 8 triggers synthesis, displays explicit non-accreditation notice, and redirects to /dashboard showing real Digital Twin baseline metrics",
+    "tests/skill-extraction.test.ts passes all schema, delimiter, and synthesis transaction assertions",
+    "Human verification gate completed with live UI verification of /onboarding and luxury editorial token compliance"
+  ],
+  "non_goals": [
+    "Do not claim AI-generated scores or badges are formal accreditations",
+    "Do not allow untrusted resume text outside explicit injection delimiters"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "src/lib/ai/",
+    "src/app/api/twin/",
+    "src/components/onboarding/",
+    "src/app/(workspace)/dashboard/",
+    "src/app/(auth)/auth/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

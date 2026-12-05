@@ -25,7 +25,8 @@ function AuthView() {
   const searchParams = useSearchParams();
   const initialTab =
     searchParams.get("tab") === "register" ? "register" : "signin";
-  const callbackUrl = searchParams.get("callbackUrl") || "/settings";
+  const explicitCallback = searchParams.get("callbackUrl");
+  const callbackUrl = explicitCallback || "/dashboard";
 
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [name, setName] = useState("");
@@ -77,7 +78,9 @@ function AuthView() {
         return;
       }
 
-      router.push(callbackUrl);
+      const destination =
+        explicitCallback || (tab === "register" ? "/onboarding" : "/dashboard");
+      router.push(destination);
       router.refresh();
     } catch {
       setError("Network error — unable to authenticate right now.");
