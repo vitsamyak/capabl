@@ -85,7 +85,7 @@ Plans:
 - [x] 04-01: Build Zod assessment schemas, pluggable security-isolated sandbox runner (`src/lib/sandbox/runner.ts`), and seeded Coding/Workplace challenge catalog (`src/lib/assessments/catalog.ts`)
 - [x] 04-02: Install `@monaco-editor/react`, build prompt-injection-hardened evaluator (`src/lib/ai/evaluate-submission.ts`), `/api/arena/*` endpoints, and 3-pane Coding Arena (`/arena`)
 - [ ] 04-03: Implement `/api/assessments` + `/api/assessments/workplace` and Skill Assessments & Workplace Task Simulations Hub (`/assessments`) (awaiting human verify)
-- [x] 04-04: Enhance Coding Arena with workspace Focus Mode (`Esc` exit, single Monaco instance) and draggable/keyboard resizable 3-panel layout (`30/40/30` default, `localStorage`, `Reset Layout`)
+- [x] 04-04: Enhance Coding Arena with workspace Focus Mode (`Esc` exit, single Monaco instance) and draggable/keyboard resizable 3-panel layout (`30/40/30` default, `localStorage`, `Reset Layout`) (Manually tested & visually approved 2026-12-05)
 
 ### Phase 5: AI Interview Simulation & Career Analytics
 **Goal:** Deliver interactive multi-turn AI technical interviews ("Aria") and comprehensive longitudinal Career Analytics with industry benchmark comparisons.
