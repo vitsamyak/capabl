@@ -1,15 +1,15 @@
 {
   "task_id": "phase-07-01",
   "mode": "implement",
-  "objective": "Implement Phase 7 Plan 01: Authenticated remote container sandbox integration (SANDBOX_API_URL + SANDBOX_API_SECRET), production local-exec kill-switch, reference Docker sandbox runner, and local socket import blocking.",
+  "objective": "Implement Phase 7 Plan 01: Fail-closed production remote sandbox client (SANDBOX_API_URL + SANDBOX_API_SECRET), strict development-only opt-in (ALLOW_LOCAL_SANDBOX='true'), hardened ephemeral Docker runner blueprint, and local socket blocks.",
   "acceptance_criteria": [
-    "NODE_ENV=production never calls local spawnSync; missing SANDBOX_API_URL/SECRET returns explicit unavailability without server execution",
-    "runViaRemoteSandbox signs requests with Bearer + HMAC-SHA256, parses responses strictly via Zod, and enforces timeout/output/concurrency bounds",
-    "Local dev Node --permission harness blocks require('node:net'/'http'/'https'/'tls'/'dns'/'dgram')",
-    "tests/sandbox-remote-security.test.ts passes all assertions"
+    "NODE_ENV=production fails closed unconditionally whenever authenticated remote sandbox is unavailable; local spawnSync only allowed when NODE_ENV !== 'production' && ALLOW_LOCAL_SANDBOX === 'true'",
+    "runViaRemoteSandbox signs requests with Bearer + HMAC-SHA256, parses responses strictly via Zod, and enforces concurrency/timeout/output limits",
+    "docker/sandbox-runner enforces non-root user, read-only rootfs, cap-drop ALL, --network=none, CPU/memory/PID/time/output limits, ephemeral per-run cleanup, and zero Docker socket mount",
+    "Client & Docker blueprint verification is recorded separately without claiming hosted production sandbox PASS until live infrastructure is deployed"
   ],
   "non_goals": [
-    "Do not deploy remote container infrastructure without explicit authorization or modify UI components"
+    "Do not deploy external container infrastructure or weaken production fail-closed guarantees"
   ],
   "risk": "high",
   "budget": "balanced",
@@ -18,6 +18,7 @@
     "src/app/api/arena/",
     "docker/sandbox-runner/",
     "tests/sandbox-remote-security.test.ts",
+    "tests/sandbox-runner.test.ts",
     ".planning/",
     ".gravitas/"
   ],

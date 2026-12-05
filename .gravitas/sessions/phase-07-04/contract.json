@@ -1,15 +1,15 @@
 {
   "task_id": "phase-07-04",
   "mode": "implement",
-  "objective": "Implement Phase 7 Plan 04: Cryptographic single-use Password Reset flow and login-enforced RFC 6238 TOTP Two-Factor Authentication with backup recovery codes.",
+  "objective": "Implement Phase 7 Plan 04: Single-use Password Reset (dev-only NODE_ENV==='development' preview, full session invalidation) and anti-replay RFC 6238 TOTP 2FA with SHA-256 hashed backup recovery codes.",
   "acceptance_criteria": [
-    "Password reset tokens are SHA-256 hashed, single-use, 30-min expiring, and anti-enumeration",
-    "TOTP 2FA requires verified setup before enabling twoFactorEnabled and challenges Credentials logins when enabled",
-    "PATCH /api/settings rejects enabling twoFactorEnabled directly without verified TOTP enrollment",
-    "tests/auth-hardening.test.ts passes all expiry, reuse, TOTP, and bypass-prevention tests"
+    "Reset email preview only runs when NODE_ENV === 'development'; reset tokens never appear in HTTP responses or production logs, and successful reset invalidates prior DB/JWT sessions",
+    "TOTP 2FA hashes backup codes before storage, tracks twoFactorLastUsedStep to prevent code replay, keeps twoFactorEnabled=false until verified, and enforces TOTP/backup challenge at login",
+    "PATCH /api/settings rejects directly enabling twoFactorEnabled without verified TOTP enrollment",
+    "tests/auth-hardening.test.ts passes all security, replay, expiry, and bypass assertions"
   ],
   "non_goals": [
-    "Do not log or expose plaintext reset tokens or TOTP secrets in API responses after enrollment"
+    "Do not expose reset tokens over HTTP or claim 2FA active before verified setup"
   ],
   "risk": "high",
   "budget": "balanced",

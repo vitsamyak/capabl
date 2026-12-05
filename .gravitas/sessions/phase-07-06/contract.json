@@ -1,14 +1,14 @@
 {
   "task_id": "phase-07-06",
   "mode": "verify",
-  "objective": "Execute Phase 7 Plan 06: Full cross-phase regression + security verification and close pending Phase 4-03 (/assessments) human visual verification gate cleanly.",
+  "objective": "Execute Phase 7 Plan 06: Full cross-phase regression + Report-Only CSP verification (Monaco workers, Auth, SpeechRecognition), close Phase 4-03 (/assessments) human checkpoint, and report honest hosted sandbox/external infra status.",
   "acceptance_criteria": [
-    "prisma validate, tsc, lint, full vitest suite, next build, and live security/E2E checks exit 0",
-    "Human visual verification completes and approves /assessments (04-03) and Phase 7 auth/settings polish",
-    "Remaining external credential-dependent verification (live Gemini, Google/GitHub OAuth, hosted sandbox, Resend email) logged explicitly"
+    "All automated checks (prisma validate, tsc, lint, full vitest suite, next build, live E2E) exit 0 with self-hosted /public/monaco/vs verified",
+    "Human visual verification inspects and approves /assessments (04-03) across All, Coding Arena, Workplace Tasks, History, rubric breakdown, history accordion, and mobile layout plus Report-Only CSP browser logs",
+    "Verification report explicitly separates application hardening verification from live deployed remote sandbox / external credential checks"
   ],
   "non_goals": [
-    "Do not mark 04-03 or external credential checks PASS without actual verification"
+    "Do not mark production remote sandbox readiness PASS without real deployed container verification"
   ],
   "risk": "low",
   "budget": "focused",

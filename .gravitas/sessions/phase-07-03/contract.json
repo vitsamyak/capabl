@@ -1,19 +1,23 @@
 {
   "task_id": "phase-07-03",
   "mode": "implement",
-  "objective": "Implement Phase 7 Plan 03: HTTP security headers, Monaco-compatible Content-Security-Policy, Origin/CSRF check helper, and AES-256-GCM encryption at rest for OAuth tokens.",
+  "objective": "Implement Phase 7 Plan 03: Self-hosted Monaco Editor (/public/monaco/vs), HTTP security headers + initial Content-Security-Policy-Report-Only rollout, Origin/CSRF checks, and AES-256-GCM OAuth token encryption.",
   "acceptance_criteria": [
-    "next.config.ts sets HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, and Monaco-compatible CSP",
-    "src/lib/security/crypto.ts encrypts Account tokens at rest via AES-256-GCM and decrypts cleanly for GitHub sync without logging tokens",
-    "tests/security-hardening.test.ts passes all crypto, tamper-detection, origin, and header checks"
+    "Monaco Editor assets load strictly from self-hosted /public/monaco/vs with zero jsDelivr CDN dependency and build cleanly",
+    "next.config.ts emits HTTP security headers + Content-Security-Policy-Report-Only initially (with CSP_ENFORCE toggle for post-validation enforcement)",
+    "src/lib/security/crypto.ts encrypts stored Account tokens via AES-256-GCM and decrypts cleanly for GitHub sync",
+    "tests/security-hardening.test.ts passes all crypto, origin, self-hosted path, and header checks"
   ],
   "non_goals": [
-    "Do not break Monaco Editor web workers or /interview microphone permissions via overly strict CSP/Permissions-Policy"
+    "Do not enable enforced CSP before validating Report-Only across Monaco workers, Auth, and SpeechRecognition"
   ],
   "risk": "high",
   "budget": "balanced",
   "allowed_write_scope": [
+    "package.json",
+    "public/monaco/",
     "next.config.ts",
+    "src/components/arena/CodingArenaWorkspace.tsx",
     "src/lib/security/",
     "src/lib/auth.ts",
     "src/app/api/integrations/github/",

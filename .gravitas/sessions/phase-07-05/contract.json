@@ -1,15 +1,15 @@
 {
   "task_id": "phase-07-05",
   "mode": "implement",
-  "objective": "Implement Phase 7 Plan 05: Safe npm audit updates, Next.js 16 src/middleware.ts to src/proxy.ts migration, startup env verification, secret-scrubbing structured logger, .env.example updates, and ops runbooks.",
+  "objective": "Implement Phase 7 Plan 05: Keep Prisma 6 intact while fixing safe npm audit advisories, migrate middleware.ts to Next.js 16 proxy.ts, and finalize env validation, secret-scrubbing logger, .env.example, and ops runbooks.",
   "acceptance_criteria": [
-    "Safe non-breaking npm advisories resolved cleanly; Prisma CLI advisory risk assessed and documented without breaking Prisma 6 runtime",
-    "src/proxy.ts replaces src/middleware.ts with zero Next.js build deprecation warnings and preserved route protection",
-    "src/lib/env.ts, src/lib/logger.ts, .env.example, and PRODUCTION-CHECKLIST.md completed with zero secrets exposed",
+    "Prisma 6.19.3 retained cleanly without Prisma 7 upgrade; CLI advisory documented alongside .planning/PRISMA-V7-MIGRATION-NOTE.md while safe patches (dompurify, monaco-editor) apply cleanly",
+    "src/proxy.ts replaces src/middleware.ts cleanly on Node runtime with zero build deprecation warnings",
+    "src/lib/env.ts, src/lib/logger.ts, .env.example, and PRODUCTION-CHECKLIST.md enforce prod backend/env checks and scrub secrets",
     "tests/proxy-env.test.ts passes"
   ],
   "non_goals": [
-    "Do not run npm audit fix --force across breaking ORM majors without explicit migration testing"
+    "Do not upgrade Prisma 6 to Prisma 7 during Phase 7"
   ],
   "risk": "medium",
   "budget": "balanced",

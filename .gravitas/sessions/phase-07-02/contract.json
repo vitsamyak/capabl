@@ -1,14 +1,15 @@
 {
   "task_id": "phase-07-02",
   "mode": "implement",
-  "objective": "Implement Phase 7 Plan 02: Distributed API rate limiting (Upstash Redis primary + PostgreSQL RateLimitBucket fallback) protecting auth, resume upload, arena, AI, and interview endpoints.",
+  "objective": "Implement Phase 7 Plan 02: Distributed rate limiting preferring Upstash Redis in production and atomic concurrency-safe PostgreSQL RateLimitBucket UPSERT locally, with backend config validation.",
   "acceptance_criteria": [
-    "RateLimitBucket migration applies cleanly and rate-limit.ts enforces both Redis REST and Prisma transaction paths",
-    "Protected endpoints enforce IP or userId limits and return consistent 429 JSON with Retry-After and X-RateLimit-* headers",
-    "tests/rate-limit.test.ts passes all unit and route 429 assertions"
+    "RateLimitBucket migration applies cleanly and PostgreSQL fallback executes single-statement atomic concurrency-safe SQL UPSERT",
+    "Production backend selector validates Upstash Redis or explicit RATE_LIMIT_BACKEND='postgres' configuration",
+    "Protected auth, upload, arena, AI, and interview endpoints return uniform HTTP 429 JSON with Retry-After and X-RateLimit-* headers",
+    "tests/rate-limit.test.ts passes all concurrency, Redis, validation, and 429 assertions"
   ],
   "non_goals": [
-    "Do not alter functional success responses or UI layouts"
+    "Do not use race-prone non-atomic read-then-write SQL queries for rate limiting"
   ],
   "risk": "medium",
   "budget": "balanced",
