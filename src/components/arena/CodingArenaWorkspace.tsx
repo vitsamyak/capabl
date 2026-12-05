@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import dynamic from "next/dynamic";
 import {
   CheckCircle2,
@@ -10,7 +17,11 @@ import {
   ChevronUp,
   Clock,
   Code2,
+  Columns3,
+  GripVertical,
   Loader2,
+  Maximize2,
+  Minimize2,
   Play,
   RotateCcw,
   ShieldAlert,
@@ -22,6 +33,24 @@ import { ProgressBar } from "@/components/ui/progress";
 import type { SandboxExecutionResponse } from "@/lib/sandbox/runner";
 import type { CodeEvaluationResult } from "@/lib/ai/evaluate-submission";
 import type { ArenaLanguage } from "@/lib/validation";
+import {
+  clearStoredArenaLayout,
+  getArenaLayoutSnapshot,
+  getServerArenaLayoutSnapshot,
+  isDefaultArenaLayout,
+  MAX_LEFT_PCT,
+  MAX_RIGHT_PCT,
+  MIN_CENTER_PCT,
+  MIN_LEFT_PCT,
+  MIN_RIGHT_PCT,
+  resizeLeftSplit,
+  resizeRightSplit,
+  saveStoredArenaLayout,
+  stepLeftSplit,
+  stepRightSplit,
+  subscribeArenaLayout,
+  type ArenaPanelLayout,
+} from "@/lib/arena/layout";
 import { cn } from "@/lib/utils";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -72,7 +101,16 @@ interface CodingArenaWorkspaceProps {
   initialSubmissions: ArenaSubmissionSummary[];
 }
 
-const LANGUAGE_OPTIONS: Array<{ id: ArenaLanguage; label: string; monacoId: string }> = [
+interface MonacoEditorInstanceLike {
+  layout: (dimension?: { width: number; height: number }) => void;
+  focus: () => void;
+}
+
+const LANGUAGE_OPTIONS: Array<{
+  id: ArenaLanguage;
+  label: string;
+  monacoId: string;
+}> = [
   { id: "typescript", label: "TypeScript", monacoId: "typescript" },
   { id: "javascript", label: "JavaScript", monacoId: "javascript" },
   { id: "python", label: "Python (Remote Sandbox)", monacoId: "python" },
@@ -126,6 +164,25 @@ export function CodingArenaWorkspace({
   const [submissions, setSubmissions] =
     useState<ArenaSubmissionSummary[]>(initialSubmissions);
 
+  // IDE Focus Mode & Three-Panel Resize State
+  const [isFocusMode, setIsFocusMode] = useState(false);
+  const [draggingHandle, setDraggingHandle] = useState<"left" | "right" | null>(
+    null
+  );
+  const [dragPreviewLayout, setDragPreviewLayout] =
+    useState<ArenaPanelLayout | null>(null);
+
+  const persistedLayout = useSyncExternalStore(
+    subscribeArenaLayout,
+    getArenaLayoutSnapshot,
+    getServerArenaLayoutSnapshot
+  );
+  const layout = dragPreviewLayout ?? persistedLayout;
+
+  const workspaceRowRef = useRef<HTMLDivElement | null>(null);
+  const editorWrapperRef = useRef<HTMLDivElement | null>(null);
+  const editorInstanceRef = useRef<MonacoEditorInstanceLike | null>(null);
+
   const challenge = challenges[challengeIndex] ?? challenges[0];
   const draftKey = `${challenge?.slug ?? "default"}:${language}`;
 
@@ -142,6 +199,130 @@ export function CodingArenaWorkspace({
     }, 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Support Escape key to exit Focus Mode reliably even while Monaco has focus
+  useEffect(() => {
+    if (!isFocusMode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsFocusMode(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, { capture: true });
+    };
+  }, [isFocusMode]);
+
+  // Recalculate Monaco editor layout via ResizeObserver + transitions
+  useEffect(() => {
+    const target = editorWrapperRef.current;
+    if (!target || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      requestAnimationFrame(() => {
+        editorInstanceRef.current?.layout();
+      });
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      editorInstanceRef.current?.layout();
+    });
+    const timer = window.setTimeout(() => {
+      editorInstanceRef.current?.layout();
+    }, 230);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [isFocusMode, layout.left, layout.center, layout.right]);
+
+  function startResizeDrag(handle: "left" | "right", startClientX: number) {
+    if (isFocusMode || !workspaceRowRef.current) return;
+    const containerWidth =
+      workspaceRowRef.current.getBoundingClientRect().width;
+    if (containerWidth <= 0) return;
+
+    const originLayout = persistedLayout;
+    setDraggingHandle(handle);
+    setDragPreviewLayout(originLayout);
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+
+    let latest = originLayout;
+
+    const onMove = (e: PointerEvent) => {
+      const deltaPct = ((e.clientX - startClientX) / containerWidth) * 100;
+      latest =
+        handle === "left"
+          ? resizeLeftSplit(originLayout, deltaPct)
+          : resizeRightSplit(originLayout, deltaPct);
+      setDragPreviewLayout(latest);
+      requestAnimationFrame(() => {
+        editorInstanceRef.current?.layout();
+      });
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      setDraggingHandle(null);
+      setDragPreviewLayout(null);
+      saveStoredArenaLayout(latest);
+      requestAnimationFrame(() => {
+        editorInstanceRef.current?.layout();
+      });
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
+  function handleSeparatorKeyDown(
+    handle: "left" | "right",
+    event: ReactKeyboardEvent<HTMLDivElement>
+  ) {
+    if (isFocusMode) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const step = event.key === "ArrowRight" ? 2 : -2;
+      const next =
+        handle === "left"
+          ? stepLeftSplit(layout, step)
+          : stepRightSplit(layout, step);
+      saveStoredArenaLayout(next);
+      requestAnimationFrame(() => {
+        editorInstanceRef.current?.layout();
+      });
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      handleResetLayout();
+    }
+  }
+
+  function handleResetLayout() {
+    clearStoredArenaLayout();
+    setDragPreviewLayout(null);
+    requestAnimationFrame(() => {
+      editorInstanceRef.current?.layout();
+    });
+  }
+
+  function handleToggleFocusMode() {
+    setIsFocusMode((prev) => !prev);
+    requestAnimationFrame(() => {
+      editorInstanceRef.current?.layout();
+      editorInstanceRef.current?.focus();
+    });
+  }
 
   function hydrateDraftIfSaved(slug: string, lang: ArenaLanguage) {
     const key = `${slug}:${lang}`;
@@ -286,6 +467,21 @@ export function CodingArenaWorkspace({
   const monacoLang =
     LANGUAGE_OPTIONS.find((l) => l.id === language)?.monacoId || "typescript";
 
+  const layoutVars = {
+    "--arena-left-w": `${layout.left}%`,
+    "--arena-right-w": `${layout.right}%`,
+  } as CSSProperties;
+
+  const isCustomLayout = !isDefaultArenaLayout(layout);
+  const maxLeftForAria = Math.min(
+    MAX_LEFT_PCT,
+    100 - layout.right - MIN_CENTER_PCT
+  );
+  const maxRightForAria = Math.min(
+    MAX_RIGHT_PCT,
+    100 - layout.left - MIN_CENTER_PCT
+  );
+
   return (
     <div className="space-y-4">
       {errorMessage && (
@@ -297,10 +493,27 @@ export function CodingArenaWorkspace({
         </div>
       )}
 
-      {/* 3-Pane Split IDE matching Stitch Coding Arena */}
-      <div className="grid grid-cols-1 gap-4 lg:h-[calc(100vh-140px)] lg:grid-cols-12">
-        {/* Pane 1: Problem Brief (4 cols) */}
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#292929] bg-[#171717] lg:col-span-4">
+      {/* Resizable 3-Pane Split IDE with Workspace Focus Mode */}
+      <div
+        ref={workspaceRowRef}
+        style={layoutVars}
+        className={cn(
+          "flex w-full min-w-0 flex-col gap-4 overflow-x-hidden lg:flex-row lg:items-stretch lg:gap-0",
+          isFocusMode ? "lg:h-[calc(100vh-116px)]" : "lg:h-[calc(100vh-140px)]"
+        )}
+      >
+        {/* Pane 1: Problem Description */}
+        <section
+          aria-hidden={isFocusMode}
+          className={cn(
+            "flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#292929] bg-[#171717]",
+            !draggingHandle &&
+              "lg:transition-[flex-basis,width,opacity] lg:duration-200 lg:ease-out",
+            isFocusMode
+              ? "hidden lg:pointer-events-none lg:flex lg:w-0 lg:min-w-0 lg:shrink-0 lg:basis-0 lg:border-0 lg:opacity-0"
+              : "lg:shrink-0 lg:basis-[calc(var(--arena-left-w)-6px)] lg:opacity-100"
+          )}
+        >
           <div className="flex items-center justify-between border-b border-[#292929] bg-[#111111] px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs text-[#999999]">
@@ -398,11 +611,57 @@ export function CodingArenaWorkspace({
           </div>
         </section>
 
-        {/* Pane 2: Monaco IDE (5 cols) */}
-        <section className="flex min-h-[460px] flex-col overflow-hidden rounded-lg border border-[#292929] bg-[#171717] lg:col-span-5 lg:min-h-0">
+        {/* Drag Splitter 1: Left <-> Editor */}
+        {!isFocusMode && (
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="Resize problem description and code editor panels"
+            aria-valuemin={MIN_LEFT_PCT}
+            aria-valuemax={Math.round(maxLeftForAria)}
+            aria-valuenow={Math.round(layout.left)}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startResizeDrag("left", e.clientX);
+            }}
+            onDoubleClick={handleResetLayout}
+            onKeyDown={(e) => handleSeparatorKeyDown("left", e)}
+            title="Drag to resize • Arrow keys step • Double-click to reset"
+            className="group hidden w-3 shrink-0 cursor-col-resize select-none items-center justify-center outline-none lg:flex"
+          >
+            <div
+              className={cn(
+                "flex h-14 w-[3px] items-center justify-center rounded-full transition-colors duration-150",
+                draggingHandle === "left"
+                  ? "bg-[#C6B99F]"
+                  : "bg-[#292929] group-hover:bg-[#C6B99F]/80 group-focus-visible:bg-[#C6B99F]"
+              )}
+            >
+              <GripVertical
+                className={cn(
+                  "h-3.5 w-3.5 shrink-0 text-[#707070] opacity-0 transition-opacity group-hover:text-[#C6B99F] group-hover:opacity-100 group-focus-visible:opacity-100",
+                  draggingHandle === "left" && "text-[#C6B99F] opacity-100"
+                )}
+                strokeWidth={1.6}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Pane 2: Monaco IDE (Single Mounted Instance) */}
+        <section
+          className={cn(
+            "flex min-h-[480px] min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-[#171717] transition-colors duration-200 lg:min-h-0",
+            isFocusMode ? "border-[#C6B99F]/45" : "border-[#292929]"
+          )}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#292929] bg-[#111111] px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <Code2 className="h-4 w-4 text-[#C6B99F]" strokeWidth={1.6} />
+            <div className="flex min-w-0 items-center gap-2">
+              <Code2
+                className="h-4 w-4 shrink-0 text-[#C6B99F]"
+                strokeWidth={1.6}
+              />
               <label htmlFor="arena-language" className="sr-only">
                 Language
               </label>
@@ -420,25 +679,85 @@ export function CodingArenaWorkspace({
                   </option>
                 ))}
               </select>
+
+              {isFocusMode && (
+                <span className="hidden truncate rounded border border-[#292929] bg-[#171717] px-2.5 py-1 text-xs text-[#999999] sm:inline-block">
+                  {challenge.title}
+                </span>
+              )}
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-[#292929] bg-[#1D1D1D] px-2.5 py-1">
-              <Clock className="h-3.5 w-3.5 text-[#C6B99F]" />
-              <span className="font-mono text-xs font-medium tabular-nums text-[#F5F3EE]">
-                {formatTimer(elapsedSec)}
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {!isFocusMode && (
+                <button
+                  type="button"
+                  onClick={handleResetLayout}
+                  disabled={!isCustomLayout}
+                  title="Reset panel proportions (30% / 40% / 30%)"
+                  className={cn(
+                    "hidden h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs transition-colors lg:inline-flex",
+                    isCustomLayout
+                      ? "border-[#292929] bg-[#1D1D1D] text-[#F5F3EE] hover:border-[#C6B99F]/50 hover:text-[#C6B99F]"
+                      : "border-[#292929]/70 bg-[#171717] text-[#707070] opacity-60 cursor-default"
+                  )}
+                >
+                  <Columns3 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Reset Layout</span>
+                </button>
+              )}
+
+              <div className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#292929] bg-[#1D1D1D] px-2.5">
+                <Clock className="h-3.5 w-3.5 text-[#C6B99F]" strokeWidth={1.6} />
+                <span className="font-mono text-xs font-medium tabular-nums text-[#F5F3EE]">
+                  {formatTimer(elapsedSec)}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                aria-pressed={isFocusMode}
+                aria-label={isFocusMode ? "Exit Focus Mode" : "Enter Focus Mode"}
+                onClick={handleToggleFocusMode}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors duration-150",
+                  isFocusMode
+                    ? "border-[#C6B99F]/55 bg-[#C6B99F]/15 text-[#C6B99F] hover:bg-[#C6B99F]/25"
+                    : "border-[#292929] bg-[#1D1D1D] text-[#F5F3EE] hover:border-[#C6B99F]/50 hover:text-[#C6B99F]"
+                )}
+              >
+                {isFocusMode ? (
+                  <>
+                    <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span>Exit Focus Mode</span>
+                    <kbd className="hidden rounded border border-[#C6B99F]/30 bg-[#111111] px-1 py-0.5 font-mono text-[10px] text-[#C6B99F] sm:inline-block">
+                      Esc
+                    </kbd>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span className="hidden sm:inline">Focus Mode</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
-          <div className="min-h-[300px] flex-1 bg-[#0B0B0B]">
+          <div
+            ref={editorWrapperRef}
+            className="min-h-[320px] flex-1 overflow-hidden bg-[#0B0B0B]"
+          >
             <MonacoEditor
               height="100%"
               language={monacoLang}
               theme="vs-dark"
               value={activeCode}
               onChange={handleCodeChange}
+              onMount={(editor) => {
+                editorInstanceRef.current = editor;
+              }}
               options={{
-                minimap: { enabled: false },
+                minimap: { enabled: isFocusMode },
                 fontSize: 13,
                 fontFamily: "var(--font-jetbrains-mono), monospace",
                 lineNumbersMinChars: 3,
@@ -462,6 +781,18 @@ export function CodingArenaWorkspace({
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
               </button>
+              {isFocusMode && execution && (
+                <span
+                  className={cn(
+                    "rounded border px-2 py-0.5 font-mono text-[11px]",
+                    execution.status === "passed"
+                      ? "border-[#91A58C]/35 bg-[#91A58C]/10 text-[#91A58C]"
+                      : "border-[#C77D75]/35 bg-[#C77D75]/10 text-[#C77D75]"
+                  )}
+                >
+                  {execution.passedCount}/{execution.totalCount} Passed
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -497,8 +828,56 @@ export function CodingArenaWorkspace({
           </div>
         </section>
 
-        {/* Pane 3: Test Cases & AI Review Output (3 cols) */}
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#292929] bg-[#171717] lg:col-span-3">
+        {/* Drag Splitter 2: Editor <-> Test Cases */}
+        {!isFocusMode && (
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="Resize code editor and test cases panels"
+            aria-valuemin={MIN_RIGHT_PCT}
+            aria-valuemax={Math.round(maxRightForAria)}
+            aria-valuenow={Math.round(layout.right)}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startResizeDrag("right", e.clientX);
+            }}
+            onDoubleClick={handleResetLayout}
+            onKeyDown={(e) => handleSeparatorKeyDown("right", e)}
+            title="Drag to resize • Arrow keys step • Double-click to reset"
+            className="group hidden w-3 shrink-0 cursor-col-resize select-none items-center justify-center outline-none lg:flex"
+          >
+            <div
+              className={cn(
+                "flex h-14 w-[3px] items-center justify-center rounded-full transition-colors duration-150",
+                draggingHandle === "right"
+                  ? "bg-[#C6B99F]"
+                  : "bg-[#292929] group-hover:bg-[#C6B99F]/80 group-focus-visible:bg-[#C6B99F]"
+              )}
+            >
+              <GripVertical
+                className={cn(
+                  "h-3.5 w-3.5 shrink-0 text-[#707070] opacity-0 transition-opacity group-hover:text-[#C6B99F] group-hover:opacity-100 group-focus-visible:opacity-100",
+                  draggingHandle === "right" && "text-[#C6B99F] opacity-100"
+                )}
+                strokeWidth={1.6}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Pane 3: Test Cases & AI Review Output */}
+        <section
+          aria-hidden={isFocusMode}
+          className={cn(
+            "flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#292929] bg-[#171717]",
+            !draggingHandle &&
+              "lg:transition-[flex-basis,width,opacity] lg:duration-200 lg:ease-out",
+            isFocusMode
+              ? "hidden lg:pointer-events-none lg:flex lg:w-0 lg:min-w-0 lg:shrink-0 lg:basis-0 lg:border-0 lg:opacity-0"
+              : "lg:shrink-0 lg:basis-[calc(var(--arena-right-w)-6px)] lg:opacity-100"
+          )}
+        >
           <div className="flex items-center justify-between border-b border-[#292929] bg-[#111111] px-4 py-3">
             <div className="flex items-center gap-2">
               <span
@@ -605,12 +984,13 @@ export function CodingArenaWorkspace({
                               <XCircle className="h-3.5 w-3.5 shrink-0 text-[#C77D75]" />
                             )}
                           </div>
-                          {!tc.passed && (tc.error || tc.actual !== undefined) && (
-                            <p className="mt-1 font-mono text-[11px] text-[#C77D75]">
-                              {tc.error ||
-                                `Expected ${tc.expected}, got ${tc.actual}`}
-                            </p>
-                          )}
+                          {!tc.passed &&
+                            (tc.error || tc.actual !== undefined) && (
+                              <p className="mt-1 font-mono text-[11px] text-[#C77D75]">
+                                {tc.error ||
+                                  `Expected ${tc.expected}, got ${tc.actual}`}
+                              </p>
+                            )}
                         </div>
                       ))
                     : challenge.publicCases.map((tc) => (
@@ -640,7 +1020,9 @@ export function CodingArenaWorkspace({
                   </div>
                   {evaluation && (
                     <span className="font-mono text-[10px] text-[#707070]">
-                      {evaluation.provider === "gemini" ? "Gemini" : "Heuristic"}
+                      {evaluation.provider === "gemini"
+                        ? "Gemini"
+                        : "Heuristic"}
                     </span>
                   )}
                 </div>

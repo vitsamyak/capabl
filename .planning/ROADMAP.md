@@ -79,12 +79,13 @@ Plans:
   2. User can run and submit code inside an isolated execution sandbox that returns deterministic test-case pass/fail results without exposing server secrets or host access.
   3. Submitted code receives a structured Code Quality score and AI Twin Feedback persisted to the database.
   4. User can complete scenario-based Workplace Task Simulations (architecture/debugging/trade-off prompts) graded against Gemini structured rubrics.
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 - [x] 04-01: Build Zod assessment schemas, pluggable security-isolated sandbox runner (`src/lib/sandbox/runner.ts`), and seeded Coding/Workplace challenge catalog (`src/lib/assessments/catalog.ts`)
 - [x] 04-02: Install `@monaco-editor/react`, build prompt-injection-hardened evaluator (`src/lib/ai/evaluate-submission.ts`), `/api/arena/*` endpoints, and 3-pane Coding Arena (`/arena`)
 - [ ] 04-03: Implement `/api/assessments` + `/api/assessments/workplace` and Skill Assessments & Workplace Task Simulations Hub (`/assessments`) (awaiting human verify)
+- [x] 04-04: Enhance Coding Arena with workspace Focus Mode (`Esc` exit, single Monaco instance) and draggable/keyboard resizable 3-panel layout (`30/40/30` default, `localStorage`, `Reset Layout`)
 
 ### Phase 5: AI Interview Simulation & Career Analytics
 **Goal:** Deliver interactive multi-turn AI technical interviews ("Aria") and comprehensive longitudinal Career Analytics with industry benchmark comparisons.
@@ -126,6 +127,6 @@ Plans:
 | 1. Foundation, Design System & Authentication | 2/2 | Complete | 2026-12-05 |
 | 2. Onboarding & Evidence Ingestion Pipeline | 3/3 | Complete (automated+live verified) | 2026-12-05 |
 | 3. Digital Twin Core & Main Dashboard | 3/3 | Complete (Visually Approved) | 2026-12-05 |
-| 4. Coding Arena & Workplace Task Simulations | 2/3 | Awaiting Human Verification | - |
+| 4. Coding Arena & Workplace Task Simulations | 3/4 | Awaiting Human Verification | - |
 | 5. AI Interview Simulation & Career Analytics | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 2/3 | Awaiting Human Verification | - |

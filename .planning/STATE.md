@@ -4,9 +4,9 @@ status: awaiting_human_verification
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 17
-  completed_plans: 15
-  percent: 88
+  total_plans: 18
+  completed_plans: 16
+  percent: 89
 ---
 
 # Project State
@@ -53,7 +53,7 @@ Progress: [█████████░] 88%
 - [Phase 1 — Visual Revision]: Standardized Luxury Editorial Meets Professional Enterprise SaaS (`#0B0B0B` / `#111111` / `#171717` / `#1D1D1D`, `#292929` borders, `#F5F3EE` / `#999999` / `#707070` text, `#C6B99F` warm champagne accent, `#91A58C` / `#C6A56B` / `#C77D75` semantic tones).
 - [Phase 2 Execution]: Applied migration `20261205053328_phase2_onboarding_fields`, implemented `pdf-parse` v2 + `mammoth` magic-byte resume parsing, conditional GitHub OAuth + Octokit sync, and `<untrusted_artifact_data>` skill extraction with deterministic fallback.
 - [Phase 3 Execution & Approval]: Implemented deterministic 6-domain `src/lib/twin/engine.ts`, `/api/twin` & `/api/twin/recalculate`, 12-column `/dashboard`, `/twin` Recharts Radar/Growth & provenance ledger, and strict PII-free `/twin/[handle]`. Approved 2026-12-05.
-- [Phase 4 Execution]: Implemented Node v26 `--permission --disallow-code-generation-from-strings --max-old-space-size=64` isolated sandbox (`src/lib/sandbox/runner.ts`) + remote `SANDBOX_API_URL` adapter, idempotent PostgreSQL catalog (`src/lib/assessments/catalog.ts`), `@monaco-editor/react` 3-pane `/arena`, `<untrusted_candidate_submission>` evaluator (`src/lib/ai/evaluate-submission.ts`), and `/assessments` Workplace Task Simulations Hub (`04-03` awaiting human visual check).
+- [Phase 4 Execution]: Implemented Node v26 `--permission --disallow-code-generation-from-strings --max-old-space-size=64` isolated sandbox (`src/lib/sandbox/runner.ts`) + remote `SANDBOX_API_URL` adapter, idempotent PostgreSQL catalog (`src/lib/assessments/catalog.ts`), `@monaco-editor/react` 3-pane `/arena`, `<untrusted_candidate_submission>` evaluator (`src/lib/ai/evaluate-submission.ts`), and `/assessments` Workplace Task Simulations Hub (`04-03` awaiting human visual check). Added `04-04` Coding Arena IDE Focus Mode (`Esc` + single Monaco instance) and draggable/keyboard resizable 3-panel layout (`30/40/30` default, `localStorage`, `Reset Layout`, `editor.layout()`).
 - [Phase 5 Closure]: Implemented `<untrusted_candidate_submission>` adaptive Aria interview engine (`src/lib/ai/interview-engine.ts`), `/api/interview/*` routes with ownership + Twin sync, `/interview` UI (`InterviewWorkspace.tsx`), longitudinal analytics (`src/lib/analytics/engine.ts` + `/api/analytics`), and `/analytics` Recharts suite. Human visual verification approved 2026-12-05 (`92d292c`).
 - [Phase 6 Execution]: Implemented `src/lib/roadmap/engine.ts` (`ROAD-01` Skill Gap Analysis, `ROAD-02` Gemini/deterministic roadmap generator, `SYNC-01` `triggerContinuousProfileSync`), closed continuous sync gaps across `evidence`, `evidence/resume`, `integrations/github`, `settings`, and `twin/synthesize`, built `/api/roadmap` & `/api/roadmap/tasks` with task ownership checks, added `@react-bits/AnimatedContent` (React 19 `react-hooks/refs` fixed), and built `/roadmap` (`06-03` awaiting human visual check).
 

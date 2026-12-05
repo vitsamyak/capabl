@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-04-04",
+  "mode": "implement",
+  "objective": "Enhance CAPABL Coding Arena (CodingArenaWorkspace.tsx) with Focus / Full-Screen Workspace Mode and a draggable, keyboard-accessible resizable three-panel layout (30/40/30 default, localStorage persisted, Reset Layout, single-instance Monaco editor.layout()) under CAPABL Luxury Editorial tokens.",
+  "acceptance_criteria": [
+    "Focus Mode button in Monaco toolbar expands center editor across workspace while hiding Problem Description and Test Cases panels without unmounting or resetting Monaco code, cursor, language, or challenge",
+    "Escape key and Exit Focus Mode restore the previously configured panel widths smoothly",
+    "Two draggable and keyboard-accessible vertical splitters resize Left (Problem Description), Center (Monaco Editor), and Right (Test Cases / Twin Code Review) with min/max bounds, hover indicator, no accidental text selection, no horizontal page overflow, localStorage persistence, Reset Layout button, and editor.layout() triggers",
+    "Zero extra resizable-panel npm dependencies added, zero unrelated module modifications, and tsc/lint/test/build exit 0"
+  ],
+  "non_goals": [
+    "Do not call browser requestFullscreen() API as replacement for workspace focus mode",
+    "Do not change /api/arena/* routes, sandbox runner, or non-arena pages"
+  ],
+  "risk": "low",
+  "budget": "focused",
+  "allowed_write_scope": [
+    "src/lib/arena/layout.ts",
+    "src/components/arena/CodingArenaWorkspace.tsx",
+    "tests/arena-layout.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}
