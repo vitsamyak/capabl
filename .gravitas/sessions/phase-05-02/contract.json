@@ -1,0 +1,22 @@
+{
+  "task_id": "phase-05-02",
+  "mode": "implement",
+  "objective": "Execute Phase 5 Plan 02: Build interactive AI Interview Simulation workspace (/interview) with Aria adaptive turns, optional browser SpeechRecognition mic capture, live transcript, and Evaluation Summary.",
+  "acceptance_criteria": [
+    "src/components/interview/InterviewWorkspace.tsx and src/app/(workspace)/interview/page.tsx render setup bar, live turn workspace, progressive mic toggle, transcript log, and Evaluation Summary",
+    "Zero electric blue (#4055ff), animate-ping neon effects, or legacy archive names in src/components/interview/",
+    "npx tsc --noEmit, npm run lint, and npm run build exit 0"
+  ],
+  "non_goals": [
+    "Do not require browser SpeechRecognition to run an interview — keyboard submission must always work seamlessly"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/components/interview/",
+    "src/app/(workspace)/interview/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

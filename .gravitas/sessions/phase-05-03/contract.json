@@ -1,0 +1,27 @@
+{
+  "task_id": "phase-05-03",
+  "mode": "implement",
+  "objective": "Execute Phase 5 Plan 03: Build deterministic longitudinal Career Analytics engine (src/lib/analytics/engine.ts), GET /api/analytics, and 12-column /analytics page with Recharts Growth & P75 Benchmark charts and Report Export.",
+  "acceptance_criteria": [
+    "src/lib/analytics/engine.ts aggregates Weekly/Monthly trajectories, weighted assessment modes, canonical skill benchmarks, strengths, growth areas, history, and recommendations from real PostgreSQL records",
+    "GET /api/analytics enforces 401 auth and scopes strictly to session.user.id",
+    "/analytics renders Recharts AreaChart & grouped BarChart in #C6B99F / #91A58C / #4A4A4A plus working Export Report JSON download",
+    "tests/analytics-engine.test.ts passes and npx tsc --noEmit, npm run lint, npm run test, and npm run build exit 0"
+  ],
+  "non_goals": [
+    "Do not fabricate historical assessment numbers or percentiles when database runs equal zero"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/analytics/",
+    "src/app/api/analytics/",
+    "src/components/charts/AnalyticsCharts.tsx",
+    "src/components/analytics/",
+    "src/app/(workspace)/analytics/",
+    "tests/analytics-engine.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-05-01",
+  "mode": "implement",
+  "objective": "Execute Phase 5 Plan 01: Implement Zod interview schemas, prompt-injection-hardened adaptive Aria interview engine (src/lib/ai/interview-engine.ts), /api/interview/* session lifecycle routes, and tests/interview-engine.test.ts.",
+  "acceptance_criteria": [
+    "src/lib/ai/interview-engine.ts encloses candidate turns inside <untrusted_candidate_submission> delimiters, validates rubric outputs strictly via Zod (0..100), and provides honest deterministic follow-up & rubric fallback when GEMINI_API_KEY is unset",
+    "GET /api/interview, POST /api/interview/start, POST /api/interview/turn, and POST /api/interview/complete enforce 401 auth and session.user.id ownership",
+    "Completing an interview updates InterviewSession, logs TwinActivityEvent, updates TwinSkill, and recalculates DigitalTwin scores",
+    "tests/interview-engine.test.ts passes all security, ownership, and DB transaction checks"
+  ],
+  "non_goals": [
+    "Do not claim fallback deterministic scoring is Gemini AI inference or formal accreditation"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/validation.ts",
+    "src/lib/ai/interview-engine.ts",
+    "src/app/api/interview/",
+    "tests/interview-engine.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

@@ -16,7 +16,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Transform unverified potential into measurable, artifact-linked proof of engineering and professional capability.
-**Current focus:** Phase 4 — Coding Arena & Workplace Task Simulations (`04-01` & `04-02` closed; `04-03` paused at blocking `checkpoint:human-verify` gate)
+**Current focus:** Phase 4 awaiting human visual verification (`04-03`) | Phase 5 (**AI Interview Simulation & Career Analytics**) planned (`05-01..03`) and ready to execute
 
 ## Current Position
 
@@ -55,7 +55,8 @@ Progress: [███████░░░] 67%
 
 ### Pending Todos
 
-- Complete blocking human visual verification (`04-03` Task 3) of `/arena` and `/assessments`, then close Phase 4 (`phase-04-03` verdict + `REQUIREMENTS.md`) and plan Phase 5 (`/gsd-plan-phase 5`).
+- Planned Phase 5 (`05-RESEARCH.md`, `05-UI-SPEC.md`, `05-01..03-PLAN.md`, `05-VALIDATION.md`) with Gravitas contracts (`phase-05-01..03`).
+- Complete blocking human visual verification (`04-03` Task 3) of `/arena` and `/assessments`, or proceed to `/gsd-execute-phase 5` when ready.
 
 ### Blockers/Concerns
 
