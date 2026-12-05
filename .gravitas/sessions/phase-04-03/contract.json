@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-04-03",
+  "mode": "implement",
+  "objective": "Execute Phase 4 Plan 03: Implement /api/assessments and /api/assessments/workplace endpoints, build the Skill Assessments & Workplace Task Simulations Hub (/assessments), and verify end-to-end persistence and security.",
+  "acceptance_criteria": [
+    "GET /api/assessments and POST /api/assessments/workplace enforce 401 auth and scope submissions strictly to session.user.id",
+    "Workplace Task Simulation evaluator validates candidate memos inside <untrusted_candidate_submission> delimiters via Zod and persists Submission + TwinActivityEvent + Twin recalculation",
+    "/assessments renders performance KPIs, Coding Challenge launcher cards, interactive Workplace Task Simulation workspace, and filterable Submission History under Luxury Editorial tokens",
+    "tests/workplace-assessments.test.ts passes and npx tsc --noEmit, npm run lint, npm run test, and npm run build exit 0"
+  ],
+  "non_goals": [
+    "Do not expose another user's submissions or hardcode fake assessment history"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/app/api/assessments/",
+    "src/components/assessments/",
+    "src/app/(workspace)/assessments/",
+    "tests/workplace-assessments.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

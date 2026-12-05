@@ -1,0 +1,29 @@
+{
+  "task_id": "phase-04-02",
+  "mode": "implement",
+  "objective": "Execute Phase 4 Plan 02: Install @monaco-editor/react, build prompt-injection-hardened code evaluator (src/lib/ai/evaluate-submission.ts), implement /api/arena/* endpoints, and ship the 3-pane Capabl Coding Arena UI (/arena).",
+  "acceptance_criteria": [
+    "src/lib/ai/evaluate-submission.ts wraps untrusted submissions in <untrusted_candidate_submission> delimiters, validates outputs with Zod, and provides explicit deterministic fallback when GEMINI_API_KEY is unset",
+    "POST /api/arena/run and POST /api/arena/submit enforce 401 authentication, run sandboxed test cases, persist Submission + TwinActivityEvent, and update DigitalTwin domain/overall scores",
+    "/arena renders 3-pane split IDE (Problem Brief, Monaco Editor with language switcher/timer/autosave, collapsible Test Cases & AI Feedback) adhering strictly to .planning/research/DESIGN.md tokens",
+    "tests/arena-api.test.ts passes and npx tsc --noEmit, npm run lint, npm run test, and npm run build exit 0"
+  ],
+  "non_goals": [
+    "Do not claim fallback heuristic scores are Gemini AI evaluations or formal accreditations",
+    "Do not introduce bright blue (#4055ff), neon glows, or legacy archive naming"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "src/lib/ai/",
+    "src/app/api/arena/",
+    "src/components/arena/",
+    "src/app/(workspace)/arena/",
+    "tests/arena-api.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

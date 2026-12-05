@@ -1,0 +1,26 @@
+{
+  "task_id": "phase-04-01",
+  "mode": "implement",
+  "objective": "Execute Phase 4 Plan 01: Implement Zod assessment validation schemas, pluggable security-isolated sandbox execution engine (src/lib/sandbox/runner.ts), and idempotent PostgreSQL coding/workplace challenge catalog (src/lib/assessments/catalog.ts).",
+  "acceptance_criteria": [
+    "src/lib/sandbox/runner.ts executes JS/TS strictly inside Node --permission --disallow-code-generation-from-strings --max-old-space-size=64 with empty env and 2500ms timeout (or remote SANDBOX_API_URL) and blocks fs, child_process, eval, and process.env escapes",
+    "Python/Go runs without SANDBOX_API_URL return explicit sandbox_unavailable status instead of running unsandboxed shells or mocking pass results",
+    "src/lib/assessments/catalog.ts idempotently seeds realistic coding challenges and workplace scenarios into AssessmentChallenge",
+    "tests/sandbox-runner.test.ts passes all security, timeout, and determinism checks and npx tsc --noEmit + npm run lint exit 0"
+  ],
+  "non_goals": [
+    "Never use eval(), new Function(), vm.runInNewContext(), or unsandboxed child_process inside Next.js API routes",
+    "Never fabricate test passes for unsupported languages"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/validation.ts",
+    "src/lib/sandbox/",
+    "src/lib/assessments/",
+    "tests/sandbox-runner.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}
