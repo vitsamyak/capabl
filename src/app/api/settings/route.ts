@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import { settingsPatchSchema } from "@/lib/validation";
 
 const SAFE_USER_SELECT = {
@@ -113,6 +114,15 @@ export async function PATCH(req: Request) {
       },
       select: SAFE_USER_SELECT,
     });
+
+    if (profileFields.targetRole) {
+      await triggerContinuousProfileSync(session.user.id, {
+        kind: "role_recalibrated",
+        title: `Target Role Updated: ${profileFields.targetRole}`,
+        description: "Recalculated Digital Twin alignment and Career Roadmap benchmarks.",
+        scoreDelta: 0,
+      });
+    }
 
     return NextResponse.json({ user: updated });
   } catch {

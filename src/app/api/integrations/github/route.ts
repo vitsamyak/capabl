@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth, isGitHubOAuthEnabled } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { syncGitHubRepositories } from "@/lib/github/sync";
+import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 
 export async function POST() {
   const session = await auth();
@@ -78,6 +79,13 @@ export async function POST() {
       return created;
     });
 
+    await triggerContinuousProfileSync(userId, {
+      kind: "github_synced",
+      title: `GitHub Repositories Synced (${artifacts.length})`,
+      description: `Indexed ${artifacts.length} repositories for @${githubUsername} and recalculated Twin readiness.`,
+      scoreDelta: artifacts.length > 0 ? 2 : 0,
+    });
+
     return NextResponse.json({
       githubUsername,
       githubConnectedAt: connectedAt.toISOString(),
@@ -113,6 +121,13 @@ export async function DELETE() {
         githubConnectedAt: null,
       },
     });
+  });
+
+  await triggerContinuousProfileSync(userId, {
+    kind: "github_disconnected",
+    title: "GitHub Connection Removed",
+    description: "Recalculated Digital Twin and roadmap gaps after disconnecting GitHub.",
+    scoreDelta: 0,
   });
 
   return NextResponse.json({ disconnected: true });

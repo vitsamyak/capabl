@@ -149,6 +149,24 @@ export const interviewCompleteSchema = z.object({
   sessionId: z.string().trim().min(4).max(80),
 });
 
+export const ROADMAP_TARGET_ROLES = [
+  "Senior Full-Stack Engineer",
+  "Staff Platform Engineer",
+  "AI Systems Architect",
+  "Backend Distributed Systems Engineer",
+] as const;
+
+export const roadmapGenerateSchema = z.object({
+  targetRole: z.string().trim().min(2).max(100).optional(),
+  weeklyHours: z.number().int().min(2).max(40).default(8),
+  regenerate: z.boolean().default(true),
+});
+
+export const milestoneTaskToggleSchema = z.object({
+  taskId: z.string().trim().min(4).max(80),
+  completed: z.boolean(),
+});
+
 export function buildDefaultHandle(name: string, suffix: string): string {
   const base = name
     .toLowerCase()

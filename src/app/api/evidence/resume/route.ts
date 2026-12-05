@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import {
   parseResumeBuffer,
   ResumeValidationError,
@@ -74,6 +75,13 @@ export async function POST(req: Request) {
       });
 
       return created;
+    });
+
+    await triggerContinuousProfileSync(userId, {
+      kind: "resume_uploaded",
+      title: `Resume Updated: ${parsed.fileName}`,
+      description: `Parsed ${parsed.format.toUpperCase()} resume (${parsed.charCount} chars) and synced Digital Twin.`,
+      scoreDelta: 1,
     });
 
     return NextResponse.json(

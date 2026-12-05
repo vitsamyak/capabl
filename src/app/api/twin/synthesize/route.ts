@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { extractSkillsFromEvidence } from "@/lib/ai/extract-skills";
+import { syncCareerRoadmapForUser } from "@/lib/roadmap/engine";
 
 export async function POST() {
   const session = await auth();
@@ -172,6 +173,8 @@ export async function POST() {
 
     return { twin, skillsCount: extraction.skills.length, linkedCount };
   });
+
+  await syncCareerRoadmapForUser(userId);
 
   return NextResponse.json({
     twin: synthesized.twin,

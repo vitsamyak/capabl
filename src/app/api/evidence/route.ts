@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import { evidenceCreateSchema } from "@/lib/validation";
 
 const ARTIFACT_SELECT = {
@@ -69,6 +70,13 @@ export async function POST(req: Request) {
       select: ARTIFACT_SELECT,
     });
 
+    await triggerContinuousProfileSync(session.user.id, {
+      kind: "evidence_added",
+      title: `Evidence Added: ${title}`,
+      description: `Added ${type} proof artifact${subtitle ? ` (${subtitle})` : ""}.`,
+      scoreDelta: 1,
+    });
+
     return NextResponse.json({ artifact }, { status: 201 });
   } catch {
     return NextResponse.json(
@@ -108,6 +116,13 @@ export async function DELETE(req: Request) {
 
   await db.evidenceArtifact.delete({
     where: { id: existing.id },
+  });
+
+  await triggerContinuousProfileSync(session.user.id, {
+    kind: "evidence_removed",
+    title: "Evidence Artifact Removed",
+    description: "Recalculated Digital Twin and Skill Gap alignment after artifact removal.",
+    scoreDelta: 0,
   });
 
   return NextResponse.json({ deletedId: existing.id });

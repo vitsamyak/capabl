@@ -1,0 +1,10 @@
+{
+  "task_id": "phase-06-02",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T12:11:50+05:30",
+  "evidence": [
+    "GET/POST /api/roadmap and PATCH /api/roadmap/tasks enforce 401 auth and task.milestone.roadmap.userId ownership (404 on foreign tasks)",
+    "PATCH /api/roadmap/tasks transitions milestone status across upcoming/in_progress/completed, logs TwinActivityEvent on milestone completion, and triggers recalculateDigitalTwin",
+    "Live Next.js + PostgreSQL E2E verified 401 unauth -> 200 GET -> 200 POST regenerate -> milestone completion -> Twin sync"
+  ]
+}
