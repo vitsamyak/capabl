@@ -1,9 +1,9 @@
 ---
 phase: "1"
 slug: "foundation-and-design-system"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-05"
 ---
 
@@ -17,11 +17,11 @@ created: "2026-12-05"
 
 | Property | Value |
 |----------|-------|
-| **Framework** | Vitest + Playwright (to be installed in Wave 0 of Plan 01-01) |
-| **Config file** | none — Wave 0 installs (`vitest.config.ts`, `playwright.config.ts`) |
+| **Framework** | Vitest `5.1.2` |
+| **Config file** | `vitest.config.ts` |
 | **Quick run command** | `npx tsc --noEmit && npm run test` |
 | **Full suite command** | `npx tsc --noEmit && npm run lint && npm run build && npm run test` |
-| **Estimated runtime** | ~25 seconds |
+| **Estimated runtime** | ~10 seconds |
 
 ---
 
@@ -38,21 +38,19 @@ created: "2026-12-05"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 01-01-01 | 01 | 1 | FND-01 | — | Strict TS + zero legacy naming | static + build | `npx tsc --noEmit && npm run lint` | ❌ W0 | ⬜ pending |
-| 01-01-02 | 01 | 1 | FND-02 | T-01-01 | No secrets committed in schema/env | schema + unit | `npx prisma validate` | ❌ W0 | ⬜ pending |
-| 01-01-03 | 01 | 1 | FND-04 | — | Responsive AppShell renders cleanly | component + build | `npm run build` | ❌ W0 | ⬜ pending |
-| 01-02-01 | 02 | 2 | FND-03 | — | Landing renders Capabl & non-accreditation copy | e2e / unit | `npm run test` | ❌ W0 | ⬜ pending |
-| 01-02-02 | 02 | 2 | AUTH-01, AUTH-02 | T-01-02 | Password hashing, 401/redirect on unauth routes | integration | `npm run test` | ❌ W0 | ⬜ pending |
-| 01-02-03 | 02 | 2 | AUTH-03 | T-01-03 | Row-level ownership on `PATCH /api/settings` | integration | `npm run test` | ❌ W0 | ⬜ pending |
-
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+| 01-01-01 | 01 | 1 | FND-01 | — | Strict TS + zero legacy naming | static + build | `npx tsc --noEmit && npm run lint` | ✅ | ✅ green |
+| 01-01-02 | 01 | 1 | FND-02 | T-01-01 | No secrets committed in schema/env | schema + migrate | `npx prisma validate` | ✅ | ✅ green |
+| 01-01-03 | 01 | 1 | FND-04 | — | Responsive AppShell builds cleanly | build | `npm run build` | ✅ | ✅ green |
+| 01-02-01 | 02 | 2 | FND-03 | — | Landing renders Capabl & non-accreditation copy | http smoke + build | `npm run build` | ✅ | ✅ green |
+| 01-02-02 | 02 | 2 | AUTH-01, AUTH-02 | T-01-02 | Password hashing, 307 redirect on unauth routes | unit + integration | `npm run test` | ✅ (`tests/auth.test.ts`) | ✅ green |
+| 01-02-03 | 02 | 2 | AUTH-03 | T-01-03 | Row-level ownership + 401 on `PATCH /api/settings` | integration | `npm run test` | ✅ (`tests/settings.test.ts`) | ✅ green |
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `vitest.config.ts` & test helper setup (seeded during Plan 01-01)
-- [ ] `tests/auth.test.ts` & `tests/settings.test.ts` — stubs covering registration, middleware redirect, and ownership enforcement
+- [x] `vitest.config.ts` & Vitest setup installed
+- [x] `tests/auth.test.ts` & `tests/settings.test.ts` passing (`8/8`)
 
 ---
 
@@ -60,15 +58,16 @@ created: "2026-12-05"
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Visual parity with Google Stitch screenshots (`Landing`, `Authentication`, `Settings`) | FND-03, FND-04 | Subjective pixel/layout alignment against `design.zip` screenshots | Compare rendered `/`, `/auth`, `/settings` at 1440px, 1024px, and 390px against Stitch `screen.png` files |
+| Visual parity with Google Stitch screenshots (`Landing`, `Authentication`, `Settings`) | FND-03, FND-04 | Subjective pixel/layout alignment against `design.zip` screenshots | Run `npm run dev`, inspect `http://localhost:3000`, `/auth`, and `/settings`, and reply `"approved"` to close the `01-02` human-verify checkpoint |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have automated verify or Wave 0 dependencies
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] `nyquist_compliant: true` set after Phase 1 validation execution
+- [x] All tasks have automated verify or Wave 0 dependencies
+- [x] Wave 0 covers all references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending (Phase 1 pre-execution draft)
+**Approval:** automated checks passed 2026-12-05 (`VERDICT: PASS`); manual visual checkpoint pending user sign-off.

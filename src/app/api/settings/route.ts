@@ -1,0 +1,124 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { settingsPatchSchema } from "@/lib/validation";
+
+const SAFE_USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  image: true,
+  targetRole: true,
+  bio: true,
+  publicHandle: true,
+  isPublic: true,
+  twoFactorEnabled: true,
+  notifyAssessments: true,
+  notifyTwinUpdates: true,
+  notifyRecruiters: true,
+  accentColor: true,
+  githubUsername: true,
+  githubConnectedAt: true,
+  resumeFileName: true,
+  resumeParsedAt: true,
+} as const;
+
+export async function GET() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const user = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: SAFE_USER_SELECT,
+  });
+
+  if (!user) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ user });
+}
+
+export async function PATCH(req: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const parsed = settingsPatchSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          error: "Invalid settings payload",
+          details: parsed.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      );
+    }
+
+    const { currentPassword, newPassword, publicHandle, ...profileFields } =
+      parsed.data;
+
+    if (publicHandle) {
+      const taken = await db.user.findFirst({
+        where: {
+          publicHandle,
+          NOT: { id: session.user.id },
+        },
+        select: { id: true },
+      });
+      if (taken) {
+        return NextResponse.json(
+          { error: "That public Twin handle is already taken." },
+          { status: 409 }
+        );
+      }
+    }
+
+    let nextPasswordHash: string | undefined;
+    if (newPassword) {
+      const existing = await db.user.findUnique({
+        where: { id: session.user.id },
+        select: { passwordHash: true },
+      });
+      if (existing?.passwordHash) {
+        if (!currentPassword) {
+          return NextResponse.json(
+            { error: "Current password is required to set a new password." },
+            { status: 400 }
+          );
+        }
+        const ok = await bcrypt.compare(currentPassword, existing.passwordHash);
+        if (!ok) {
+          return NextResponse.json(
+            { error: "Current password is incorrect." },
+            { status: 400 }
+          );
+        }
+      }
+      nextPasswordHash = await bcrypt.hash(newPassword, 12);
+    }
+
+    const updated = await db.user.update({
+      where: { id: session.user.id },
+      data: {
+        ...profileFields,
+        ...(publicHandle ? { publicHandle } : {}),
+        ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
+      },
+      select: SAFE_USER_SELECT,
+    });
+
+    return NextResponse.json({ user: updated });
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to save settings." },
+      { status: 500 }
+    );
+  }
+}

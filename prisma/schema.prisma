@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  name                String?
+  email               String    @unique
+  emailVerified       DateTime?
+  image               String?
+  passwordHash        String?
+  targetRole          String?   @default("Senior Full-Stack Engineer")
+  bio                 String?
+  publicHandle        String?   @unique
+  isPublic            Boolean   @default(false)
+  twoFactorEnabled    Boolean   @default(false)
+  notifyAssessments   Boolean   @default(true)
+  notifyTwinUpdates   Boolean   @default(true)
+  notifyRecruiters    Boolean   @default(false)
+  accentColor         String    @default("#4055ff")
+  onboardingStep      Int       @default(1)
+  onboardingCompleted Boolean   @default(false)
+  githubUsername      String?
+  githubConnectedAt   DateTime?
+  resumeFileName      String?
+  resumeParsedAt      DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  digitalTwins      DigitalTwin[]
+  evidenceArtifacts EvidenceArtifact[]
+  submissions       Submission[]
+  interviewSessions InterviewSession[]
+  roadmaps          CareerRoadmap[]
+  activityEvents    TwinActivityEvent[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model DigitalTwin {
+  id             String   @id @default(cuid())
+  userId         String
+  version        String   @default("v1.0")
+  targetRole     String   @default("Senior Full-Stack Engineer")
+  overallScore   Int      @default(0)
+  readinessScore Int      @default(0)
+  status         String   @default("active")
+  lastSyncedAt   DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills TwinSkill[]
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  domain      String
+  description String?
+  createdAt   DateTime @default(now())
+
+  twinSkills TwinSkill[]
+}
+
+model TwinSkill {
+  id                 String   @id @default(cuid())
+  twinId             String
+  skillId            String
+  score              Int      @default(0)
+  targetBenchmark    Int      @default(80)
+  verificationStatus String   @default("Unverified")
+  confidence         Float    @default(0)
+  updatedAt          DateTime @updatedAt
+
+  twin          DigitalTwin         @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  skill         Skill               @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  evidenceLinks SkillEvidenceLink[]
+
+  @@unique([twinId, skillId])
+}
+
+model EvidenceArtifact {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String
+  title       String
+  subtitle    String?
+  sourceUrl   String?
+  metadata    Json?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillLinks SkillEvidenceLink[]
+}
+
+model SkillEvidenceLink {
+  id         String @id @default(cuid())
+  twinSkillId String
+  artifactId  String
+  weight      Float  @default(1.0)
+
+  twinSkill TwinSkill        @relation(fields: [twinSkillId], references: [id], onDelete: Cascade)
+  artifact  EvidenceArtifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@unique([twinSkillId, artifactId])
+}
+
+model AssessmentChallenge {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  kind        String   @default("coding")
+  difficulty  String
+  prompt      String
+  constraints Json?
+  testCases   Json?
+  starterCode Json?
+  createdAt   DateTime @default(now())
+
+  submissions Submission[]
+}
+
+model Submission {
+  id               String   @id @default(cuid())
+  userId           String
+  challengeId      String
+  language         String
+  code             String
+  passedCount      Int      @default(0)
+  totalCount       Int      @default(0)
+  codeQualityScore Int?
+  timeComplexity   String?
+  spaceComplexity  String?
+  aiFeedback       String?
+  status           String   @default("pending")
+  createdAt        DateTime @default(now())
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge AssessmentChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+}
+
+model InterviewSession {
+  id                 String   @id @default(cuid())
+  userId             String
+  targetRole         String
+  difficulty         String
+  durationMinutes    Int      @default(30)
+  category           String
+  status             String   @default("active")
+  overallScore       Int?
+  technicalAccuracy  Int?
+  communicationScore Int?
+  problemSolvingScore Int?
+  strengths          Json?
+  improvements       Json?
+  recommendedSteps   String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  turns InterviewTurn[]
+}
+
+model InterviewTurn {
+  id        String   @id @default(cuid())
+  sessionId String
+  speaker   String
+  content   String
+  createdAt DateTime @default(now())
+
+  session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model CareerRoadmap {
+  id             String   @id @default(cuid())
+  userId         String
+  targetRole     String
+  estimatedWeeks Int      @default(6)
+  weeklyHours    Int      @default(8)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones RoadmapMilestone[]
+}
+
+model RoadmapMilestone {
+  id          String   @id @default(cuid())
+  roadmapId   String
+  orderIndex  Int
+  timeframe   String
+  title       String
+  description String?
+  status      String   @default("upcoming")
+  resources   Json?
+
+  roadmap CareerRoadmap   @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  tasks   MilestoneTask[]
+}
+
+model MilestoneTask {
+  id          String  @id @default(cuid())
+  milestoneId String
+  title       String
+  completed   Boolean @default(false)
+
+  milestone RoadmapMilestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+model TwinActivityEvent {
+  id          String   @id @default(cuid())
+  userId      String
+  kind        String
+  title       String
+  description String?
+  scoreDelta  Float?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

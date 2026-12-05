@@ -39,7 +39,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 
 ### Validated
 
-*(None yet — greenfield project; ship Phase 1+ to validate.)*
+- ✓ Foundation (`FND-01`, `FND-02`, `FND-04`): Next.js 16 + React 19 + TypeScript strict + Tailwind v4 + `shadcn/ui` (`@react-bits`) + PostgreSQL 17 Prisma schema (`20261205051221_init`) + responsive `AppShell` — Phase 1 (Plan 01-01)
 
 ### Active
 
@@ -85,6 +85,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 | Vertical MVP slice structure across 6 phases | Delivers end-to-end usable capabilities per phase instead of isolated layers | — Pending |
 | Dual-layer visual token bridge (`DESIGN.md` Material 3 tokens + `code.html` hex surfaces) | Ensures exact fidelity to both Stitch `DESIGN.md` and actual HTML/CSS screens | — Pending |
 | Prefer Next.js App Router + Prisma + PostgreSQL + Gemini API + Recharts + Monaco Editor | Matches stated preferred stack and supports SSR, typed DB queries, and rich client workspaces | — Pending |
+| Pin Prisma v6 (`6.19.3`), remove experimental `cacheComponents` in `next.config.ts`, and use `getToken` in Edge middleware | Avoids Prisma/Edge bundling conflicts and allows dynamic `auth()` workspace rendering | ✓ Good |
 
 ## Evolution
 

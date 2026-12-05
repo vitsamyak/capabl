@@ -32,8 +32,8 @@
 **Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: Scaffold Next.js + TypeScript + Tailwind + shadcn/ui + React Bits tokens, Prisma PostgreSQL schema, and shared App Shell
-- [ ] 01-02: Implement Capabl Landing Page, Authentication (email/password + Google OAuth), session middleware, and Settings page
+- [x] 01-01: Scaffold Next.js + TypeScript + Tailwind + shadcn/ui + React Bits tokens, Prisma PostgreSQL schema, and shared App Shell
+- [ ] 01-02: Implement Capabl Landing Page, Authentication (email/password + Google OAuth), session middleware, and Settings page (automated checks pass; awaiting human-verify)
 
 ### Phase 2: Onboarding & Evidence Ingestion Pipeline
 **Goal:** Enable users to complete the 8-step Onboarding wizard and ingest real career evidence from resumes, GitHub repositories, projects, and certificates into AI-extracted baseline skills.
@@ -98,7 +98,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation, Design System & Authentication | 0/2 | Planned (Ready to execute) | - |
+| 1. Foundation, Design System & Authentication | 1/2 | In progress (awaiting human-verify) | - |
 | 2. Onboarding & Evidence Ingestion Pipeline | 0/0 | Not started | - |
 | 3. Digital Twin Core & Main Dashboard | 0/0 | Not started | - |
 | 4. Coding Arena & Workplace Task Simulations | 0/0 | Not started | - |
