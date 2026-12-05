@@ -1,0 +1,22 @@
+{
+  "task_id": "phase-06-02",
+  "mode": "implement",
+  "objective": "Execute Phase 6 Plan 02: Implement authenticated /api/roadmap (GET/POST) and /api/roadmap/tasks (PATCH) endpoints with row-level ownership checks, milestone status progression, and Digital Twin recalculation.",
+  "acceptance_criteria": [
+    "GET and POST /api/roadmap enforce 401 auth and return user-scoped Skill Gap Analysis and milestones",
+    "PATCH /api/roadmap/tasks enforces 401 auth and task ownership (404 for foreign users), updates MilestoneTask.completed, recomputes milestone status, and invokes recalculateDigitalTwin",
+    "tests/roadmap-sync.test.ts passes all route security, ownership, and status progression tests"
+  ],
+  "non_goals": [
+    "Do not trust client-supplied readiness scores or bypass task ownership checks"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/app/api/roadmap/",
+    "tests/roadmap-sync.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

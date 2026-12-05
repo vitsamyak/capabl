@@ -112,7 +112,12 @@ Plans:
   2. Career Roadmap renders interactive expandable milestones, persists task checkbox state, and updates overall readiness progress.
   3. Completing any assessment, interview, resume update, or GitHub resync automatically updates Digital Twin scores, activity events, and roadmap gap metrics end-to-end.
   4. Full security, accessibility, non-accreditation copy, build, and E2E Gravitas + GSD verification checks pass with `VERDICT: PASS`.
-**Plans**: TBD (planned after Phase 5 verification)
+**Plans**: 3 plans
+
+Plans:
+- [ ] 06-01: Build Skill Gap Analysis & Career Roadmap engine (`src/lib/roadmap/engine.ts`), Zod schemas, and complete `SYNC-01` continuous recalculation hooks across evidence, resume, GitHub, and settings routes
+- [ ] 06-02: Implement authenticated `/api/roadmap` (`GET`/`POST`) and `/api/roadmap/tasks` (`PATCH`) routes with ownership checks and milestone status progression
+- [ ] 06-03: Add React Bits `AnimatedContent`, build 12-column `/roadmap` Skill Gap & Milestone Timeline workspace, and run full cross-phase verification hardening
 
 ## Progress
 
@@ -123,4 +128,4 @@ Plans:
 | 3. Digital Twin Core & Main Dashboard | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 4. Coding Arena & Workplace Task Simulations | 2/3 | Awaiting Human Verification | - |
 | 5. AI Interview Simulation & Career Analytics | 3/3 | Complete (Visually Approved) | 2026-12-05 |
-| 6. Career Roadmap, Continuous Loop & Verification Hardening | 0/0 | Not started | - |
+| 6. Career Roadmap, Continuous Loop & Verification Hardening | 0/3 | Planned (Ready to execute) | - |

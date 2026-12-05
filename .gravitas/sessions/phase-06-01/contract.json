@@ -1,0 +1,27 @@
+{
+  "task_id": "phase-06-01",
+  "mode": "implement",
+  "objective": "Execute Phase 6 Plan 01: Implement Skill Gap Analysis & Career Roadmap engine (src/lib/roadmap/engine.ts), Zod schemas, and complete SYNC-01 continuous Digital Twin & Roadmap recalculation triggers across evidence, resume, GitHub, synthesis, and settings routes.",
+  "acceptance_criteria": [
+    "src/lib/roadmap/engine.ts classifies Missing, Partial, and Verified skills accurately and validates Gemini roadmap JSON via Zod with deterministic fallback when GEMINI_API_KEY is unset",
+    "Evidence CRUD, Resume upload, GitHub sync/disconnect, and Settings targetRole mutations invoke continuous Twin & Roadmap recalculation",
+    "tests/roadmap-sync.test.ts passes all unit and continuous-sync tests"
+  ],
+  "non_goals": [
+    "Do not mark Phase 4 or unimplemented features complete prematurely; never fabricate unverified user skills"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/validation.ts",
+    "src/lib/roadmap/",
+    "src/app/api/evidence/",
+    "src/app/api/integrations/github/",
+    "src/app/api/settings/",
+    "src/app/api/twin/",
+    "tests/roadmap-sync.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

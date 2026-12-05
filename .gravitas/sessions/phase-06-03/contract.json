@@ -1,0 +1,24 @@
+{
+  "task_id": "phase-06-03",
+  "mode": "implement",
+  "objective": "Execute Phase 6 Plan 03: Build 12-column Career Roadmap & Skill Gap Analysis UI (/roadmap) with React Bits AnimatedContent, MotionSites-inspired milestone accordions, persistent checkboxes, and full cross-phase build, security, and live E2E verification hardening.",
+  "acceptance_criteria": [
+    "/roadmap renders Target Role & Weekly Pace selector, ReadinessRing, All/Missing/Acquired Skill Gap filters, and expandable milestone accordions with persistent task checkboxes",
+    "Zero #4055ff, animate-ping, or legacy archive naming across src/",
+    "npx prisma validate, npx tsc --noEmit, npm run lint, npm run test, npm run build, and live PostgreSQL SYNC-01 E2E exit 0"
+  ],
+  "non_goals": [
+    "Do not claim AI roadmaps or scores are formally accredited certifications; do not alter design.zip or designImage.jpg"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/components/AnimatedContent.tsx",
+    "src/components/roadmap/",
+    "src/app/(workspace)/roadmap/",
+    "tests/roadmap-sync.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}
