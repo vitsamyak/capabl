@@ -1,0 +1,29 @@
+{
+  "task_id": "phase-03-01",
+  "mode": "implement",
+  "objective": "Execute Phase 3 Plan 01: Install Recharts & React Bits CountUp, build deterministic Digital Twin Core scoring/provenance engine (src/lib/twin/engine.ts), expose GET /api/twin and POST /api/twin/recalculate with row-level auth, and pass tests/twin-core.test.ts.",
+  "acceptance_criteria": [
+    "package.json installs recharts and src/components/CountUp.tsx compiles under strict TypeScript",
+    "src/lib/twin/engine.ts computes 6 canonical domain averages, overall score, readiness score, growth telemetry, recommendations, and public Twin projection omitting email/passwordHash/extractedText",
+    "GET /api/twin and POST /api/twin/recalculate enforce 401 unauthenticated and scope all DB writes strictly to session.user.id",
+    "tests/twin-core.test.ts passes all assertions and npx tsc --noEmit exits 0"
+  ],
+  "non_goals": [
+    "Do not leak passwordHash, OAuth tokens, or raw resume extractedText in Twin snapshots",
+    "Do not invent fake verified scores when a user has zero assessments or evidence"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "components.json",
+    "src/components/CountUp.tsx",
+    "src/lib/twin/",
+    "src/app/api/twin/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}
