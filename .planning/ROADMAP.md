@@ -98,9 +98,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: Implement interview Zod schemas, prompt-injection-hardened Aria interview engine (`src/lib/ai/interview-engine.ts`), `/api/interview/*` routes, and tests
-- [ ] 05-02: Build interactive `/interview` workspace with Aria multi-turn prompts, optional Web Speech mic capture, live transcript, and Evaluation Summary
-- [ ] 05-03: Build deterministic Career Analytics engine (`src/lib/analytics/engine.ts`), `/api/analytics`, Recharts Growth & P75 Benchmark visualizations (`/analytics`), and Export Report
+- [x] 05-01: Implement interview Zod schemas, prompt-injection-hardened Aria interview engine (`src/lib/ai/interview-engine.ts`), `/api/interview/*` routes, and tests
+- [x] 05-02: Build interactive `/interview` workspace with Aria multi-turn prompts, optional Web Speech mic capture, live transcript, and Evaluation Summary
+- [ ] 05-03: Build deterministic Career Analytics engine (`src/lib/analytics/engine.ts`), `/api/analytics`, Recharts Growth & P75 Benchmark visualizations (`/analytics`), and Export Report (awaiting human verify)
 
 ### Phase 6: Career Roadmap, Continuous Loop & Verification Hardening
 **Goal:** Close the adaptive growth loop with Skill Gap Analysis, interactive Career Roadmap milestones, automatic continuous Digital Twin updates, and full security/verification hardening.
@@ -122,5 +122,5 @@ Plans:
 | 2. Onboarding & Evidence Ingestion Pipeline | 3/3 | Complete (automated+live verified) | 2026-12-05 |
 | 3. Digital Twin Core & Main Dashboard | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 4. Coding Arena & Workplace Task Simulations | 2/3 | Awaiting Human Verification | - |
-| 5. AI Interview Simulation & Career Analytics | 0/3 | Planned (Ready to execute) | - |
+| 5. AI Interview Simulation & Career Analytics | 2/3 | Awaiting Human Verification | - |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 0/0 | Not started | - |

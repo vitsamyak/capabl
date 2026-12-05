@@ -118,6 +118,37 @@ export const workplaceSubmitSchema = z.object({
     .max(4000),
 });
 
+export const INTERVIEW_DIFFICULTIES = ["Medium", "Hard", "Staff"] as const;
+export type InterviewDifficulty = (typeof INTERVIEW_DIFFICULTIES)[number];
+
+export const INTERVIEW_CATEGORIES = [
+  "System Design",
+  "Backend & APIs",
+  "Frontend Architecture",
+  "Behavioral & Leadership",
+] as const;
+export type InterviewCategory = (typeof INTERVIEW_CATEGORIES)[number];
+
+export const interviewStartSchema = z.object({
+  targetRole: z.string().trim().min(2).max(100).default("Senior Full-Stack Engineer"),
+  difficulty: z.enum(INTERVIEW_DIFFICULTIES).default("Hard"),
+  durationMinutes: z.number().int().min(10).max(60).default(30),
+  category: z.enum(INTERVIEW_CATEGORIES).default("System Design"),
+});
+
+export const interviewTurnSchema = z.object({
+  sessionId: z.string().trim().min(4).max(80),
+  response: z
+    .string()
+    .trim()
+    .min(10, "Provide a technical response of at least 10 characters")
+    .max(8000, "Response exceeds 8,000 character limit"),
+});
+
+export const interviewCompleteSchema = z.object({
+  sessionId: z.string().trim().min(4).max(80),
+});
+
 export function buildDefaultHandle(name: string, suffix: string): string {
   const base = name
     .toLowerCase()
