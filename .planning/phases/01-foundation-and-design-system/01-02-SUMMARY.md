@@ -50,6 +50,7 @@ status: awaiting_human_verify
 - Built `LandingHero.tsx` and `src/app/(marketing)/page.tsx` matching the Google Stitch layout with `@react-bits` `BlurText`, **CAPABL** (*Turn Potential Into Proof.*) branding, and explicit non-accreditation notice.
 - Implemented `src/lib/auth.ts`, `POST /api/auth/register` (creating `User` + initial `DigitalTwin` atomically with `bcryptjs`), `src/middleware.ts`, and split-screen `src/app/(auth)/auth/page.tsx`.
 - Built `src/app/(workspace)/layout.tsx`, `src/components/settings/SettingsView.tsx`, `src/app/(workspace)/settings/page.tsx`, `GET/PATCH /api/settings`, and a Phase 1 `/dashboard` landing bridge.
+- Refined the entire visual system to **Luxury Editorial Meets Professional Enterprise SaaS** (`#0B0B0B`/`#111111`/`#171717`/`#1D1D1D`, `#292929` borders, `#F5F3EE`/`#999999`/`#707070` text, `#C6B99F` champagne accent, `#91A58C`/`#C6A56B`/`#C77D75` semantics, centralized `Button` & `ProgressBar`, subtle `motion/react` transitions, and zero neon/blue glows).
 - Added Vitest coverage (`tests/auth.test.ts`, `tests/settings.test.ts`) and verified live `next start` HTTP responses.
 
 ## Verification

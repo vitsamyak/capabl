@@ -58,7 +58,7 @@ created: "2026-12-05"
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Visual parity with Google Stitch screenshots (`Landing`, `Authentication`, `Settings`) | FND-03, FND-04 | Subjective pixel/layout alignment against `design.zip` screenshots | Run `npm run dev`, inspect `http://localhost:3000`, `/auth`, and `/settings`, and reply `"approved"` to close the `01-02` human-verify checkpoint |
+| Visual parity with revised Luxury Editorial Enterprise system (`Landing`, `Authentication`, `Settings`) | FND-03, FND-04 | Subjective visual review against `.planning/research/DESIGN.md` | Run `npm run dev`, inspect `http://localhost:3000`, `/auth`, and `/settings` (`#0B0B0B` / `#171717` / `#C6B99F` champagne, zero blue/neon glows), and reply `"approved"` |
 
 ---
 

@@ -15,6 +15,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress";
 
 type AuthTab = "signin" | "register" | "forgot";
 
@@ -84,37 +86,37 @@ function AuthView() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#080808] text-[#e5e2e1] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#0B0B0B] text-[#F5F3EE] lg:flex-row">
       {/* Left Column: Form */}
       <div className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-12 lg:px-16">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#4055ff] font-display text-lg font-extrabold text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#292929] bg-[#171717] font-display text-sm font-semibold text-[#C6B99F]">
               C
             </div>
             <div className="flex flex-col">
-              <span className="font-display text-lg font-bold text-white leading-none">
+              <span className="font-display text-base font-semibold text-[#F5F3EE] leading-none">
                 CAPABL
               </span>
-              <span className="mt-1 text-[11px] text-[#929292]">
-                Digital Twin AI
+              <span className="mt-1 text-[10px] uppercase tracking-[0.08em] text-[#707070]">
+                Digital Twin
               </span>
             </div>
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#151515] px-3 py-1 text-xs font-medium text-[#c5c5d9]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4055ff]" />
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#292929] bg-[#171717] px-3 py-1 text-[11px] font-medium text-[#999999]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C6B99F]" />
             Turn Potential Into Proof
           </span>
         </div>
 
         <div className="mx-auto my-10 w-full max-w-md space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-white">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-[#F5F3EE]">
               {tab === "signin" && "Welcome back"}
               {tab === "register" && "Create your Capabl account"}
               {tab === "forgot" && "Reset your password"}
             </h1>
-            <p className="mt-1.5 text-sm text-[#929292]">
+            <p className="mt-1.5 text-sm text-[#999999]">
               {tab === "signin" &&
                 "Access your AI-powered Professional Digital Twin."}
               {tab === "register" &&
@@ -125,7 +127,7 @@ function AuthView() {
           </div>
 
           {/* Segmented Tabs */}
-          <div className="grid grid-cols-3 rounded-full border border-white/[0.08] bg-[#151515] p-1">
+          <div className="grid grid-cols-3 rounded-md border border-[#292929] bg-[#171717] p-1">
             {(
               [
                 { id: "signin", label: "Sign In" },
@@ -142,10 +144,10 @@ function AuthView() {
                   setNotice(null);
                 }}
                 className={cn(
-                  "rounded-full py-2 text-xs font-semibold transition-all duration-150",
+                  "rounded py-2 text-xs font-medium transition-colors duration-150",
                   tab === item.id
-                    ? "bg-[#4055ff] text-white"
-                    : "text-[#929292] hover:text-white"
+                    ? "bg-[#C6B99F] text-[#0B0B0B]"
+                    : "text-[#999999] hover:text-[#F5F3EE]"
                 )}
               >
                 {item.label}
@@ -153,26 +155,28 @@ function AuthView() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 space-y-5">
+          <div className="space-y-5 rounded-lg border border-[#292929] bg-[#171717] p-6">
             {tab !== "forgot" && (
               <>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="lg"
+                  className="w-full"
                   onClick={() => signIn("google", { callbackUrl })}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/[0.08] bg-[#1b1b1b] py-2.5 text-sm font-medium text-white hover:border-white/20 transition-colors"
                 >
-                  <span className="font-display font-bold text-[#bcc2ff]">
+                  <span className="font-display font-semibold text-[#C6B99F]">
                     G
                   </span>
                   <span>Continue with Google</span>
-                </button>
+                </Button>
 
                 <div className="relative flex items-center justify-center">
-                  <span className="h-px w-full bg-white/[0.08]" />
-                  <span className="bg-[#151515] px-3 text-xs text-[#929292] whitespace-nowrap">
+                  <span className="h-px w-full bg-[#292929]" />
+                  <span className="bg-[#171717] px-3 text-xs text-[#707070] whitespace-nowrap">
                     or continue with email
                   </span>
-                  <span className="h-px w-full bg-white/[0.08]" />
+                  <span className="h-px w-full bg-[#292929]" />
                 </div>
               </>
             )}
@@ -180,14 +184,14 @@ function AuthView() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-[#ef4444]/30 bg-[#93000a]/40 px-3.5 py-2.5 text-xs text-[#ffb4ab]"
+                className="rounded-md border border-[#C77D75]/40 bg-[#C77D75]/10 px-3.5 py-2.5 text-xs text-[#C77D75]"
               >
                 {error}
               </div>
             )}
 
             {notice && (
-              <div className="rounded-lg border border-[#22c55e]/30 bg-[#22c55e]/10 px-3.5 py-2.5 text-xs text-[#22c55e]">
+              <div className="rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-3.5 py-2.5 text-xs text-[#91A58C]">
                 {notice}
               </div>
             )}
@@ -197,7 +201,7 @@ function AuthView() {
                 <div>
                   <label
                     htmlFor="name"
-                    className="block text-xs font-medium text-[#c5c5d9]"
+                    className="block text-xs font-medium text-[#999999]"
                   >
                     Full name
                   </label>
@@ -209,7 +213,7 @@ function AuthView() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Samyak"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-3 text-sm text-white placeholder:text-[#6f6f7e] focus:border-[#4055ff] focus:outline-none"
+                    className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
                   />
                 </div>
               )}
@@ -217,7 +221,7 @@ function AuthView() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-medium text-[#c5c5d9]"
+                  className="block text-xs font-medium text-[#999999]"
                 >
                   Email address
                 </label>
@@ -228,7 +232,7 @@ function AuthView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-3 text-sm text-white placeholder:text-[#6f6f7e] focus:border-[#4055ff] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
 
@@ -236,7 +240,7 @@ function AuthView() {
                 <div>
                   <label
                     htmlFor="password"
-                    className="block text-xs font-medium text-[#c5c5d9]"
+                    className="block text-xs font-medium text-[#999999]"
                   >
                     Password
                   </label>
@@ -249,18 +253,20 @@ function AuthView() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="h-10 w-full rounded-lg border border-white/[0.08] bg-[#1b1b1b] pl-3 pr-10 text-sm text-white placeholder:text-[#6f6f7e] focus:border-[#4055ff] focus:outline-none"
+                      className="h-10 w-full rounded-md border border-[#292929] bg-[#111111] pl-3 pr-10 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
                     />
                     <button
                       type="button"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#929292] hover:text-white"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#707070] hover:text-[#F5F3EE]"
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" strokeWidth={1.6} />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" strokeWidth={1.6} />
                       )}
                     </button>
                   </div>
@@ -268,21 +274,22 @@ function AuthView() {
               )}
 
               {tab === "signin" && (
-                <label className="flex items-center gap-2 text-xs text-[#929292]">
+                <label className="flex items-center gap-2 text-xs text-[#999999]">
                   <input
                     type="checkbox"
                     checked={keepSignedIn}
                     onChange={(e) => setKeepSignedIn(e.target.checked)}
-                    className="h-4 w-4 rounded border-white/20 bg-[#151515] text-[#4055ff]"
+                    className="h-4 w-4 rounded border-[#292929] bg-[#111111] accent-[#C6B99F]"
                   />
                   Keep me signed in
                 </label>
               )}
 
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 disabled={loading}
-                className="primary-glow flex w-full items-center justify-center gap-2 rounded-full bg-[#4055ff] py-2.5 font-display text-sm font-semibold text-white disabled:opacity-60"
+                className="w-full"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -293,15 +300,15 @@ function AuthView() {
                       {tab === "register" && "Create Account"}
                       {tab === "forgot" && "Send Reset Link"}
                     </span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
                   </>
                 )}
-              </button>
+              </Button>
             </form>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#929292]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#707070]">
           <span>© {new Date().getFullYear()} CAPABL. All rights reserved.</span>
           <div className="flex gap-4">
             <span>Privacy</span>
@@ -311,45 +318,54 @@ function AuthView() {
         </div>
       </div>
 
-      {/* Right Column: Showcase */}
-      <div className="hidden flex-1 flex-col justify-center border-l border-white/[0.08] bg-[#131313] px-12 py-16 lg:flex">
+      {/* Right Column: Quiet Showcase */}
+      <div className="hidden flex-1 flex-col justify-center border-l border-[#292929] bg-[#111111] px-12 py-16 lg:flex">
         <div className="mx-auto w-full max-w-lg space-y-8">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#1c1b1b] p-6">
+          <div className="rounded-lg border border-[#292929] bg-[#171717] p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#4055ff]/20 text-[#bcc2ff]">
-                  <BrainCircuit className="h-6 w-6" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                  <BrainCircuit className="h-5 w-5" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5 font-display font-semibold text-white">
+                  <div className="flex items-center gap-1.5 font-display font-semibold text-[#F5F3EE]">
                     <span>Elena Rostova</span>
-                    <CheckCircle2 className="h-4 w-4 text-[#bcc2ff]" />
+                    <CheckCircle2
+                      className="h-4 w-4 text-[#91A58C]"
+                      strokeWidth={1.6}
+                    />
                   </div>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-xs text-[#999999]">
                     Staff Systems Architect • Twin v2.4
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-[#4055ff]/30 bg-[#4055ff]/15 px-3 py-1 text-xs font-semibold text-[#bcc2ff] tabular-nums">
+              <span className="rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-xs font-medium text-[#91A58C] tabular-nums">
                 98% Synced
               </span>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#151515] px-3 py-1 text-xs text-[#c5c5d9]">
-                <GitBranch className="h-3.5 w-3.5 text-[#bcc2ff]" />
+              <span className="inline-flex items-center gap-1.5 rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-xs text-[#999999]">
+                <GitBranch
+                  className="h-3.5 w-3.5 text-[#C6B99F]"
+                  strokeWidth={1.5}
+                />
                 GitHub Verified
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#151515] px-3 py-1 text-xs text-[#c5c5d9]">
-                <FileText className="h-3.5 w-3.5 text-[#bcc2ff]" />
+              <span className="inline-flex items-center gap-1.5 rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-xs text-[#999999]">
+                <FileText
+                  className="h-3.5 w-3.5 text-[#C6B99F]"
+                  strokeWidth={1.5}
+                />
                 Resume Parsed
               </span>
             </div>
 
-            <div className="mt-6 space-y-3 border-t border-white/[0.06] pt-4">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.04em] text-[#8f8fa2]">
+            <div className="mt-6 space-y-3 border-t border-[#292929] pt-4">
+              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.08em] text-[#707070]">
                 <span>Verified Competencies</span>
-                <span className="text-[#bcc2ff]">Illustrative Profile</span>
+                <span className="text-[#C6B99F]">Illustrative Profile</span>
               </div>
               {[
                 { label: "Distributed Systems", pct: 96 },
@@ -357,26 +373,27 @@ function AuthView() {
                 { label: "Cloud Native Infrastructure", pct: 89 },
               ].map((bar) => (
                 <div key={bar.label}>
-                  <div className="flex justify-between text-xs text-white">
+                  <div className="flex justify-between text-xs text-[#F5F3EE]">
                     <span>{bar.label}</span>
-                    <span className="tabular-nums">{bar.pct}%</span>
+                    <span className="tabular-nums text-[#C6B99F]">
+                      {bar.pct}%
+                    </span>
                   </div>
-                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#111111]">
-                    <div
-                      className="h-full rounded-full bg-[#4055ff]"
-                      style={{ width: `${bar.pct}%` }}
-                    />
-                  </div>
+                  <ProgressBar
+                    value={bar.pct}
+                    tone="champagne"
+                    className="mt-1.5"
+                  />
                 </div>
               ))}
             </div>
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-2xl font-bold text-white">
+            <h2 className="font-display text-2xl font-semibold text-[#F5F3EE]">
               Your Skills. Your Digital Twin. Your Future.
             </h2>
-            <p className="text-sm leading-relaxed text-[#929292]">
+            <p className="text-sm leading-relaxed text-[#999999]">
               Capture, synthesize, and prove your technical capabilities through
               an evidence-backed Capabl Digital Twin.
             </p>
@@ -391,7 +408,7 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#080808] text-sm text-[#929292]">
+        <div className="flex min-h-screen items-center justify-center bg-[#0B0B0B] text-sm text-[#999999]">
           Loading authentication...
         </div>
       }

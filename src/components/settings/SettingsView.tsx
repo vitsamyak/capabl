@@ -16,6 +16,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export interface SettingsUser {
   id: string;
@@ -38,9 +39,9 @@ export interface SettingsUser {
 type CategoryFilter = "all" | "profile" | "integrations" | "preferences";
 
 const ACCENT_OPTIONS = [
-  { hex: "#4055ff", label: "Cobalt" },
-  { hex: "#bcc2ff", label: "Periwinkle" },
-  { hex: "#ffb59a", label: "Amber" },
+  { hex: "#C6B99F", label: "Champagne" },
+  { hex: "#91A58C", label: "Sage" },
+  { hex: "#C6A56B", label: "Warm Ochre" },
 ] as const;
 
 export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
@@ -67,7 +68,7 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
     initialUser.notifyRecruiters
   );
   const [accentColor, setAccentColor] = useState(
-    initialUser.accentColor || "#4055ff"
+    initialUser.accentColor || "#C6B99F"
   );
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -79,7 +80,10 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  async function patchSettings(payload: Record<string, unknown>, successText: string) {
+  async function patchSettings(
+    payload: Record<string, unknown>,
+    successText: string
+  ) {
     setSaving(true);
     setStatusMessage(null);
     setErrorMessage(null);
@@ -115,20 +119,20 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-slide-up space-y-6">
       {/* Header & Filter Bar */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-white">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-[#F5F3EE]">
             Settings
           </h1>
-          <p className="mt-1 text-sm text-[#929292]">
+          <p className="mt-1 text-sm text-[#999999]">
             Manage your personal profile, connected accounts, privacy, and
             Capabl preferences.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap rounded-full border border-white/[0.08] bg-[#151515] p-1">
+        <div className="inline-flex flex-wrap rounded-md border border-[#292929] bg-[#171717] p-1">
           {(
             [
               { id: "all", label: "All" },
@@ -142,10 +146,10 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
               type="button"
               onClick={() => setFilter(item.id)}
               className={cn(
-                "rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150",
+                "rounded px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
                 filter === item.id
-                  ? "bg-[#4055ff] text-white"
-                  : "text-[#929292] hover:text-white"
+                  ? "bg-[#C6B99F] text-[#0B0B0B]"
+                  : "text-[#999999] hover:text-[#F5F3EE]"
               )}
             >
               {item.label}
@@ -155,14 +159,14 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
       </div>
 
       {statusMessage && (
-        <div className="rounded-xl border border-[#22c55e]/30 bg-[#22c55e]/10 px-4 py-3 text-xs font-medium text-[#22c55e]">
+        <div className="rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-4 py-3 text-xs font-medium text-[#91A58C]">
           {statusMessage}
         </div>
       )}
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-[#ef4444]/30 bg-[#93000a]/40 px-4 py-3 text-xs font-medium text-[#ffb4ab]"
+          className="rounded-md border border-[#C77D75]/40 bg-[#C77D75]/10 px-4 py-3 text-xs font-medium text-[#C77D75]"
         >
           {errorMessage}
         </div>
@@ -172,24 +176,25 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
       {showProfile && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Personal Profile */}
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 lg:col-span-7 space-y-5">
+          <section className="space-y-5 rounded-lg border border-[#292929] bg-[#171717] p-6 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                  <UserIcon className="h-5 w-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                  <UserIcon className="h-4 w-4" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-semibold text-white">
+                  <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                     Personal Profile
                   </h2>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-xs text-[#999999]">
                     Your Capabl identity and target career trajectory
                   </p>
                 </div>
               </div>
 
-              <button
+              <Button
                 type="button"
+                size="sm"
                 disabled={saving}
                 onClick={() =>
                   patchSettings(
@@ -197,39 +202,38 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
                     "Personal profile saved."
                   )
                 }
-                className="primary-glow rounded-full bg-[#4055ff] px-4 py-2 font-display text-xs font-semibold text-white disabled:opacity-60"
               >
                 Save Profile
-              </button>
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[#c5c5d9]">
+                <label className="block text-xs font-medium text-[#999999]">
                   Full Name
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-3 text-sm text-white focus:border-[#4055ff] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#c5c5d9]">
+                <label className="block text-xs font-medium text-[#999999]">
                   Target Role
                 </label>
                 <input
                   type="text"
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-3 text-sm text-white focus:border-[#4055ff] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#c5c5d9]">
+              <label className="block text-xs font-medium text-[#999999]">
                 Bio
               </label>
               <textarea
@@ -237,77 +241,84 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Describe your engineering focus, systems experience, and target impact..."
-                className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#1b1b1b] p-3 text-sm text-white placeholder:text-[#6f6f7e] focus:border-[#4055ff] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
               />
             </div>
           </section>
 
           {/* Account Settings */}
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 lg:col-span-5 space-y-4">
+          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                <ShieldCheck className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-white">
+                <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                   Account Settings
                 </h2>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   Credentials &amp; security
                 </p>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#c5c5d9]">
+              <label className="block text-xs font-medium text-[#999999]">
                 Email Address
               </label>
               <input
                 type="email"
                 readOnly
                 value={initialUser.email}
-                className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.08] bg-[#111111] px-3 text-sm text-[#929292]"
+                className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#707070]"
               />
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-[#1b1b1b] p-4">
+            <div className="rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <KeyRound className="h-4 w-4 text-[#bcc2ff]" />
+                  <KeyRound
+                    className="h-4 w-4 text-[#C6B99F]"
+                    strokeWidth={1.6}
+                  />
                   <div>
-                    <p className="text-sm font-medium text-white">Password</p>
-                    <p className="text-xs text-[#929292]">
+                    <p className="text-sm font-medium text-[#F5F3EE]">
+                      Password
+                    </p>
+                    <p className="text-xs text-[#999999]">
                       Update account credentials
                     </p>
                   </div>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setShowPasswordForm((prev) => !prev)}
-                  className="rounded-full border border-white/[0.08] bg-[#151515] px-3 py-1 text-xs font-medium text-white hover:border-white/20"
                 >
                   {showPasswordForm ? "Cancel" : "Update"}
-                </button>
+                </Button>
               </div>
 
               {showPasswordForm && (
-                <div className="mt-4 space-y-3 border-t border-white/[0.06] pt-3">
+                <div className="mt-4 space-y-3 border-t border-[#292929] pt-3">
                   <input
                     type="password"
                     placeholder="Current password"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-white/[0.08] bg-[#111111] px-3 text-xs text-white focus:border-[#4055ff] focus:outline-none"
+                    className="h-9 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                   />
                   <input
                     type="password"
                     placeholder="New password (min 8 chars)"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-white/[0.08] bg-[#111111] px-3 text-xs text-white focus:border-[#4055ff] focus:outline-none"
+                    className="h-9 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                   />
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
                     disabled={saving}
                     onClick={() => {
                       patchSettings(
@@ -318,20 +329,19 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
                       setNewPassword("");
                       setShowPasswordForm(false);
                     }}
-                    className="rounded-full bg-[#4055ff] px-4 py-1.5 text-xs font-semibold text-white"
                   >
                     Save Password
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1b1b1b] p-4">
+            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-[#F5F3EE]">
                   Two-Factor Auth (2FA)
                 </p>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   {twoFactorEnabled ? "Enabled on account" : "Not enabled"}
                 </p>
               </div>
@@ -354,85 +364,77 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
       {/* Integrations Row */}
       {showIntegrations && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 space-y-4">
+          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                  <GitBranch className="h-5 w-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                  <GitBranch className="h-4 w-4" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-semibold text-white">
+                  <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                     Connected GitHub Account
                   </h2>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-xs text-[#999999]">
                     Sync repositories &amp; commit telemetry to your Digital
                     Twin
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#1b1b1b] px-2.5 py-1 text-[11px] font-medium text-[#c5c5d9]">
+              <span className="rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-[11px] font-medium text-[#999999]">
                 {initialUser.githubUsername ? "Synced" : "Phase 2 Ready"}
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1b1b1b] p-4">
+            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-[#F5F3EE]">
                   {initialUser.githubUsername
                     ? `@${initialUser.githubUsername}`
                     : "No GitHub account connected"}
                 </p>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   GitHub OAuth ingestion activates in Phase 2
                 </p>
               </div>
-              <button
-                type="button"
-                disabled
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#151515] px-3.5 py-1.5 text-xs font-medium text-[#929292] opacity-70"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
+              <Button type="button" variant="secondary" size="sm" disabled>
+                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
                 <span>Connect in Phase 2</span>
-              </button>
+              </Button>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 space-y-4">
+          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                  <FileText className="h-5 w-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                  <FileText className="h-4 w-4" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-semibold text-white">
+                  <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                     Resume Management
                   </h2>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-xs text-[#999999]">
                     Keep your experience graph calibrated with your latest CV
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#1b1b1b] px-2.5 py-1 text-[11px] font-medium text-[#c5c5d9]">
+              <span className="rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-[11px] font-medium text-[#999999]">
                 PDF / DOCX
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1b1b1b] p-4">
+            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-[#F5F3EE]">
                   {initialUser.resumeFileName || "No resume uploaded yet"}
                 </p>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   Max file size 10MB (PDF, DOCX) — enabled in Phase 2
                 </p>
               </div>
-              <button
-                type="button"
-                disabled
-                className="rounded-full border border-white/[0.08] bg-[#151515] px-3.5 py-1.5 text-xs font-medium text-[#929292] opacity-70"
-              >
+              <Button type="button" variant="secondary" size="sm" disabled>
                 Upload in Phase 2
-              </button>
+              </Button>
             </div>
           </section>
         </div>
@@ -442,24 +444,24 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
       {showPreferences && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Notifications */}
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 space-y-4">
+          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                <Bell className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                <Bell className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-white">
+                <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                   Notifications
                 </h2>
-                <p className="text-xs text-[#929292]">Alerts &amp; digests</p>
+                <p className="text-xs text-[#999999]">Alerts &amp; digests</p>
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-white">Assessment Reminders</p>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-sm text-[#F5F3EE]">Assessment Reminders</p>
+                  <p className="text-xs text-[#707070]">
                     Weekly calibration nudges
                   </p>
                 </div>
@@ -478,8 +480,8 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
 
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-white">Twin Updates</p>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-sm text-[#F5F3EE]">Twin Updates</p>
+                  <p className="text-xs text-[#707070]">
                     Score &amp; benchmark shifts
                   </p>
                 </div>
@@ -498,8 +500,8 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
 
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-white">Recruiter Inquiries</p>
-                  <p className="text-xs text-[#929292]">
+                  <p className="text-sm text-[#F5F3EE]">Recruiter Inquiries</p>
+                  <p className="text-xs text-[#707070]">
                     Direct Twin match requests
                   </p>
                 </div>
@@ -519,27 +521,27 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
           </section>
 
           {/* Privacy Settings */}
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 space-y-4">
+          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                <Lock className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                <Lock className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-white">
+                <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                   Privacy Settings
                 </h2>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   Twin visibility &amp; sharing
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1b1b1b] p-3.5">
+            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-3.5">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-[#F5F3EE]">
                   Public Twin Profile
                 </p>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   Allow peers &amp; recruiters to view verified Twin
                 </p>
               </div>
@@ -557,7 +559,7 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-medium text-[#c5c5d9]">
+              <label className="block text-xs font-medium text-[#999999]">
                 Public Handle
               </label>
               <div className="flex gap-2">
@@ -565,35 +567,36 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
                   type="text"
                   value={publicHandle}
                   onChange={(e) => setPublicHandle(e.target.value)}
-                  className="h-9 flex-1 rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-3 text-xs text-white focus:border-[#4055ff] focus:outline-none"
+                  className="h-9 flex-1 rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   disabled={saving}
                   onClick={() =>
                     patchSettings({ publicHandle }, "Public handle saved.")
                   }
-                  className="rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-3 text-xs font-medium text-white hover:border-white/20"
                 >
                   Save
-                </button>
+                </Button>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#111111] px-3 py-2 text-xs text-[#c5c5d9]">
+              <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#111111] px-3 py-2 text-xs text-[#999999]">
                 <span className="truncate">{publicUrl}</span>
                 <button
                   type="button"
                   onClick={handleCopyPublicUrl}
-                  className="inline-flex items-center gap-1 text-[#bcc2ff] hover:text-white"
+                  className="inline-flex items-center gap-1 text-[#C6B99F] hover:text-[#F5F3EE]"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" strokeWidth={1.6} />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5" strokeWidth={1.6} />
                       <span>Copy</span>
                     </>
                   )}
@@ -603,38 +606,40 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
           </section>
 
           {/* Appearance */}
-          <section className="rounded-2xl border border-white/[0.08] bg-[#151515] p-6 space-y-4">
+          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1b] text-[#bcc2ff]">
-                <Palette className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                <Palette className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-white">
+                <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                   Appearance
                 </h2>
-                <p className="text-xs text-[#929292]">
+                <p className="text-xs text-[#999999]">
                   Theme &amp; accent color
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1b1b1b] p-3.5">
+            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-3.5">
               <div className="flex items-center gap-2.5">
-                <Moon className="h-4 w-4 text-[#bcc2ff]" />
+                <Moon className="h-4 w-4 text-[#C6B99F]" strokeWidth={1.6} />
                 <div>
-                  <p className="text-sm font-medium text-white">Dark Mode</p>
-                  <p className="text-xs text-[#929292]">
-                    Obsidian high-contrast
+                  <p className="text-sm font-medium text-[#F5F3EE]">
+                    Dark Mode
+                  </p>
+                  <p className="text-xs text-[#999999]">
+                    Monochrome enterprise canvas
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#4055ff]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#bcc2ff]">
+              <span className="rounded border border-[#292929] bg-[#171717] px-2.5 py-0.5 text-[11px] font-medium text-[#C6B99F]">
                 Active
               </span>
             </div>
 
             <div>
-              <p className="text-xs font-medium text-[#c5c5d9]">Accent Color</p>
+              <p className="text-xs font-medium text-[#999999]">Accent Color</p>
               <div className="mt-2.5 flex items-center gap-3">
                 {ACCENT_OPTIONS.map((opt) => (
                   <button
@@ -649,10 +654,10 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
                       );
                     }}
                     className={cn(
-                      "h-8 w-8 rounded-full border-2 transition-transform hover:scale-105",
+                      "h-7 w-7 rounded-md border transition-transform hover:scale-105",
                       accentColor === opt.hex
-                        ? "border-white ring-2 ring-[#4055ff]/60"
-                        : "border-white/20"
+                        ? "border-[#F5F3EE] ring-2 ring-[#C6B99F]/40"
+                        : "border-[#292929]"
                     )}
                     style={{ backgroundColor: opt.hex }}
                   />
@@ -660,7 +665,7 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
               </div>
             </div>
 
-            <p className="border-t border-white/[0.06] pt-3 text-[11px] text-[#8f8fa2]">
+            <p className="border-t border-[#292929] pt-3 text-[11px] text-[#707070]">
               Capabl evaluations are AI-assisted, evidence-backed assessments —
               not formally accredited certifications.
             </p>
@@ -688,14 +693,18 @@ function ToggleSwitch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-150",
-        checked ? "bg-[#4055ff]" : "bg-[#353534]"
+        "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150",
+        checked
+          ? "border-[#C6B99F] bg-[#C6B99F]"
+          : "border-[#292929] bg-[#1D1D1D]"
       )}
     >
       <span
         className={cn(
-          "inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-150",
-          checked ? "translate-x-6" : "translate-x-1"
+          "inline-block h-3.5 w-3.5 transform rounded-full transition-transform duration-150",
+          checked
+            ? "translate-x-4 bg-[#0B0B0B]"
+            : "translate-x-0.5 bg-[#999999]"
         )}
       />
     </button>

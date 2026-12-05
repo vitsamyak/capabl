@@ -25,7 +25,7 @@
 **Depends on:** Nothing (first phase)
 **Requirements**: [FND-01, FND-02, FND-03, FND-04, AUTH-01, AUTH-02, AUTH-03]
 **Success Criteria** (what must be TRUE):
-  1. Developer can run typecheck, lint, build, and Prisma migrations cleanly with all `.planning/research/DESIGN.md` tokens (`#080808`/`#131313`/`#4055FF`, `Manrope`/`Inter`/`JetBrains Mono`) configured and **CAPABL** ("Turn Potential Into Proof.") branding verified.
+  1. Developer can run typecheck, lint, build, and Prisma migrations cleanly with all `.planning/research/DESIGN.md` tokens (`#0B0B0B`/`#171717`/`#292929`/`#C6B99F`, `Manrope`/`Inter`/`JetBrains Mono`) configured and **CAPABL** ("Turn Potential Into Proof.") branding verified.
   2. Visitor can view the responsive Landing Page matching the Google Stitch reference and navigate into Authentication.
   3. User can register, sign in (email/password or Google OAuth), refresh the browser while staying authenticated, and manage profile/privacy/appearance preferences on Settings.
   4. Authenticated routes render inside the shared 240px collapsible sidebar + 64px top utility bar App Shell across desktop, tablet, and mobile viewports.

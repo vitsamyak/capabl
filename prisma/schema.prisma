@@ -22,7 +22,7 @@ model User {
   notifyAssessments   Boolean   @default(true)
   notifyTwinUpdates   Boolean   @default(true)
   notifyRecruiters    Boolean   @default(false)
-  accentColor         String    @default("#4055ff")
+  accentColor         String    @default("#C6B99F")
   onboardingStep      Int       @default(1)
   onboardingCompleted Boolean   @default(false)
   githubUsername      String?

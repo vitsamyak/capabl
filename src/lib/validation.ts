@@ -30,7 +30,7 @@ export const settingsPatchSchema = z.object({
   notifyTwinUpdates: z.boolean().optional(),
   notifyRecruiters: z.boolean().optional(),
   twoFactorEnabled: z.boolean().optional(),
-  accentColor: z.enum(["#4055ff", "#bcc2ff", "#ffb59a"]).optional(),
+  accentColor: z.enum(["#C6B99F", "#91A58C", "#C6A56B"]).optional(),
   currentPassword: z.string().min(1).optional(),
   newPassword: z.string().min(8).max(128).optional(),
 });

@@ -8,7 +8,7 @@
 ## v1 Requirements
 
 ### Foundation & Design System
-- [x] **FND-01**: Next.js App Router + TypeScript (strict) + Tailwind CSS + shadcn/ui + Framer Motion + React Bits foundation initialized matching `.planning/research/DESIGN.md` (`#080808`/`#131313` obsidian surfaces, `#4055FF` cobalt accent, `Manrope`/`Inter`/`JetBrains Mono` typography)
+- [x] **FND-01**: Next.js App Router + TypeScript (strict) + Tailwind CSS + shadcn/ui + Framer Motion + React Bits foundation initialized matching `.planning/research/DESIGN.md` (`#0B0B0B`/`#171717` charcoal surfaces, `#292929` borders, `#C6B99F` warm champagne accent, `Manrope`/`Inter`/`JetBrains Mono` typography)
 - [x] **FND-02**: PostgreSQL database and Prisma schema modeled and migrated for users, Digital Twins, skills, evidence artifacts, coding challenges, interview sessions, analytics events, and career roadmaps
 - [ ] **FND-03**: Public Landing Page implemented matching Stitch Landing reference with **CAPABL** ("Turn Potential Into Proof.") branding, interactive Twin preview, workflow steps, capabilities bento, and CTA routing
 - [x] **FND-04**: Responsive authenticated App Shell (`240px` sidebar expanded, `72px` tablet rail, mobile slide-over drawer, `64px` top search/utility bar) shared across all workspace routes

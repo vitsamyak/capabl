@@ -15,7 +15,7 @@ export function AppShell({ user, children }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#e5e2e1]">
+    <div className="min-h-screen bg-[#0B0B0B] text-[#F5F3EE]">
       <Sidebar
         user={user}
         mobileOpen={mobileOpen}

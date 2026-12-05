@@ -60,7 +60,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 
 ## Context
 
-- **Visual Source of Truth:** The supplied Google Stitch design archive (`design.zip`, inspired by `designImage.jpg`, documented in `.planning/research/DESIGN.md`) defines the exact dark obsidian aesthetic (`#080808` / `#0E0E0E` / `#131313` layered charcoal surfaces, `#4055FF` electric cobalt primary accent, `#BCC2FF` tint, Manrope + Inter + JetBrains Mono typography, 1px low-contrast borders, pill CTAs, and staggered entrance motion). Any legacy brand string inside the raw design archive must be translated to **CAPABL** ("Turn Potential Into Proof.") during implementation.
+- **Visual Source of Truth:** Structural 10-page layouts come from the supplied Google Stitch design archive (`design.zip`, `designImage.jpg`), refined under **CAPABL's Luxury Editorial Meets Professional Enterprise SaaS** visual system documented in `.planning/research/DESIGN.md` (`#0B0B0B` background, `#111111` sidebar, `#171717` primary cards, `#1D1D1D` secondary surfaces, `#292929` crisp borders, `#F5F3EE`/`#999999`/`#707070` typography hierarchy, restrained `#C6B99F` warm champagne accent, `#91A58C`/`#C6A56B`/`#C77D75` semantic tones, restrained button radii, zero neon glows). Any legacy brand string inside the raw design archive must be translated to **CAPABL** ("Turn Potential Into Proof.") during implementation.
 - **Tooling Ecosystem:**
   - **GSD (`.planning/`):** Primary project memory, roadmap, requirements traceability, phase plans, and session continuity.
   - **Gravitas:** Execution-time implementation contracts, strict write scopes, acceptance criteria, and evidence-backed build/test verification (`VERDICT: PASS` / `FAIL`).
@@ -72,7 +72,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 ## Constraints
 
 - **Tech Stack:** Next.js (App Router), React, TypeScript, Tailwind CSS, Framer Motion, shadcn/ui, React Bits, Node.js, PostgreSQL, Prisma, Gemini API, Recharts, Monaco Editor.
-- **Visual Fidelity:** Preserve the Google Stitch design system colors, typography (`Manrope`, `Inter`, `JetBrains Mono`), 12-column grid, 240px collapsible sidebar, card hierarchy, and subtle motion language.
+- **Visual Fidelity:** Preserve the Google Stitch 10-page layout geometry, typography (`Manrope`, `Inter`, `JetBrains Mono`), 12-column grid, 240px collapsible sidebar, and subtle motion language while strictly enforcing `.planning/research/DESIGN.md`'s monochromatic charcoal + warm champagne (`#C6B99F`) enterprise visual system.
 - **Security & Privacy:** OAuth tokens and resume PII must be encrypted/protected; AI evaluation prompts must sanitize untrusted resume/repo input against prompt injection; coding execution must be strictly sandboxed.
 - **Truthfulness:** Distinguish verified implemented behavior from planned mocks at every phase; never claim AI-generated scores are formal accreditations.
 
@@ -83,7 +83,8 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 | Adopt **CAPABL** ("Turn Potential Into Proof.") across all new artifacts while keeping `design.zip` untouched | User-mandated brand identity without altering original reference files | — Pending |
 | Use GSD (`.planning/`) as primary memory and Gravitas strictly as execution/verification contract layer | Prevents conflicting dual project states while enforcing strict verification | — Pending |
 | Vertical MVP slice structure across 6 phases | Delivers end-to-end usable capabilities per phase instead of isolated layers | — Pending |
-| Dual-layer visual token bridge (`DESIGN.md` Material 3 tokens + `code.html` hex surfaces) | Ensures exact fidelity to both Stitch `DESIGN.md` and actual HTML/CSS screens | — Pending |
+| Dual-layer visual token bridge (`DESIGN.md` Material 3 tokens + `code.html` hex surfaces) | Initial Phase 1 baseline derived directly from raw Stitch `#4055FF` cobalt palette | ⚠️ Superseded (2026-12-05) by Luxury Editorial Enterprise revision |
+| Adopt **Luxury Editorial Meets Professional Enterprise SaaS** palette (`#0B0B0B` / `#171717` / `#292929` + `#C6B99F` warm champagne) across all 10 pages | User rejected electric-blue pill aesthetic as too generic; monochromatic charcoal + champagne conveys mature enterprise authority while preserving Stitch layouts | — Pending verification |
 | Prefer Next.js App Router + Prisma + PostgreSQL + Gemini API + Recharts + Monaco Editor | Matches stated preferred stack and supports SSR, typed DB queries, and rich client workspaces | — Pending |
 | Pin Prisma v6 (`6.19.3`), remove experimental `cacheComponents` in `next.config.ts`, and use `getToken` in Edge middleware | Avoids Prisma/Edge bundling conflicts and allows dynamic `auth()` workspace rendering | ✓ Good |
 

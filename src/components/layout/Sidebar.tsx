@@ -12,11 +12,13 @@ import {
   Mic,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings,
-  Sparkles,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress";
 
 export interface SidebarUser {
   name?: string | null;
@@ -64,14 +66,14 @@ export function Sidebar({
         <div
           aria-hidden="true"
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-[#080808]/80 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#0B0B0B]/80 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
         id="sidebar"
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-screen flex-col justify-between border-r border-white/[0.08] bg-[#111111] p-4 transition-all duration-150",
+          "fixed left-0 top-0 z-50 flex h-screen flex-col justify-between border-r border-[#292929] bg-[#111111] p-4 transition-all duration-150",
           collapsed ? "w-[72px]" : "w-60",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
@@ -83,16 +85,16 @@ export function Sidebar({
               href="/dashboard"
               className="flex items-center gap-2.5 overflow-hidden"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4055ff] font-display text-lg font-extrabold text-white shadow-[0_0_16px_rgba(64,85,255,0.3)]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#292929] bg-[#171717] font-display text-sm font-semibold text-[#C6B99F]">
                 C
               </div>
               {!collapsed && (
                 <div className="flex flex-col">
-                  <span className="font-display text-lg font-bold tracking-tight text-white leading-none">
+                  <span className="font-display text-base font-semibold tracking-tight text-[#F5F3EE] leading-none">
                     CAPABL
                   </span>
-                  <span className="mt-1 text-[11px] font-medium tracking-[0.04em] text-[#929292]">
-                    Digital Twin AI
+                  <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#707070]">
+                    Digital Twin
                   </span>
                 </div>
               )}
@@ -102,21 +104,21 @@ export function Sidebar({
               type="button"
               aria-label="Close navigation"
               onClick={onCloseMobile}
-              className="rounded-lg p-1 text-[#929292] hover:bg-[#1b1b1b] hover:text-white lg:hidden"
+              className="rounded-md p-1 text-[#999999] hover:bg-[#1D1D1D] hover:text-[#F5F3EE] lg:hidden"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" strokeWidth={1.6} />
             </button>
 
             <button
               type="button"
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               onClick={onToggleCollapse}
-              className="hidden rounded-lg p-1 text-[#929292] hover:bg-[#1b1b1b] hover:text-white lg:inline-flex"
+              className="hidden rounded-md p-1 text-[#707070] hover:bg-[#1D1D1D] hover:text-[#F5F3EE] lg:inline-flex"
             >
               {collapsed ? (
-                <PanelLeftOpen className="h-4 w-4" />
+                <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} />
               ) : (
-                <PanelLeftClose className="h-4 w-4" />
+                <PanelLeftClose className="h-4 w-4" strokeWidth={1.6} />
               )}
             </button>
           </div>
@@ -125,12 +127,13 @@ export function Sidebar({
           <Link
             href="/assessments"
             className={cn(
-              "primary-glow flex items-center justify-center gap-2 rounded-full bg-[#4055ff] py-2.5 font-display text-sm font-semibold text-white",
-              collapsed ? "px-0" : "px-4"
+              buttonVariants({ variant: "default", size: "default" }),
+              "w-full",
+              collapsed && "px-0"
             )}
             title="New Assessment"
           >
-            <Sparkles className="h-4 w-4 shrink-0" />
+            <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             {!collapsed && <span>New Assessment</span>}
           </Link>
 
@@ -138,7 +141,7 @@ export function Sidebar({
           <nav aria-label="Main Navigation" className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               {!collapsed && (
-                <span className="mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#8f8fa2]">
+                <span className="mb-1 px-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#707070]">
                   Workspace
                 </span>
               )}
@@ -154,17 +157,18 @@ export function Sidebar({
                     onClick={onCloseMobile}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-all duration-150",
+                      "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors duration-150",
                       active
-                        ? "bg-[#1b1b1b] font-semibold text-white"
-                        : "text-[#929292] hover:bg-[#1b1b1b] hover:text-white",
+                        ? "bg-[#1D1D1D] font-medium text-[#F5F3EE]"
+                        : "text-[#999999] hover:bg-[#171717] hover:text-[#F5F3EE]",
                       collapsed && "justify-center px-0"
                     )}
                   >
                     <Icon
+                      strokeWidth={1.6}
                       className={cn(
-                        "h-[18px] w-[18px] shrink-0",
-                        active ? "text-[#4055ff]" : "text-current"
+                        "h-4 w-4 shrink-0",
+                        active ? "text-[#C6B99F]" : "text-current"
                       )}
                     />
                     {!collapsed && <span>{item.label}</span>}
@@ -175,7 +179,7 @@ export function Sidebar({
 
             <div className="flex flex-col gap-1">
               {!collapsed && (
-                <span className="mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#8f8fa2]">
+                <span className="mb-1 px-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#707070]">
                   Insights
                 </span>
               )}
@@ -191,17 +195,18 @@ export function Sidebar({
                     onClick={onCloseMobile}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-all duration-150",
+                      "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors duration-150",
                       active
-                        ? "bg-[#1b1b1b] font-semibold text-white"
-                        : "text-[#929292] hover:bg-[#1b1b1b] hover:text-white",
+                        ? "bg-[#1D1D1D] font-medium text-[#F5F3EE]"
+                        : "text-[#999999] hover:bg-[#171717] hover:text-[#F5F3EE]",
                       collapsed && "justify-center px-0"
                     )}
                   >
                     <Icon
+                      strokeWidth={1.6}
                       className={cn(
-                        "h-[18px] w-[18px] shrink-0",
-                        active ? "text-[#4055ff]" : "text-current"
+                        "h-4 w-4 shrink-0",
+                        active ? "text-[#C6B99F]" : "text-current"
                       )}
                     />
                     {!collapsed && <span>{item.label}</span>}
@@ -214,23 +219,22 @@ export function Sidebar({
 
         {/* Bottom Twin Status Card */}
         {!collapsed && (
-          <div className="rounded-xl border border-white/[0.08] bg-[#151515] p-3">
+          <div className="rounded-lg border border-[#292929] bg-[#171717] p-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-white truncate max-w-[120px]">
+              <span className="max-w-[118px] truncate font-medium text-[#F5F3EE]">
                 {displayName}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#4055ff]/15 px-2 py-0.5 text-[10px] font-semibold text-[#bcc2ff]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-                Twin Ready
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#91A58C]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#91A58C]" />
+                Active
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#1b1b1b]">
-              <div
-                className="h-full rounded-full bg-[#4055ff] transition-all duration-300"
-                style={{ width: `${Math.max(12, readiness)}%` }}
-              />
-            </div>
-            <p className="mt-1.5 text-[11px] text-[#929292] truncate">
+            <ProgressBar
+              value={Math.max(12, readiness)}
+              tone="champagne"
+              className="mt-2.5"
+            />
+            <p className="mt-2 truncate text-[11px] text-[#707070]">
               {user?.targetRole || "Senior Full-Stack Engineer"}
             </p>
           </div>

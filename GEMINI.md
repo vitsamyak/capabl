@@ -11,7 +11,7 @@
 ### Constraints
 
 - **Tech Stack:** Next.js (App Router), React, TypeScript, Tailwind CSS, Framer Motion, shadcn/ui, React Bits, Node.js, PostgreSQL, Prisma, Gemini API, Recharts, Monaco Editor.
-- **Visual Fidelity:** Preserve the Google Stitch design system colors, typography (`Manrope`, `Inter`, `JetBrains Mono`), 12-column grid, 240px collapsible sidebar, card hierarchy, and subtle motion language.
+- **Visual Fidelity:** Preserve the Google Stitch 10-page layouts, typography (`Manrope`, `Inter`, `JetBrains Mono`), 12-column grid, and 240px collapsible sidebar while enforcing the revised Luxury Editorial Enterprise system (`.planning/research/DESIGN.md`: `#0B0B0B`/`#171717`/`#292929` charcoal surfaces + `#C6B99F` warm champagne accent).
 - **Security & Privacy:** OAuth tokens and resume PII must be encrypted/protected; AI evaluation prompts must sanitize untrusted resume/repo input against prompt injection; coding execution must be strictly sandboxed.
 - **Truthfulness:** Distinguish verified implemented behavior from planned mocks at every phase; never claim AI-generated scores are formal accreditations.
 
