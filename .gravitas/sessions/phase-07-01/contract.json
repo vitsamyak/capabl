@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-07-01",
+  "mode": "implement",
+  "objective": "Implement Phase 7 Plan 01: Authenticated remote container sandbox integration (SANDBOX_API_URL + SANDBOX_API_SECRET), production local-exec kill-switch, reference Docker sandbox runner, and local socket import blocking.",
+  "acceptance_criteria": [
+    "NODE_ENV=production never calls local spawnSync; missing SANDBOX_API_URL/SECRET returns explicit unavailability without server execution",
+    "runViaRemoteSandbox signs requests with Bearer + HMAC-SHA256, parses responses strictly via Zod, and enforces timeout/output/concurrency bounds",
+    "Local dev Node --permission harness blocks require('node:net'/'http'/'https'/'tls'/'dns'/'dgram')",
+    "tests/sandbox-remote-security.test.ts passes all assertions"
+  ],
+  "non_goals": [
+    "Do not deploy remote container infrastructure without explicit authorization or modify UI components"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/sandbox/",
+    "src/app/api/arena/",
+    "docker/sandbox-runner/",
+    "tests/sandbox-remote-security.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

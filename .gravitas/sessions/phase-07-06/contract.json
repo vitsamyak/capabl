@@ -1,0 +1,20 @@
+{
+  "task_id": "phase-07-06",
+  "mode": "verify",
+  "objective": "Execute Phase 7 Plan 06: Full cross-phase regression + security verification and close pending Phase 4-03 (/assessments) human visual verification gate cleanly.",
+  "acceptance_criteria": [
+    "prisma validate, tsc, lint, full vitest suite, next build, and live security/E2E checks exit 0",
+    "Human visual verification completes and approves /assessments (04-03) and Phase 7 auth/settings polish",
+    "Remaining external credential-dependent verification (live Gemini, Google/GitHub OAuth, hosted sandbox, Resend email) logged explicitly"
+  ],
+  "non_goals": [
+    "Do not mark 04-03 or external credential checks PASS without actual verification"
+  ],
+  "risk": "low",
+  "budget": "focused",
+  "allowed_write_scope": [
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}

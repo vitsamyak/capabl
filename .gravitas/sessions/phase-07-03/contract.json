@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-07-03",
+  "mode": "implement",
+  "objective": "Implement Phase 7 Plan 03: HTTP security headers, Monaco-compatible Content-Security-Policy, Origin/CSRF check helper, and AES-256-GCM encryption at rest for OAuth tokens.",
+  "acceptance_criteria": [
+    "next.config.ts sets HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, and Monaco-compatible CSP",
+    "src/lib/security/crypto.ts encrypts Account tokens at rest via AES-256-GCM and decrypts cleanly for GitHub sync without logging tokens",
+    "tests/security-hardening.test.ts passes all crypto, tamper-detection, origin, and header checks"
+  ],
+  "non_goals": [
+    "Do not break Monaco Editor web workers or /interview microphone permissions via overly strict CSP/Permissions-Policy"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "next.config.ts",
+    "src/lib/security/",
+    "src/lib/auth.ts",
+    "src/app/api/integrations/github/",
+    "tests/security-hardening.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

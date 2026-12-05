@@ -1,0 +1,32 @@
+{
+  "task_id": "phase-07-04",
+  "mode": "implement",
+  "objective": "Implement Phase 7 Plan 04: Cryptographic single-use Password Reset flow and login-enforced RFC 6238 TOTP Two-Factor Authentication with backup recovery codes.",
+  "acceptance_criteria": [
+    "Password reset tokens are SHA-256 hashed, single-use, 30-min expiring, and anti-enumeration",
+    "TOTP 2FA requires verified setup before enabling twoFactorEnabled and challenges Credentials logins when enabled",
+    "PATCH /api/settings rejects enabling twoFactorEnabled directly without verified TOTP enrollment",
+    "tests/auth-hardening.test.ts passes all expiry, reuse, TOTP, and bypass-prevention tests"
+  ],
+  "non_goals": [
+    "Do not log or expose plaintext reset tokens or TOTP secrets in API responses after enrollment"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/schema.prisma",
+    "prisma/migrations/",
+    "src/lib/security/totp.ts",
+    "src/lib/email/",
+    "src/lib/validation.ts",
+    "src/lib/auth.ts",
+    "src/app/api/auth/",
+    "src/app/api/settings/",
+    "src/app/(auth)/",
+    "src/components/settings/",
+    "tests/auth-hardening.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

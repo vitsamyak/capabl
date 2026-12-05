@@ -1,0 +1,29 @@
+{
+  "task_id": "phase-07-05",
+  "mode": "implement",
+  "objective": "Implement Phase 7 Plan 05: Safe npm audit updates, Next.js 16 src/middleware.ts to src/proxy.ts migration, startup env verification, secret-scrubbing structured logger, .env.example updates, and ops runbooks.",
+  "acceptance_criteria": [
+    "Safe non-breaking npm advisories resolved cleanly; Prisma CLI advisory risk assessed and documented without breaking Prisma 6 runtime",
+    "src/proxy.ts replaces src/middleware.ts with zero Next.js build deprecation warnings and preserved route protection",
+    "src/lib/env.ts, src/lib/logger.ts, .env.example, and PRODUCTION-CHECKLIST.md completed with zero secrets exposed",
+    "tests/proxy-env.test.ts passes"
+  ],
+  "non_goals": [
+    "Do not run npm audit fix --force across breaking ORM majors without explicit migration testing"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "src/middleware.ts",
+    "src/proxy.ts",
+    "src/lib/env.ts",
+    "src/lib/logger.ts",
+    ".env.example",
+    "tests/proxy-env.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

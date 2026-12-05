@@ -16,6 +16,7 @@
 - [ ] **Phase 4: Coding Arena & Workplace Task Simulations** - Split-pane Monaco Coding Arena, isolated sandboxed test runner, AI code review, and Workplace Task simulations
 - [x] **Phase 5: AI Interview Simulation & Career Analytics** - Adaptive multi-turn AI Interview ("Aria") with live transcription/telemetry and Recharts Career Analytics suite (Completed & visually approved 2026-12-05)
 - [x] **Phase 6: Career Roadmap, Continuous Loop & Verification Hardening** - Skill Gap Analysis, interactive Career Roadmap, continuous Twin score recalculation, and full E2E verification (Completed & visually approved 2026-12-05)
+- [ ] **Phase 7: Production Hardening & Launch Readiness** - Remote isolated sandbox runner, distributed rate limiting, security headers/CSP/OAuth encryption, Password Reset & TOTP 2FA, dependency/proxy maintenance, production ops, and final `/assessments` (`04-03`) verification
 
 ## Phase Details
 
@@ -120,6 +121,26 @@ Plans:
 - [x] 06-02: Implement authenticated `/api/roadmap` (`GET`/`POST`) and `/api/roadmap/tasks` (`PATCH`) routes with ownership checks and milestone status progression
 - [x] 06-03: Add React Bits `AnimatedContent`, build 12-column `/roadmap` Skill Gap & Milestone Timeline workspace, and run full cross-phase verification hardening (Visually approved 2026-12-05)
 
+### Phase 7: Production Hardening & Launch Readiness
+**Goal:** Resolve all critical pre-production security, execution-isolation, auth-completeness, rate-limiting, dependency, proxy, and ops gaps audited across Phases 1–6 and close the remaining `/assessments` (`04-03`) human verification checkpoint.
+**Mode:** hardening
+**Depends on:** Phase 6
+**Requirements**: [HARD-01, HARD-02, HARD-03, HARD-04, HARD-05, HARD-06, HARD-07]
+**Success Criteria** (what must be TRUE):
+  1. Production coding execution routes strictly through authenticated isolated remote containers/microVMs (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`) with outbound network disabled and local `spawnSync` disabled in production.
+  2. Distributed IP + user-scoped rate limiting protects auth, resume upload, coding arena, AI inference, and interview endpoints with standard `429` + `Retry-After` responses.
+  3. Next.js serves strict security headers & Monaco-compatible CSP, OAuth tokens in PostgreSQL use authenticated encryption at rest, and Password Reset + TOTP 2FA are cryptographically enforced end-to-end.
+  4. Safe dependency updates are applied, `src/middleware.ts` is migrated to Next.js 16 `src/proxy.ts` (or compatibility documented), production env/ops runbooks & `.env.example` are complete, and `/assessments` (`04-03`) passes final human visual verification.
+**Plans**: 6 plans
+
+Plans:
+- [ ] 07-01: Secure Remote Code Execution Infrastructure — remote container sandbox contract, HMAC/Bearer auth, strict Zod output parsing, prod local-sandbox kill-switch, and local dev network-module isolation
+- [ ] 07-02: Distributed API Rate Limiting — Redis + PostgreSQL-fallback sliding/fixed window limiter across auth, upload, arena, AI, and interview endpoints
+- [ ] 07-03: Application Security Hardening — HTTP security headers, Monaco-compatible CSP, CSRF/origin validation helper, and AES-256-GCM encryption for stored OAuth tokens
+- [ ] 07-04: Authentication Hardening — single-use expiring Password Reset email flow and login-enforced RFC 6238 TOTP Two-Factor Authentication with recovery codes
+- [ ] 07-05: Dependency & Framework Maintenance + Production Infrastructure — safe `npm audit` patches, Next.js 16 `src/middleware.ts` → `src/proxy.ts` migration, startup env validator, secret-safe logger, `.env.example`, and backup/rollback procedures
+- [ ] 07-06: Final Cross-Phase Verification & Closure of `04-03` (`/assessments`) — full automated regression + security checks + human visual verification of `/assessments` and final sign-off
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -130,3 +151,4 @@ Plans:
 | 4. Coding Arena & Workplace Task Simulations | 3/4 | Awaiting Human Verification | - |
 | 5. AI Interview Simulation & Career Analytics | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 3/3 | Complete (Visually Approved) | 2026-12-05 |
+| 7. Production Hardening & Launch Readiness | 0/6 | Planned (Awaiting approval) | - |
