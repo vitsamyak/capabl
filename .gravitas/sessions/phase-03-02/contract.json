@@ -1,0 +1,26 @@
+{
+  "task_id": "phase-03-02",
+  "mode": "implement",
+  "objective": "Execute Phase 3 Plan 02: Build ReadinessRing, SkillGrowthChart (Recharts), and 12-column Capabl Main Dashboard (/dashboard) powered by buildTwinDashboardData and React Bits CountUp.",
+  "acceptance_criteria": [
+    "ReadinessRing.tsx and SkillGrowthChart.tsx render accessible monochrome+champagne SVG/Recharts visualizations with zero bright blue or neon tokens",
+    "DashboardOverview.tsx renders the Stitch 8/4 12-column layout (greeting, 4 KPIs, Target Role banner, Skill Distribution, Recommended Actions, filterable activity table, Readiness ring, Skill Growth, Strengths/Milestones) using real snapshot data",
+    "src/app/(workspace)/dashboard/page.tsx loads initial snapshot via buildTwinDashboardData(session.user.id)",
+    "tests/dashboard-data.test.ts passes and npx tsc --noEmit, lint, test, and build exit 0"
+  ],
+  "non_goals": [
+    "Do not hardcode fake verified assessment history or fake percentile badges when database counts are zero"
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/components/charts/ReadinessRing.tsx",
+    "src/components/charts/SkillGrowthChart.tsx",
+    "src/components/dashboard/",
+    "src/app/(workspace)/dashboard/",
+    "tests/dashboard-data.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}
