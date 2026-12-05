@@ -1,0 +1,26 @@
+{
+  "task_id": "phase-01-02",
+  "mode": "implement",
+  "objective": "Execute Phase 1 Plan 02: Capabl Landing Page (/), Auth.js Credentials + Google OAuth + Split Auth Page (/auth), Session Middleware, Settings (/settings), and Wave 0 Vitest Integration Tests",
+  "acceptance_criteria": [
+    "Landing page (/) renders CAPABL ('Turn Potential Into Proof.') matching Google Stitch visual sections and non-accreditation disclaimer",
+    "POST /api/auth/register creates hashed-password User + initial DigitalTwin shell and rejects duplicate emails safely",
+    "Unauthenticated requests to /settings and /dashboard redirect to /auth via middleware",
+    "GET/PATCH /api/settings enforces session ownership (401 unauthenticated) and persists profile, visibility, notification, and appearance updates",
+    "npx tsc --noEmit, npm run lint, npm run build, and npm run test all pass"
+  ],
+  "non_goals": [
+    "Do not build Phase 2+ pages (Onboarding wizard, Main Dashboard analytics widgets, Coding Arena, AI Interview, Career Roadmap)",
+    "Do not modify design.zip or designImage.jpg"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/",
+    "tests/",
+    "next.config.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

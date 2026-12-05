@@ -70,4 +70,4 @@ created: "2026-12-05"
 - [x] Feedback latency < 30s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** automated checks passed 2026-12-05 (`VERDICT: PASS`); manual visual checkpoint pending user sign-off.
+**Approval:** approved 2026-12-05 (`VERDICT: PASS` — automated checks and human visual checkpoint approved).

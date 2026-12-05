@@ -39,7 +39,7 @@ key-decisions:
 requirements-completed: [FND-03, AUTH-01, AUTH-02, AUTH-03]
 duration: 8min
 completed: 2026-12-05
-status: awaiting_human_verify
+status: complete
 ---
 
 # Phase 1 Plan 02: Landing Page, Authentication & Settings Summary
@@ -59,4 +59,4 @@ status: awaiting_human_verify
 - `npm run test` — 2 test files, 8/8 tests passed
 - `npm run build` — exited 0 (`next build` succeeded; note Next.js 16 advisory to migrate `middleware.ts` to `proxy.ts` in a future refactor)
 - Live HTTP smoke check (`next start -p 3010`): `GET /` (`200`), `GET /auth` (`200`), `GET /settings` (`307 -> /auth?callbackUrl=%2Fsettings`), `GET /api/settings` (`401`)
-- **Pending Human Gate:** Visual browser verification of `/`, `/auth`, and `/settings` (`checkpoint:human-verify`).
+- **Human Gate Approved (2026-12-05):** User visually verified and approved `/`, `/auth`, and `/settings` under the Luxury Editorial Enterprise design system.

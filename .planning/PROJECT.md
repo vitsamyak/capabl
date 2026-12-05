@@ -39,7 +39,8 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 
 ### Validated
 
-- ✓ Foundation (`FND-01`, `FND-02`, `FND-04`): Next.js 16 + React 19 + TypeScript strict + Tailwind v4 + `shadcn/ui` (`@react-bits`) + PostgreSQL 17 Prisma schema (`20261205051221_init`) + responsive `AppShell` — Phase 1 (Plan 01-01)
+- ✓ Foundation (`FND-01`, `FND-02`, `FND-04`): Next.js 16 + React 19 + TypeScript strict + Tailwind v4 + `shadcn/ui` (`@react-bits`) + PostgreSQL 17 Prisma schema (`20261205051221_init`, `20261205052535_update_accent_default`) + responsive `AppShell` — Phase 1 (Plan 01-01)
+- ✓ Landing, Auth & Settings (`FND-03`, `AUTH-01`, `AUTH-02`, `AUTH-03`): Capabl Luxury Editorial Landing (`/`), Auth.js Credentials + Google OAuth (`/auth`), protected middleware, and persisted `/settings` — Phase 1 (Plan 01-02, human visual verification approved 2026-12-05)
 
 ### Active
 
@@ -84,7 +85,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 | Use GSD (`.planning/`) as primary memory and Gravitas strictly as execution/verification contract layer | Prevents conflicting dual project states while enforcing strict verification | — Pending |
 | Vertical MVP slice structure across 6 phases | Delivers end-to-end usable capabilities per phase instead of isolated layers | — Pending |
 | Dual-layer visual token bridge (`DESIGN.md` Material 3 tokens + `code.html` hex surfaces) | Initial Phase 1 baseline derived directly from raw Stitch `#4055FF` cobalt palette | ⚠️ Superseded (2026-12-05) by Luxury Editorial Enterprise revision |
-| Adopt **Luxury Editorial Meets Professional Enterprise SaaS** palette (`#0B0B0B` / `#171717` / `#292929` + `#C6B99F` warm champagne) across all 10 pages | User rejected electric-blue pill aesthetic as too generic; monochromatic charcoal + champagne conveys mature enterprise authority while preserving Stitch layouts | — Pending verification |
+| Adopt **Luxury Editorial Meets Professional Enterprise SaaS** palette (`#0B0B0B` / `#171717` / `#292929` + `#C6B99F` warm champagne) across all 10 pages | User rejected electric-blue pill aesthetic as too generic; monochromatic charcoal + champagne conveys mature enterprise authority while preserving Stitch layouts | ✓ Good (Approved 2026-12-05) |
 | Prefer Next.js App Router + Prisma + PostgreSQL + Gemini API + Recharts + Monaco Editor | Matches stated preferred stack and supports SSR, typed DB queries, and rich client workspaces | — Pending |
 | Pin Prisma v6 (`6.19.3`), remove experimental `cacheComponents` in `next.config.ts`, and use `getToken` in Edge middleware | Avoids Prisma/Edge bundling conflicts and allows dynamic `auth()` workspace rendering | ✓ Good |
 
@@ -106,4 +107,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after GSD-first initialization*
+*Last updated: 2026-12-05 after Phase 1 completion & visual approval*

@@ -1,0 +1,38 @@
+{
+  "task_id": "phase-01-01",
+  "mode": "implement",
+  "objective": "Execute Phase 1 Plan 01: Next.js App Router + TypeScript + Tailwind + shadcn/ui + @react-bits + Prisma PostgreSQL schema + shared Capabl AppShell",
+  "acceptance_criteria": [
+    "package.json, tsconfig.json, next.config.ts, and Tailwind config build and pass tsc --noEmit and npm run lint",
+    "components.json configures shadcn/ui with @react-bits registry URL https://reactbits.dev/r/{name}.json",
+    "prisma/schema.prisma defines Capabl domain models and passes npx prisma validate and npx prisma generate",
+    "src/components/layout/AppShell.tsx renders responsive 240px/72px/drawer sidebar and 64px top utility bar with CAPABL branding",
+    "design.zip and designImage.jpg remain unmodified and zero legacy archive product names exist in src/"
+  ],
+  "non_goals": [
+    "Do not modify or delete design.zip, designImage.jpg, or stitch_skilltwin_digital_twin_platform/",
+    "Do not start Phase 2+ features (Onboarding, Resume, GitHub OAuth, Coding Arena, AI Interview)"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "next.config.ts",
+    "postcss.config.mjs",
+    "eslint.config.mjs",
+    "components.json",
+    "tailwind.config.ts",
+    "vitest.config.ts",
+    ".env.example",
+    ".env",
+    ".gitignore",
+    "src/",
+    "prisma/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}

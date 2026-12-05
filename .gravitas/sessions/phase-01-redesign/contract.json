@@ -1,0 +1,27 @@
+{
+  "task_id": "phase-01-redesign",
+  "mode": "implement",
+  "objective": "Refine CAPABL Phase 1 visual identity to Luxury Editorial Meets Professional Enterprise SaaS (#0B0B0B/#111111/#171717/#1D1D1D, #292929 borders, #F5F3EE/#999999/#707070 text, #C6B99F champagne, #91A58C/#C6A56B/#C77D75 semantic, restrained buttons, subtle Framer Motion)",
+  "acceptance_criteria": [
+    "globals.css defines central design tokens for #0B0B0B, #111111, #171717, #1D1D1D, #292929, #F5F3EE, #999999, #707070, #C6B99F, #91A58C, #C6A56B, #C77D75",
+    "Zero bright blue (#4055ff, #bcc2ff, #7777ff), cyan, purple, or neon glow classes remain in src/",
+    "src/components/ui/button.tsx implements restrained primary (champagne/dark ink), secondary (bordered dark), and tertiary (minimal text) variants without pill rounding or neon glow",
+    "All Phase 1 pages (Landing, Auth, AppShell/Dashboard, Settings) preserve routes and functionality while applying the unified editorial system",
+    "npx tsc --noEmit, npm run lint, npm run test, and npm run build all pass with zero errors"
+  ],
+  "non_goals": [
+    "Do not alter routes, database schema migrations unnecessarily, or Phase 2+ features",
+    "Do not modify design.zip or designImage.jpg"
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/",
+    "prisma/schema.prisma",
+    "tests/",
+    ".planning/",
+    ".gravitas/",
+    "GEMINI.md"
+  ],
+  "verification": "targeted"
+}

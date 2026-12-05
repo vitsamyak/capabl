@@ -1,7 +1,7 @@
 ---
 phase: "1"
 slug: "foundation-and-design-system"
-status: draft
+status: approved
 shadcn_initialized: true
 preset: "capabl-editorial-enterprise"
 created: "2026-12-05"
@@ -120,4 +120,4 @@ Accent reserved strictly for primary CTAs (`Build Your Digital Twin`, `New Asses
 - [x] Dimension 6 Registry Safety: PASS
 - [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending Phase 1 visual sign-off
+**Approval:** approved 2026-12-05

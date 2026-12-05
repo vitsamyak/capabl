@@ -10,13 +10,13 @@
 ### Foundation & Design System
 - [x] **FND-01**: Next.js App Router + TypeScript (strict) + Tailwind CSS + shadcn/ui + Framer Motion + React Bits foundation initialized matching `.planning/research/DESIGN.md` (`#0B0B0B`/`#171717` charcoal surfaces, `#292929` borders, `#C6B99F` warm champagne accent, `Manrope`/`Inter`/`JetBrains Mono` typography)
 - [x] **FND-02**: PostgreSQL database and Prisma schema modeled and migrated for users, Digital Twins, skills, evidence artifacts, coding challenges, interview sessions, analytics events, and career roadmaps
-- [ ] **FND-03**: Public Landing Page implemented matching Stitch Landing reference with **CAPABL** ("Turn Potential Into Proof.") branding, interactive Twin preview, workflow steps, capabilities bento, and CTA routing
+- [x] **FND-03**: Public Landing Page implemented matching Stitch Landing reference with **CAPABL** ("Turn Potential Into Proof.") branding, interactive Twin preview, workflow steps, capabilities bento, and CTA routing
 - [x] **FND-04**: Responsive authenticated App Shell (`240px` sidebar expanded, `72px` tablet rail, mobile slide-over drawer, `64px` top search/utility bar) shared across all workspace routes
 
 ### Authentication & Account Settings
-- [ ] **AUTH-01**: User can sign up, sign in, and reset password with email/password or Google OAuth on the Authentication page
-- [ ] **AUTH-02**: Authenticated session persists across browser refreshes with protected workspace route middleware
-- [ ] **AUTH-03**: User can update personal profile (avatar, name, target role, bio), password, 2FA status, notification toggles, public Twin visibility (`capabl.ai/twin/[handle]`), and appearance preferences in Settings
+- [x] **AUTH-01**: User can sign up, sign in, and reset password with email/password or Google OAuth on the Authentication page
+- [x] **AUTH-02**: Authenticated session persists across browser refreshes with protected workspace route middleware
+- [x] **AUTH-03**: User can update personal profile (avatar, name, target role, bio), password, 2FA status, notification toggles, public Twin visibility (`capabl.ai/twin/[handle]`), and appearance preferences in Settings
 
 ### Onboarding & Evidence Ingestion
 - [ ] **ONBD-01**: User can complete the 8-step Onboarding flow (Personal Info, Education, Target Role, Technical Skills, Resume Upload, GitHub Connection, Projects & Certificates, Generate Digital Twin) with `Save & Exit` progress persistence
@@ -69,11 +69,11 @@
 |-------------|-------|--------|
 | FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Complete |
-| FND-03 | Phase 1 | Awaiting human-verify |
+| FND-03 | Phase 1 | Complete |
 | FND-04 | Phase 1 | Complete |
-| AUTH-01 | Phase 1 | Awaiting human-verify |
-| AUTH-02 | Phase 1 | Awaiting human-verify |
-| AUTH-03 | Phase 1 | Awaiting human-verify |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
+| AUTH-03 | Phase 1 | Complete |
 | ONBD-01 | Phase 2 | Pending |
 | EVID-01 | Phase 2 | Pending |
 | EVID-02 | Phase 2 | Pending |

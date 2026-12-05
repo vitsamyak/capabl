@@ -10,7 +10,7 @@
 - Integer phases (1–6): Planned v1.0 milestone work
 - Decimal phases (e.g., 2.1): Urgent insertions if needed
 
-- [ ] **Phase 1: Foundation, Design System & Authentication** - Scaffold Next.js/Tailwind/shadcn/React Bits/Prisma foundation, Landing Page, Auth, App Shell, and Settings
+- [x] **Phase 1: Foundation, Design System & Authentication** - Scaffold Next.js/Tailwind/shadcn/React Bits/Prisma foundation, Landing Page, Auth, App Shell, and Settings (Completed 2026-12-05)
 - [ ] **Phase 2: Onboarding & Evidence Ingestion Pipeline** - 8-step Onboarding wizard, PDF/DOCX Resume parsing, GitHub OAuth sync, Project/Cert evidence, and Gemini Skill Extraction
 - [ ] **Phase 3: Digital Twin Core & Main Dashboard** - Deterministic Twin synthesis, Overview Dashboard, My Digital Twin profile (Radar, Evidence table, Portfolio), and public share view
 - [ ] **Phase 4: Coding Arena & Workplace Task Simulations** - Split-pane Monaco Coding Arena, isolated sandboxed test runner, AI code review, and Workplace Task simulations
@@ -33,7 +33,7 @@
 
 Plans:
 - [x] 01-01: Scaffold Next.js + TypeScript + Tailwind + shadcn/ui + React Bits tokens, Prisma PostgreSQL schema, and shared App Shell
-- [ ] 01-02: Implement Capabl Landing Page, Authentication (email/password + Google OAuth), session middleware, and Settings page (automated checks pass; awaiting human-verify)
+- [x] 01-02: Implement Capabl Landing Page, Authentication (email/password + Google OAuth), session middleware, and Settings page
 
 ### Phase 2: Onboarding & Evidence Ingestion Pipeline
 **Goal:** Enable users to complete the 8-step Onboarding wizard and ingest real career evidence from resumes, GitHub repositories, projects, and certificates into AI-extracted baseline skills.
@@ -98,7 +98,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation, Design System & Authentication | 1/2 | In progress (awaiting human-verify) | - |
+| 1. Foundation, Design System & Authentication | 2/2 | Complete | 2026-12-05 |
 | 2. Onboarding & Evidence Ingestion Pipeline | 0/0 | Not started | - |
 | 3. Digital Twin Core & Main Dashboard | 0/0 | Not started | - |
 | 4. Coding Arena & Workplace Task Simulations | 0/0 | Not started | - |
