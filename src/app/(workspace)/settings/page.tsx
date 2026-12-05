@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, isGitHubOAuthEnabled } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { SettingsView } from "@/components/settings/SettingsView";
 
@@ -34,5 +34,10 @@ export default async function SettingsPage() {
     redirect("/auth");
   }
 
-  return <SettingsView initialUser={user} />;
+  return (
+    <SettingsView
+      initialUser={user}
+      githubOAuthEnabled={isGitHubOAuthEnabled}
+    />
+  );
 }

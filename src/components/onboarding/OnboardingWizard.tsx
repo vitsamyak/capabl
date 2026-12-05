@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
@@ -1000,20 +1001,29 @@ export function OnboardingWizard({
                       Disconnect
                     </Button>
                   </div>
-                ) : (
+                ) : githubOAuthEnabled ? (
                   <Button
                     type="button"
                     variant="default"
                     size="sm"
                     disabled={syncingGithub}
+                    onClick={() =>
+                      signIn("github", { callbackUrl: "/onboarding" })
+                    }
+                  >
+                    <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span>Connect GitHub</span>
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={syncingGithub}
                     onClick={handleGitHubSync}
                   >
                     <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    <span>
-                      {githubOAuthEnabled
-                        ? "Sync GitHub Repositories"
-                        : "Check GitHub Connection"}
-                    </span>
+                    <span>Check GitHub Connection</span>
                   </Button>
                 )}
               </div>

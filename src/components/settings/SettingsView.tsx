@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { signIn } from "next-auth/react";
 import {
   Bell,
   Check,
@@ -13,6 +14,7 @@ import {
   Palette,
   RefreshCw,
   ShieldCheck,
+  Upload,
   User as UserIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -44,8 +46,23 @@ const ACCENT_OPTIONS = [
   { hex: "#C6A56B", label: "Warm Ochre" },
 ] as const;
 
-export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
+export function SettingsView({
+  initialUser,
+  githubOAuthEnabled = false,
+}: {
+  initialUser: SettingsUser;
+  githubOAuthEnabled?: boolean;
+}) {
+  const resumeInputRef = useRef<HTMLInputElement | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
+  const [githubUsername, setGithubUsername] = useState<string | null>(
+    initialUser.githubUsername
+  );
+  const [resumeFileName, setResumeFileName] = useState<string | null>(
+    initialUser.resumeFileName
+  );
+  const [syncingGithub, setSyncingGithub] = useState(false);
+  const [uploadingResume, setUploadingResume] = useState(false);
   const [name, setName] = useState(initialUser.name || "");
   const [targetRole, setTargetRole] = useState(
     initialUser.targetRole || "Senior Full-Stack Engineer"
@@ -112,10 +129,82 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
 
   const publicUrl = `capabl.ai/twin/${publicHandle || "member"}`;
 
-  function handleCopyPublicUrl() {
+  async function handleCopyPublicUrl() {
     navigator.clipboard?.writeText(`https://${publicUrl}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function handleGithubSync() {
+    setSyncingGithub(true);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/integrations/github", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMessage(data.error || "Unable to sync GitHub repositories.");
+        return;
+      }
+      if (data.githubUsername) setGithubUsername(data.githubUsername);
+      setStatusMessage(
+        `Synced ${data.syncedCount ?? 0} GitHub repositories into your Digital Twin.`
+      );
+    } catch {
+      setErrorMessage("Network error while syncing GitHub.");
+    } finally {
+      setSyncingGithub(false);
+    }
+  }
+
+  async function handleGithubDisconnect() {
+    setSyncingGithub(true);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/integrations/github", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMessage(data.error || "Unable to disconnect GitHub.");
+        return;
+      }
+      setGithubUsername(null);
+      setStatusMessage("GitHub account disconnected and repo artifacts removed.");
+    } catch {
+      setErrorMessage("Network error while disconnecting GitHub.");
+    } finally {
+      setSyncingGithub(false);
+    }
+  }
+
+  async function handleResumeUpload(file: File | undefined) {
+    if (!file) return;
+    setUploadingResume(true);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/evidence/resume", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMessage(
+          data.error || "Upload a valid PDF or DOCX resume under 10MB."
+        );
+        return;
+      }
+      setResumeFileName(data.resumeFileName ?? file.name);
+      setStatusMessage(
+        `Resume "${data.resumeFileName ?? file.name}" parsed and stored.`
+      );
+    } catch {
+      setErrorMessage("Upload a valid PDF or DOCX resume under 10MB.");
+    } finally {
+      setUploadingResume(false);
+    }
   }
 
   return (
@@ -380,26 +469,83 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
                   </p>
                 </div>
               </div>
-              <span className="rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-[11px] font-medium text-[#999999]">
-                {initialUser.githubUsername ? "Synced" : "Phase 2 Ready"}
+              <span
+                className={cn(
+                  "rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-[11px] font-medium",
+                  githubUsername ? "text-[#91A58C]" : "text-[#999999]"
+                )}
+              >
+                {githubUsername ? "Synced" : "Not Connected"}
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
               <div>
                 <p className="text-sm font-medium text-[#F5F3EE]">
-                  {initialUser.githubUsername
-                    ? `@${initialUser.githubUsername}`
+                  {githubUsername
+                    ? `@${githubUsername}`
                     : "No GitHub account connected"}
                 </p>
                 <p className="text-xs text-[#999999]">
-                  GitHub OAuth ingestion activates in Phase 2
+                  {githubUsername
+                    ? "Read-only public repository & language sync enabled"
+                    : githubOAuthEnabled
+                      ? "Connect via GitHub OAuth to index repositories"
+                      : "Set GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET in .env to enable OAuth"}
                 </p>
               </div>
-              <Button type="button" variant="secondary" size="sm" disabled>
-                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span>Connect in Phase 2</span>
-              </Button>
+
+              {githubUsername ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={syncingGithub}
+                    onClick={handleGithubSync}
+                  >
+                    <RefreshCw
+                      className={cn(
+                        "h-3.5 w-3.5",
+                        syncingGithub && "animate-spin"
+                      )}
+                      strokeWidth={1.6}
+                    />
+                    <span>{syncingGithub ? "Syncing..." : "Resync Now"}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    disabled={syncingGithub}
+                    onClick={handleGithubDisconnect}
+                  >
+                    Disconnect
+                  </Button>
+                </div>
+              ) : githubOAuthEnabled ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={syncingGithub}
+                  onClick={() => signIn("github", { callbackUrl: "/settings" })}
+                >
+                  <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Connect GitHub</span>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={syncingGithub}
+                  onClick={handleGithubSync}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Check Sync</span>
+                </Button>
+              )}
             </div>
           </section>
 
@@ -423,17 +569,38 @@ export function SettingsView({ initialUser }: { initialUser: SettingsUser }) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
+            <input
+              ref={resumeInputRef}
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              className="hidden"
+              onChange={(e) => handleResumeUpload(e.target.files?.[0])}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
               <div>
                 <p className="text-sm font-medium text-[#F5F3EE]">
-                  {initialUser.resumeFileName || "No resume uploaded yet"}
+                  {resumeFileName || "No resume uploaded yet"}
                 </p>
                 <p className="text-xs text-[#999999]">
-                  Max file size 10MB (PDF, DOCX) — enabled in Phase 2
+                  Max file size 10MB (PDF or DOCX) • Magic-byte validated
                 </p>
               </div>
-              <Button type="button" variant="secondary" size="sm" disabled>
-                Upload in Phase 2
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={uploadingResume}
+                onClick={() => resumeInputRef.current?.click()}
+              >
+                <Upload className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>
+                  {uploadingResume
+                    ? "Parsing..."
+                    : resumeFileName
+                      ? "Replace Resume"
+                      : "Upload Resume"}
+                </span>
               </Button>
             </div>
           </section>

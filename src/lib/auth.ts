@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
@@ -12,6 +13,17 @@ const providers = [
         Google({
           clientId: process.env.GOOGLE_CLIENT_ID,
           clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        }),
+      ]
+    : []),
+  ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
+    ? [
+        GitHub({
+          clientId: process.env.GITHUB_CLIENT_ID,
+          clientSecret: process.env.GITHUB_CLIENT_SECRET,
+          authorization: {
+            params: { scope: "read:user user:email public_repo" },
+          },
         }),
       ]
     : []),
@@ -71,8 +83,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
+  events: {
+    async linkAccount({ user, account, profile }) {
+      if (account.provider === "github" && user.id) {
+        const login =
+          profile && typeof (profile as { login?: unknown }).login === "string"
+            ? (profile as { login: string }).login
+            : null;
+        await db.user.update({
+          where: { id: user.id },
+          data: {
+            githubUsername: login,
+            githubConnectedAt: new Date(),
+          },
+        });
+      }
+    },
+  },
 });
 
 export const isGoogleOAuthEnabled = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+);
+
+export const isGitHubOAuthEnabled = Boolean(
+  process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
 );

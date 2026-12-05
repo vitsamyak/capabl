@@ -1,0 +1,35 @@
+{
+  "task_id": "phase-02-02",
+  "mode": "implement",
+  "objective": "Execute Phase 2 Plan 02: Implement magic-byte-validated PDF/DOCX resume ingestion (/api/evidence/resume), GitHub OAuth + Octokit telemetry sync/disconnect (/api/integrations/github), and wire Onboarding Steps 5-6 plus Settings Integrations cards.",
+  "acceptance_criteria": [
+    "src/lib/parsers/resume.ts validates <=10MB and PDF (%PDF-) / DOCX (PK\\x03\\x04) magic bytes + MIME types, returning HTTP 400 on spoofed or oversized files",
+    "POST /api/evidence/resume updates User.resumeFileName, User.resumeParsedAt, and creates/replaces a sanitized resume EvidenceArtifact",
+    "src/lib/auth.ts adds conditional GitHub OAuth provider without ever exposing access_token in API responses",
+    "POST/DELETE /api/integrations/github syncs top public repositories via @octokit/rest and cleans up Account + githubUsername + github_repo artifacts on disconnect",
+    "OnboardingWizard.tsx Steps 5-6 and SettingsView.tsx Integrations cards perform real Resume upload and GitHub OAuth/Sync/Disconnect and pass tsc --noEmit, lint, test, and build"
+  ],
+  "non_goals": [
+    "Do not return GitHub access_token or refresh_token in JSON responses or client props",
+    "Do not store executable or unvalidated binary files on disk"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/lib/parsers/",
+    "src/lib/github/",
+    "src/lib/auth.ts",
+    "src/app/api/evidence/resume/",
+    "src/app/api/integrations/github/",
+    "src/components/onboarding/",
+    "src/components/settings/",
+    "src/app/(workspace)/settings/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}
