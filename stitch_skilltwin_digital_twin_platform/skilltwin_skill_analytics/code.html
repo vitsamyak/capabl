@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — Career Analytics</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes drawPath {
+      from { stroke-dashoffset: 1200; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes growBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .animate-draw {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      animation: drawPath 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-bar {
+      transform-origin: left;
+      animation: growBar 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="min-h-screen flex">
+<!-- Mobile Sidebar Backdrop -->
+<div class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-sm z-40 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+<!-- SideNavBar -->
+<aside class="fixed lg:sticky top-0 left-0 z-50 w-60 h-screen bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant/40 dark:border-outline-variant/40 flex flex-col justify-between p-space-md transform -translate-x-full lg:translate-x-0 transition-transform duration-200" id="sidebar">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="psychology">psychology</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-none">SkillTwin</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Digital Twin AI</div>
+</div>
+</div>
+<button class="lg:hidden text-on-surface-variant hover:text-on-surface p-1" onclick="toggleSidebar()">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Primary CTA -->
+<button class="w-full py-2.5 px-space-md rounded-full bg-primary-container hover:bg-inverse-primary text-on-primary-container font-title-sm text-title-sm flex items-center justify-center gap-space-sm transition-all duration-150 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>New Assessment</span>
+</button>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="psychology">psychology</span>
+<span>My Digital Twin</span>
+</a>
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment_turned_in">assignment_turned_in</span>
+<span>Skill Assessment</span>
+</a>
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="record_voice_over">record_voice_over</span>
+<span>AI Interview</span>
+</a>
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="code">code</span>
+<span>Coding Arena</span>
+</a>
+<!-- Active Item: Career Analytics -->
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl bg-surface-container-high text-on-surface dark:text-on-surface font-title-sm text-title-sm transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] text-primary-container" data-icon="analytics" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span>Career Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="map">map</span>
+<span>Learning Roadmap</span>
+</a>
+<a class="flex items-center gap-space-sm px-3 py-2.5 rounded-xl text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Twin Status Card -->
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/40 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Twin Sync</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">94%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-[94%] bg-primary-container rounded-full"></div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Updated 12m ago from GitHub &amp; Arena</p>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 h-16 bg-surface dark:bg-surface/95 backdrop-blur-md">
+<div class="flex justify-between items-center w-full h-full px-space-lg max-w-7xl mx-auto gap-space-md">
+<div class="flex items-center gap-space-md flex-1 max-w-md">
+<button class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" onclick="toggleSidebar()">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2" data-icon="search">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/40 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container transition-all duration-150" placeholder="Search skills, assessments, or benchmarks..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Toggle theme" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]" data-icon="dark_mode">dark_mode</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]" data-icon="settings">settings</span>
+</button>
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant/60 ml-1" data-alt="A professional studio portrait of a male senior software engineer in his early thirties wearing a minimalist dark crewneck sweater, softly lit against a deep charcoal background with subtle cobalt rim lighting, matching a sleek dark-mode SaaS dashboard aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8BT6Gl1GykLVpopilTCzoY43IYLDTR1Et0Cy_iDUO3iFcCZrqSqIj-TLLkKoPrVh2c6rYJGIANyAUTHacE0aIRLTrGs4wK87LuBbkd794ZC-i11IVhJns9abV-JAJLeg5iyxvgf-Spi6n8Wv7cHGbUwnd075sECHCkEplJcXTxA-kztJkVsjFQ60-PQ_kp-QZXuQ_OKvPro-H9SJUAeUVJfG4qJot5j82Cv_ORoP0"/>
+</div>
+</div>
+</header>
+<!-- Main Dashboard Content -->
+<main class="flex-1 px-space-lg py-space-lg max-w-7xl w-full mx-auto flex flex-col gap-space-lg">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-sm mb-1">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">Live Telemetry</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Target Role: Senior Full-Stack Engineer</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Skill Analytics</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Comprehensive trajectory, competency benchmarks, and AI-guided growth intelligence.</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/40 text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-all duration-150 flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+<span>Export Report</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- 1. Overall Skill Growth Line/Area Graph (8 cols) -->
+<section class="lg:col-span-8 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col justify-between gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Overall Skill Growth</h2>
+<div class="flex items-baseline gap-space-sm mt-1">
+<span class="font-headline-md text-headline-md text-on-surface" id="growth-score">84.6</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm" id="growth-delta">+6.4% vs last period</span>
+</div>
+</div>
+<!-- Weekly / Monthly Toggle -->
+<div class="inline-flex p-1 rounded-full bg-surface-container-high border border-outline-variant/30 self-start">
+<button class="px-4 py-1.5 rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary-container transition-all duration-150" id="btn-weekly" onclick="switchGrowthView('weekly')">Weekly</button>
+<button class="px-4 py-1.5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" id="btn-monthly" onclick="switchGrowthView('monthly')">Monthly</button>
+</div>
+</div>
+<!-- Interactive SVG Area/Line Chart -->
+<div class="relative w-full h-64 pt-4">
+<div class="pointer-events-none opacity-0 absolute z-20 px-3 py-2 rounded-lg bg-surface-container-high border border-outline-variant/60 shadow-lg transition-opacity duration-150" id="chart-tooltip">
+<div class="font-label-sm text-label-sm text-on-surface-variant" id="tooltip-label"></div>
+<div class="font-title-sm text-title-sm text-on-surface" id="tooltip-value"></div>
+</div>
+<svg class="w-full h-full overflow-visible" id="growth-svg" viewbox="0 0 700 220">
+<defs>
+<lineargradient id="areaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4055ff" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#4055ff" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Grid Lines -->
+<line stroke="#444656" stroke-dasharray="4 4" stroke-opacity="0.25" x1="0" x2="700" y1="30" y2="30"></line>
+<line stroke="#444656" stroke-dasharray="4 4" stroke-opacity="0.25" x1="0" x2="700" y1="85" y2="85"></line>
+<line stroke="#444656" stroke-dasharray="4 4" stroke-opacity="0.25" x1="0" x2="700" y1="140" y2="140"></line>
+<line stroke="#444656" stroke-opacity="0.25" x1="0" x2="700" y1="195" y2="195"></line>
+<!-- Area & Line -->
+<path d="" fill="url(#areaGrad)" id="growth-area"></path>
+<path class="animate-draw" d="" fill="none" id="growth-line" stroke="#4055ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Data Points Group -->
+<g id="growth-points"></g>
+<!-- X-Axis Labels -->
+<g class="fill-on-surface-variant text-[11px] font-label-sm" id="growth-x-labels"></g>
+</svg>
+</div>
+</section>
+<!-- 3. Assessment Performance Breakdown (4 cols) -->
+<section class="lg:col-span-4 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col justify-between gap-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Assessment Performance</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Weighted score across 3 evaluation modes</p>
+</div>
+<!-- 3 Mode Cards -->
+<div class="flex flex-col gap-space-sm">
+<div class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center justify-between hover:border-primary-container/60 transition-all duration-150">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-container/15 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="code">code</span>
+</div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Coding Arena</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">18 challenges completed</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-on-surface">88%</div>
+<div class="font-label-sm text-label-sm text-primary">+4.2%</div>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center justify-between hover:border-primary-container/60 transition-all duration-150">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-secondary-container/30 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="record_voice_over">record_voice_over</span>
+</div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">AI Interview</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">7 mock sessions</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-on-surface">81%</div>
+<div class="font-label-sm text-label-sm text-primary">+7.1%</div>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center justify-between hover:border-primary-container/60 transition-all duration-150">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container/25 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="fact_check">fact_check</span>
+</div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Project Audits</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">5 repositories analyzed</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-on-surface">85%</div>
+<div class="font-label-sm text-label-sm text-tertiary">+2.8%</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. Skill-wise Competency Horizontal Bar Chart (6 cols) -->
+<section class="lg:col-span-6 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Skill-wise Competency</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Verified proficiency across core engineering domains</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Scale: 0–100</span>
+</div>
+<div class="flex flex-col gap-space-md">
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">TypeScript &amp; React Architecture</span>
+<span class="font-label-lg text-label-lg text-primary">92%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-[92%] rounded-full bg-primary-container animate-bar"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">Distributed Systems &amp; APIs</span>
+<span class="font-label-lg text-label-lg text-primary">86%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-[86%] rounded-full bg-primary-container animate-bar"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">Database Modeling &amp; Query Tuning</span>
+<span class="font-label-lg text-label-lg text-secondary">81%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-[81%] rounded-full bg-secondary animate-bar"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">Cloud &amp; Kubernetes Orchestration</span>
+<span class="font-label-lg text-label-lg text-tertiary">68%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-[68%] rounded-full bg-tertiary animate-bar"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">AI/LLM Integration &amp; Evals</span>
+<span class="font-label-lg text-label-lg text-primary">79%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-[79%] rounded-full bg-primary-container animate-bar"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Skill Comparison vs Industry Benchmark (6 cols) -->
+<section class="lg:col-span-6 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col justify-between gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Industry Benchmark Comparison</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Your Twin vs. Senior Full-Stack Engineer (P75)</p>
+</div>
+<div class="flex items-center gap-space-md font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>You</span>
+<span class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-outline"></span>Benchmark</span>
+</div>
+</div>
+<!-- Grouped Comparison Bars -->
+<div class="grid grid-cols-5 gap-space-sm items-end h-48 pt-4 border-b border-outline-variant/30 pb-2">
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="flex items-end gap-1.5 h-36">
+<div class="w-4 rounded-t bg-primary-container transition-all duration-300 hover:opacity-80" style="height: 92%" title="You: 92%"></div>
+<div class="w-4 rounded-t bg-surface-container-highest" style="height: 84%" title="Benchmark: 84%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-center">Frontend</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="flex items-end gap-1.5 h-36">
+<div class="w-4 rounded-t bg-primary-container transition-all duration-300 hover:opacity-80" style="height: 86%" title="You: 86%"></div>
+<div class="w-4 rounded-t bg-surface-container-highest" style="height: 82%" title="Benchmark: 82%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-center">Backend</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="flex items-end gap-1.5 h-36">
+<div class="w-4 rounded-t bg-primary-container transition-all duration-300 hover:opacity-80" style="height: 81%" title="You: 81%"></div>
+<div class="w-4 rounded-t bg-surface-container-highest" style="height: 78%" title="Benchmark: 78%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-center">Data</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="flex items-end gap-1.5 h-36">
+<div class="w-4 rounded-t bg-tertiary transition-all duration-300 hover:opacity-80" style="height: 68%" title="You: 68%"></div>
+<div class="w-4 rounded-t bg-surface-container-highest" style="height: 79%" title="Benchmark: 79%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-center">DevOps</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="flex items-end gap-1.5 h-36">
+<div class="w-4 rounded-t bg-primary-container transition-all duration-300 hover:opacity-80" style="height: 84%" title="You: 84%"></div>
+<div class="w-4 rounded-t bg-surface-container-highest" style="height: 75%" title="Benchmark: 75%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-center">SysDesign</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Overall Percentile</span>
+<span class="text-primary font-title-sm">Top 14% of Senior Full-Stack Engineers</span>
+</div>
+</section>
+<!-- 4. Strength & Weakness Analysis Cards (12 cols split 6/6) -->
+<section class="lg:col-span-6 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary" data-icon="trending_up">trending_up</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Core Strengths</h2>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">Verified</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/30">
+<div class="font-title-sm text-title-sm text-on-surface">API &amp; Contract Design</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Consistent 95th percentile schema validation and idempotency patterns.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/30">
+<div class="font-title-sm text-title-sm text-on-surface">State &amp; Render Optimization</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Zero unnecessary re-renders detected across last 3 React audits.</p>
+</div>
+</div>
+</section>
+<section class="lg:col-span-6 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary" data-icon="warning">warning</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Growth Areas</h2>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-container/25 text-tertiary font-label-sm text-label-sm">Focus Needed</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/30">
+<div class="font-title-sm text-title-sm text-on-surface">Kubernetes &amp; Helm Charts</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">11% below Senior Full-Stack benchmark in multi-region failover.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/30">
+<div class="font-title-sm text-title-sm text-on-surface">GraphQL N+1 Caching</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">DataLoader batching missed in 2 recent Coding Arena submissions.</p>
+</div>
+</div>
+</section>
+<!-- 6. Historical Performance Log (7 cols) -->
+<section class="lg:col-span-7 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Historical Performance Log</h2>
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">View all</a>
+</div>
+<div class="divide-y divide-outline-variant/30">
+<div class="py-3 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="code">code</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Distributed Rate Limiter</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Coding Arena • Oct 24, 2024</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-title-sm text-title-sm text-on-surface">94 / 100</div>
+<div class="font-label-sm text-label-sm text-primary">+5.0%</div>
+</div>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary" data-icon="record_voice_over">record_voice_over</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">System Design: Event-Driven Billing</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">AI Interview • Oct 21, 2024</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-title-sm text-title-sm text-on-surface">83 / 100</div>
+<div class="font-label-sm text-label-sm text-primary">+3.2%</div>
+</div>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-tertiary" data-icon="fact_check">fact_check</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Microservice Telemetry Repo</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Project Audit • Oct 17, 2024</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-title-sm text-title-sm text-on-surface">85 / 100</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">+1.4%</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6b. AI-Powered Improvement Recommendations (5 cols) -->
+<section class="lg:col-span-5 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-sm mb-1">
+<span class="material-symbols-outlined text-primary" data-icon="auto_awesome">auto_awesome</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">AI Recommendations</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Personalized actions to close your Senior benchmark gap.</p>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">1. Complete K8s Chaos Lab</span>
+<span class="font-label-sm text-label-sm text-primary">+6% Est.</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Practice pod disruption budgets and multi-AZ ingress routing.</p>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">2. GraphQL DataLoader Drill</span>
+<span class="font-label-sm text-label-sm text-primary">+4% Est.</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Eliminate N+1 database queries in nested resolver trees.</p>
+</div>
+</div>
+<button class="w-full py-2.5 px-space-md rounded-full bg-primary-container hover:bg-inverse-primary text-on-primary-container font-title-sm text-title-sm transition-all duration-150">
+              Launch Recommended Drill
+            </button>
+</section>
+</div>
+</main>
+</div>
+</div>
+<script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    const growthData = {
+      weekly: {
+        score: '84.6',
+        delta: '+6.4% vs last week',
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        values: [76, 78, 77, 80, 82, 83, 84.6]
+      },
+      monthly: {
+        score: '84.6',
+        delta: '+14.2% vs last month',
+        labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+        values: [70, 73, 75, 78, 81, 84.6]
+      }
+    };
+
+    function renderGrowthChart(mode) {
+      const data = growthData[mode];
+      document.getElementById('growth-score').textContent = data.score;
+      document.getElementById('growth-delta').textContent = data.delta;
+
+      const width = 700;
+      const height = 195;
+      const minVal = 65;
+      const maxVal = 95;
+      const stepX = width / (data.values.length - 1);
+
+      const coords = data.values.map((val, i) => {
+        const x = i * stepX;
+        const y = height - ((val - minVal) / (maxVal - minVal)) * (height - 25);
+        return { x, y, val, label: data.labels[i] };
+      });
+
+      const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${height} L 0 ${height} Z`;
+
+      const lineEl = document.getElementById('growth-line');
+      const areaEl = document.getElementById('growth-area');
+      lineEl.setAttribute('d', linePath);
+      areaEl.setAttribute('d', areaPath);
+
+      // Re-trigger draw animation
+      lineEl.classList.remove('animate-draw');
+      void lineEl.offsetWidth;
+      lineEl.classList.add('animate-draw');
+
+      const pointsGroup = document.getElementById('growth-points');
+      const labelsGroup = document.getElementById('growth-x-labels');
+      pointsGroup.innerHTML = '';
+      labelsGroup.innerHTML = '';
+
+      const tooltip = document.getElementById('chart-tooltip');
+      const tooltipLabel = document.getElementById('tooltip-label');
+      const tooltipValue = document.getElementById('tooltip-value');
+
+      coords.forEach((p) => {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', p.x);
+        circle.setAttribute('cy', p.y);
+        circle.setAttribute('r', '5');
+        circle.setAttribute('fill', '#4055ff');
+        circle.setAttribute('stroke', '#e5e2e1');
+        circle.setAttribute('stroke-width', '2');
+        circle.classList.add('cursor-pointer', 'transition-all', 'duration-150');
+
+        circle.addEventListener('mouseenter', (e) => {
+          circle.setAttribute('r', '7');
+          tooltipLabel.textContent = p.label;
+          tooltipValue.textContent = `Skill Index: ${p.val}`;
+          tooltip.style.left = `${Math.min(Math.max((p.x / width) * 100, 8), 82)}%`;
+          tooltip.style.top = `${Math.max((p.y / 220) * 100 - 22, 0)}%`;
+          tooltip.classList.remove('opacity-0');
+        });
+        circle.addEventListener('mouseleave', () => {
+          circle.setAttribute('r', '5');
+          tooltip.classList.add('opacity-0');
+        });
+        pointsGroup.appendChild(circle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', p.x);
+        text.setAttribute('y', 215);
+        text.setAttribute('text-anchor', 'middle');
+        text.textContent = p.label;
+        labelsGroup.appendChild(text);
+      });
+    }
+
+    function switchGrowthView(mode) {
+      const btnWeekly = document.getElementById('btn-weekly');
+      const btnMonthly = document.getElementById('btn-monthly');
+      if (mode === 'weekly') {
+        btnWeekly.className = 'px-4 py-1.5 rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary-container transition-all duration-150';
+        btnMonthly.className = 'px-4 py-1.5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150';
+      } else {
+        btnMonthly.className = 'px-4 py-1.5 rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary-container transition-all duration-150';
+        btnWeekly.className = 'px-4 py-1.5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150';
+      }
+      renderGrowthChart(mode);
+    }
+
+    renderGrowthChart('weekly');
+  </script>
+</body></html>

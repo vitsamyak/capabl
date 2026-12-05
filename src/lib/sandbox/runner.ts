@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
+import { z } from "zod";
 import type { ArenaLanguage } from "@/lib/validation";
 
 export interface SandboxTestCase {
@@ -34,7 +36,110 @@ export interface SandboxExecutionResponse {
 
 const RESULT_MARKER = "__CAPABL_SANDBOX_RESULT__";
 const EXECUTION_TIMEOUT_MS = 2500;
+const REMOTE_TIMEOUT_MS = 5000;
 const MAX_OUTPUT_BYTES = 65536;
+const MAX_CONCURRENT_REMOTE_RUNS = 8;
+
+let activeRemoteExecutions = 0;
+
+export const SANDBOX_EXECUTION_LIMITS = {
+  cpuMs: EXECUTION_TIMEOUT_MS,
+  wallMs: 4000,
+  memoryMb: 128,
+  maxOutputBytes: MAX_OUTPUT_BYTES,
+  maxPids: 32,
+  networkEnabled: false,
+} as const;
+
+const remoteResultItemSchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().min(1).max(160),
+  passed: z.boolean(),
+  actual: z.string().max(4000).optional(),
+  expected: z.string().max(4000).optional(),
+  error: z.string().max(2000).optional(),
+  durationMs: z.number().min(0).max(30000).default(1),
+});
+
+const remoteSandboxResponseSchema = z.object({
+  status: z.enum(["passed", "failed", "timeout", "error"]).optional(),
+  results: z.array(remoteResultItemSchema).max(50),
+  stdout: z.string().max(MAX_OUTPUT_BYTES).optional(),
+  stderr: z.string().max(MAX_OUTPUT_BYTES).optional(),
+  error: z.string().max(1000).optional(),
+});
+
+export function resolveSandboxExecutionMode():
+  | { kind: "remote"; url: string; secret: string | null }
+  | { kind: "local" }
+  | { kind: "unavailable"; reason: string } {
+  const isProd = process.env.NODE_ENV === "production";
+  const remoteUrl = process.env.SANDBOX_API_URL?.trim();
+  const remoteSecret = process.env.SANDBOX_API_SECRET?.trim() || null;
+
+  if (remoteUrl) {
+    try {
+      const parsed = new URL(remoteUrl);
+      const validProtocol = isProd
+        ? parsed.protocol === "https:"
+        : parsed.protocol === "https:" || parsed.protocol === "http:";
+      if (!validProtocol) {
+        return {
+          kind: "unavailable",
+          reason:
+            "SANDBOX_API_URL must use HTTPS in production (or HTTP/HTTPS in development).",
+        };
+      }
+    } catch {
+      return {
+        kind: "unavailable",
+        reason: "SANDBOX_API_URL is malformed.",
+      };
+    }
+
+    if (isProd && !remoteSecret) {
+      return {
+        kind: "unavailable",
+        reason:
+          "Authenticated remote sandbox requires SANDBOX_API_SECRET in production.",
+      };
+    }
+
+    return { kind: "remote", url: remoteUrl, secret: remoteSecret };
+  }
+
+  // Production MUST fail closed whenever authenticated remote sandbox is unavailable.
+  if (isProd) {
+    return {
+      kind: "unavailable",
+      reason:
+        "Remote isolated container sandbox (SANDBOX_API_URL + SANDBOX_API_SECRET) is required in production.",
+    };
+  }
+
+  // Local execution allowed ONLY in non-production WITH explicit opt-in.
+  if (process.env.ALLOW_LOCAL_SANDBOX === "true") {
+    return { kind: "local" };
+  }
+
+  return {
+    kind: "unavailable",
+    reason:
+      "Local sandbox execution requires explicit ALLOW_LOCAL_SANDBOX=true opt-in in development, or configure SANDBOX_API_URL.",
+  };
+}
+
+export function signRemoteSandboxPayload(
+  bodyJson: string,
+  secret: string,
+  timestamp = String(Math.floor(Date.now() / 1000))
+): { timestamp: string; signature: string } {
+  const digest = crypto
+    .createHmac("sha256", secret)
+    .update(`${timestamp}.${bodyJson}`)
+    .digest("hex");
+  return { timestamp, signature: `sha256=${digest}` };
+}
 
 export function buildNodeHarness(
   code: string,
@@ -49,11 +154,32 @@ export function buildNodeHarness(
     }))
   );
 
-  // Neutralize network globals cleanly while Node --permission enforces OS-level denials
+  // Neutralize both network globals and CommonJS socket modules while Node --permission guards fs/cp/eval
   return `
 "use strict";
+const __CAPABL_BLOCKED_NET = new Set([
+  "net", "node:net",
+  "http", "node:http",
+  "https", "node:https",
+  "http2", "node:http2",
+  "tls", "node:tls",
+  "dns", "node:dns",
+  "dgram", "node:dgram",
+  "inspector", "node:inspector"
+]);
+try {
+  const __Module = require("node:module");
+  const __origLoad = __Module._load;
+  __Module._load = function(request, parent, isMain) {
+    if (__CAPABL_BLOCKED_NET.has(String(request))) {
+      const err = new Error("Outbound networking is disabled inside Capabl sandbox.");
+      err.code = "ERR_NETWORK_DISABLED";
+      throw err;
+    }
+    return __origLoad.call(this, request, parent, isMain);
+  };
+} catch {}
 const __CAPABL_LOG = [];
-const __origLog = console.log;
 console.log = (...args) => {
   if (__CAPABL_LOG.length < 30) {
     __CAPABL_LOG.push(args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "));
@@ -80,7 +206,6 @@ function __capablDeepEqual(a, b) {
 for (const tc of __CAPABL_CASES) {
   const t0 = Date.now();
   try {
-    // Expressions come strictly from server-owned challenge catalog (never user input)
     let actual;
     switch (tc.id) {
 ${testCases
@@ -119,24 +244,55 @@ process.stdout.write(${JSON.stringify(RESULT_MARKER)} + JSON.stringify({ results
 
 async function runViaRemoteSandbox(params: {
   sandboxUrl: string;
+  secret: string | null;
   language: ArenaLanguage;
   code: string;
   testCases: SandboxTestCase[];
 }): Promise<SandboxExecutionResponse> {
+  if (activeRemoteExecutions >= MAX_CONCURRENT_REMOTE_RUNS) {
+    return {
+      status: "error",
+      mode: "remote-sandbox",
+      language: params.language,
+      passedCount: 0,
+      totalCount: params.testCases.length,
+      results: [],
+      stdout: "",
+      stderr: "Sandbox concurrency capacity reached.",
+      durationMs: 0,
+      error: "Remote sandbox is temporarily at capacity. Please retry in a few seconds.",
+    };
+  }
+
+  activeRemoteExecutions += 1;
   const start = Date.now();
+
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
+
+    const payload = JSON.stringify({
+      language: params.language,
+      code: params.code,
+      testCases: params.testCases,
+      limits: SANDBOX_EXECUTION_LIMITS,
+    });
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (params.secret) {
+      const signed = signRemoteSandboxPayload(payload, params.secret);
+      headers.Authorization = `Bearer ${params.secret}`;
+      headers["X-Capabl-Timestamp"] = signed.timestamp;
+      headers["X-Capabl-Signature"] = signed.signature;
+    }
 
     const res = await fetch(params.sandboxUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       signal: controller.signal,
-      body: JSON.stringify({
-        language: params.language,
-        code: params.code,
-        testCases: params.testCases,
-      }),
+      body: payload,
     });
     clearTimeout(timer);
 
@@ -155,24 +311,58 @@ async function runViaRemoteSandbox(params: {
       };
     }
 
-    const data = (await res.json()) as {
-      results?: SandboxTestCaseResult[];
-      stdout?: string;
-      stderr?: string;
-    };
-    const results = Array.isArray(data.results) ? data.results : [];
+    const rawJson = await res.json();
+    const parsed = remoteSandboxResponseSchema.safeParse(rawJson);
+    if (!parsed.success) {
+      return {
+        status: "error",
+        mode: "remote-sandbox",
+        language: params.language,
+        passedCount: 0,
+        totalCount: params.testCases.length,
+        results: [],
+        stdout: "",
+        stderr: "Malformed remote sandbox response schema",
+        durationMs: Date.now() - start,
+        error: "Remote sandbox returned an invalid verification payload.",
+      };
+    }
+
+    if (parsed.data.status === "timeout") {
+      return {
+        status: "timeout",
+        mode: "remote-sandbox",
+        language: params.language,
+        passedCount: 0,
+        totalCount: params.testCases.length,
+        results: parsed.data.results,
+        stdout: parsed.data.stdout || "",
+        stderr: parsed.data.stderr || "Execution timed out in remote container.",
+        durationMs: Date.now() - start,
+        error: parsed.data.error || "Execution timed out.",
+      };
+    }
+
+    const results = parsed.data.results;
     const passedCount = results.filter((r) => r.passed).length;
+    const derivedStatus =
+      parsed.data.status === "error"
+        ? "error"
+        : passedCount === params.testCases.length && results.length > 0
+          ? "passed"
+          : "failed";
 
     return {
-      status: passedCount === params.testCases.length ? "passed" : "failed",
+      status: derivedStatus,
       mode: "remote-sandbox",
       language: params.language,
       passedCount,
       totalCount: params.testCases.length,
       results,
-      stdout: data.stdout || "",
-      stderr: data.stderr || "",
+      stdout: (parsed.data.stdout || "").slice(0, MAX_OUTPUT_BYTES),
+      stderr: (parsed.data.stderr || "").slice(0, MAX_OUTPUT_BYTES),
       durationMs: Date.now() - start,
+      ...(parsed.data.error ? { error: parsed.data.error } : {}),
     };
   } catch {
     return {
@@ -187,6 +377,8 @@ async function runViaRemoteSandbox(params: {
       durationMs: Date.now() - start,
       error: "Remote sandbox connection failed.",
     };
+  } finally {
+    activeRemoteExecutions = Math.max(0, activeRemoteExecutions - 1);
   }
 }
 
@@ -196,19 +388,35 @@ export async function runCodeInSandbox(params: {
   testCases: SandboxTestCase[];
 }): Promise<SandboxExecutionResponse> {
   const { language, code, testCases } = params;
-  const remoteUrl = process.env.SANDBOX_API_URL?.trim();
+  const mode = resolveSandboxExecutionMode();
 
-  if (remoteUrl) {
+  if (mode.kind === "remote") {
     return runViaRemoteSandbox({
-      sandboxUrl: remoteUrl,
+      sandboxUrl: mode.url,
+      secret: mode.secret,
       language,
       code,
       testCases,
     });
   }
 
-  // Only execute JS/TS locally inside Node --permission isolation.
-  // Never invoke unsandboxed python3/go shells or fake passes when SANDBOX_API_URL is unset.
+  if (mode.kind === "unavailable") {
+    return {
+      status: "sandbox_unavailable",
+      mode: "unavailable",
+      language,
+      passedCount: 0,
+      totalCount: testCases.length,
+      results: [],
+      stdout: "",
+      stderr: "",
+      durationMs: 0,
+      error: mode.reason,
+    };
+  }
+
+  // Dev-only local fallback (NODE_ENV !== "production" && ALLOW_LOCAL_SANDBOX === "true"):
+  // Only JS/TS runs via Node --permission isolation; never execute Python/Go locally.
   if (language !== "typescript" && language !== "javascript") {
     return {
       status: "sandbox_unavailable",
@@ -220,7 +428,7 @@ export async function runCodeInSandbox(params: {
       stdout: "",
       stderr: "",
       durationMs: 0,
-      error: `Isolated ${language} execution requires SANDBOX_API_URL (remote container runner). Switch to TypeScript or JavaScript for local Node --permission sandbox execution.`,
+      error: `Isolated ${language} execution requires SANDBOX_API_URL (remote container runner). Switch to TypeScript or JavaScript for local dev execution.`,
     };
   }
 
@@ -244,13 +452,16 @@ export async function runCodeInSandbox(params: {
       timeout: EXECUTION_TIMEOUT_MS,
       killSignal: "SIGKILL" as const,
       maxBuffer: MAX_OUTPUT_BYTES,
-      env: { NODE_ENV: "production" } as NodeJS.ProcessEnv, // Zero server secrets or PATH leaked
+      env: { NODE_ENV: "production" } as NodeJS.ProcessEnv,
     }
   );
 
   const durationMs = Date.now() - t0;
 
-  if (child.error && (child.error as NodeJS.ErrnoException).code === "ETIMEDOUT") {
+  if (
+    child.error &&
+    (child.error as NodeJS.ErrnoException).code === "ETIMEDOUT"
+  ) {
     return {
       status: "timeout",
       mode: "node-permission-sandbox",
@@ -271,7 +482,10 @@ export async function runCodeInSandbox(params: {
     };
   }
 
-  const stdoutRaw = typeof child.stdout === "string" ? child.stdout : String(child.stdout || "");
+  const stdoutRaw =
+    typeof child.stdout === "string"
+      ? child.stdout
+      : String(child.stdout || "");
   const stderrRaw = (
     typeof child.stderr === "string" ? child.stderr : String(child.stderr || "")
   ).slice(0, 2000);
@@ -294,7 +508,9 @@ export async function runCodeInSandbox(params: {
       stdout: stdoutRaw.slice(0, 1000),
       stderr: stderrRaw,
       durationMs,
-      error: stderrRaw || "Submission threw an uncaught syntax or permission error.",
+      error:
+        stderrRaw ||
+        "Submission threw an uncaught syntax or permission error.",
     };
   }
 

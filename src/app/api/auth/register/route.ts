@@ -1,10 +1,23 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import {
+  enforceRateLimit,
+  RATE_LIMIT_POLICIES,
+  rateLimitResponse,
+} from "@/lib/security/rate-limit";
 import { buildDefaultHandle, registerSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
   try {
+    const limitCheck = await enforceRateLimit({
+      req,
+      policy: RATE_LIMIT_POLICIES.authRegister,
+    });
+    if (!limitCheck.allowed) {
+      return rateLimitResponse(limitCheck);
+    }
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
 

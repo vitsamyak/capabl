@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings — SkillTwin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e0e0e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a2a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444656;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="flex min-h-screen w-full">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="hidden md:flex fixed docked full-height left-0 top-0 w-60 h-screen bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant/40 dark:border-outline-variant/40 flex-col justify-between p-space-md z-30">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 pt-1">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
+<span class="material-symbols-outlined icon-filled text-[20px]" data-icon="psychology">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-none tracking-tight">SkillTwin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Digital Twin AI</span>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full py-2.5 px-4 rounded-full bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
+<span>New Assessment</span>
+</button>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<span class="px-3 pb-1 font-label-sm text-label-sm text-outline">WORKSPACE</span>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="psychology">psychology</span>
+<span>My Digital Twin</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment_turned_in">assignment_turned_in</span>
+<span>Skill Assessment</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="record_voice_over">record_voice_over</span>
+<span>AI Interview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="code">code</span>
+<span>Coding Arena</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
+<span>Career Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="map">map</span>
+<span>Learning Roadmap</span>
+</a>
+<!-- Active Navigation Item: Settings -->
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-container-high text-on-surface dark:text-on-surface font-title-sm text-title-sm transition-all duration-150" href="#">
+<span class="material-symbols-outlined icon-filled text-[20px] text-primary-container" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer Plan Card -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant/40 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Pro Twin</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Active</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-3/4 bg-primary-container rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">19 of 30 AI Twin syncs used</span>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 md:ml-60 flex flex-col min-h-screen bg-surface-container-lowest">
+<!-- Top Navigation Bar (TopNavBar) -->
+<header class="sticky top-0 z-20 h-16 bg-surface/95 dark:bg-surface/95 backdrop-blur-md">
+<div class="flex justify-between items-center w-full h-full px-space-lg max-w-7xl mx-auto">
+<!-- Left: Mobile Brand + Search Bar -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<button class="md:hidden p-2 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="menu">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/40 text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container transition-all duration-150" placeholder="Search settings, integrations, or preferences..." type="text"/>
+</div>
+</div>
+<!-- Right: Trailing Icon Actions & Avatar -->
+<div class="flex items-center gap-2.5">
+<button class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" title="Toggle theme" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="relative w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" title="Notifications" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button class="w-9 h-9 rounded-full bg-surface-container-high border border-primary-container/50 flex items-center justify-center text-primary transition-all duration-150" title="Settings" type="button">
+<span class="material-symbols-outlined icon-filled text-[18px]" data-icon="settings">settings</span>
+</button>
+<div class="pl-1">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant/60" data-alt="A clean, high-contrast studio headshot portrait of a young male software engineer with short dark hair and a subtle beard, wearing a dark minimalist crewneck sweater against a deep obsidian charcoal background, illuminated by soft cool rim lighting matching a modern dark SaaS interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSUHwj-9lQ1ml7So5n-L0cdkN1_Y0uPGwnj1OGi0Jw7OYOQK26iUMKvo4gY9RrpknEDbjBzfWUZhOZn57bkih9_z7ETIR5OwqTunhZk88OPyfqv_b5yia0FOu_5CLxuSdIWA8FrZZ1tlxkhFWF_i4xlgQ9wzWwmjaPMsZw2tz-48Ytfc20HyhBMergZ-0wJyRdookj5sYgm9Ed1N4jw98YYEoEX68qZ28nN7DB1z5i"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-space-lg py-space-lg flex flex-col gap-space-lg">
+<!-- Page Header & Segmented Filter Tabs -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Settings</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage your personal profile, connected developer accounts, resume parsing, and twin preferences.</p>
+</div>
+<!-- Segmented Filter Track -->
+<div aria-label="Settings Categories" class="inline-flex p-1 rounded-full bg-surface-container-low border border-outline-variant/40 self-start lg:self-auto" role="tablist">
+<button class="filter-tab px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg transition-all duration-150" data-filter="all" type="button">All</button>
+<button class="filter-tab px-4 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" data-filter="account" type="button">Profile &amp; Account</button>
+<button class="filter-tab px-4 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" data-filter="integrations" type="button">Integrations</button>
+<button class="filter-tab px-4 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" data-filter="preferences" type="button">Preferences</button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- 1. Personal Profile (8 cols) -->
+<section class="settings-card lg:col-span-8 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col gap-space-md" data-category="account">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="person">person</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Personal Profile</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Your public identity and target career trajectory</p>
+</div>
+</div>
+<button class="px-4 py-2 rounded-full bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary font-label-lg text-label-lg transition-all duration-150" onclick="showToast('Profile changes saved')" type="button">
+                Save Profile
+              </button>
+</div>
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 pt-2 pb-3 border-b border-outline-variant/30">
+<div class="relative group">
+<img class="w-20 h-20 rounded-full object-cover border-2 border-outline-variant/60" data-alt="A refined, modern studio portrait of a confident young software architect with neat dark hair and a dark minimalist jacket, set against a deep matte charcoal backdrop with subtle electric cobalt rim lighting, designed for a sleek dark-mode developer platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-o69iPDY5UFtesEMVhPGwEJEeZORoeLZotFIiUaCLk8b6JsbjpoDR2PvL-DIjnQ1zU2yGrdbs5wnxlMzbZkOTulBe6h-bVdeI4UTduCt9DxOXOtDzw_uLFica1BzxqY48LOWqBZHVGLB99QbExfzgCWUavS8_zknYP0y_GSS5bJ6kECI_uRjqmA5nVZyygzUVdt9Ryp9Cj0bc7iLZxRUSgMbgZiv_A9yfHQLXVGrF"/>
+<button class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center border-2 border-surface-container-low hover:bg-primary transition-all duration-150" title="Change avatar" type="button">
+<span class="material-symbols-outlined text-[14px]" data-icon="photo_camera">photo_camera</span>
+</button>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-title-lg text-title-lg text-on-surface">Samyak</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">PNG, JPG up to 5MB. Recommended 400x400px.</span>
+<div class="flex items-center gap-2 mt-1">
+<button class="px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant/40 hover:border-outline text-on-surface font-label-sm text-label-sm transition-all duration-150" type="button">Upload New</button>
+<button class="px-3 py-1 rounded-full text-error hover:bg-error-container/20 font-label-sm text-label-sm transition-all duration-150" type="button">Remove</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface-variant">Full Name</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container border border-outline-variant/40 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container transition-all duration-150" type="text" value="Samyak"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface-variant">Target Role</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container border border-outline-variant/40 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container transition-all duration-150" type="text" value="Senior Full-Stack &amp; AI Engineer"/>
+</div>
+<div class="sm:col-span-2 flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface-variant">Bio</label>
+<textarea class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container border border-outline-variant/40 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container transition-all duration-150 resize-none" rows="3">Building scalable distributed systems, LLM-powered developer tools, and high-craft user interfaces. Focused on TypeScript, Rust, and PyTorch.</textarea>
+</div>
+</div>
+</section>
+<!-- 2. Account Settings (4 cols) -->
+<section class="settings-card lg:col-span-4 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col justify-between gap-space-md" data-category="account">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="shield_person">shield_person</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Account Settings</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Credentials &amp; security</p>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface-variant">Email Address</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container border border-outline-variant/40 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container transition-all duration-150" type="email" value="samyak@skilltwin.ai"/>
+</div>
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container border border-outline-variant/30">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Password</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Last changed 42 days ago</span>
+</div>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/40 hover:border-outline text-on-surface font-label-sm text-label-sm transition-all duration-150" onclick="showToast('Password reset link sent to email')" type="button">
+                  Update
+                </button>
+</div>
+</div>
+<!-- 2FA Toggle -->
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container border border-outline-variant/30">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">Two-Factor Auth (2FA)</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Enabled</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Authenticator app verified</span>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant/40 bg-primary-container transition-colors duration-150" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary-container shadow-sm transition-transform duration-150 mt-[1px]"></span>
+</button>
+</div>
+</section>
+<!-- 3. Connected GitHub Account (6 cols) -->
+<section class="settings-card lg:col-span-6 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col justify-between gap-space-md" data-category="integrations">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]" data-icon="code">code</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Connected GitHub Account</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sync repositories &amp; commit telemetry to your Digital Twin</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                Synced
+              </span>
+</div>
+<div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface font-title-sm text-title-sm">
+                  SD
+                </div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">@samyak-dev</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">48 public repos • Last synced 2 hours ago</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="verified">verified</span>
+</div>
+<div class="flex items-center justify-end gap-2.5">
+<button class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/40 hover:border-error/60 text-error font-label-lg text-label-lg transition-all duration-150" onclick="showToast('GitHub account disconnected')" type="button">
+                Disconnect
+              </button>
+<button class="px-4 py-2 rounded-full bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary font-label-lg text-label-lg flex items-center gap-1.5 transition-all duration-150" onclick="showToast('Resyncing GitHub repositories...')" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="sync">sync</span>
+<span>Resync Now</span>
+</button>
+</div>
+</section>
+<!-- 4. Resume Management (6 cols) -->
+<section class="settings-card lg:col-span-6 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col justify-between gap-space-md" data-category="integrations">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="description">description</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Resume Management</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Keep your experience graph calibrated with your latest CV</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high border border-outline-variant/40 text-on-surface-variant font-label-sm text-label-sm">PDF</span>
+</div>
+<div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary-container/15 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="picture_as_pdf">picture_as_pdf</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Samyak_Resume_2025.pdf</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Last parsed: Mar 14, 2025 • 18 skills extracted</span>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-all duration-150" title="Download resume" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+</button>
+</div>
+<div class="flex items-center justify-between gap-3">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Max file size 10MB (PDF, DOCX)</span>
+<button class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/40 hover:border-outline text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 transition-all duration-150" onclick="showToast('Select a new resume file to parse')" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="upload_file">upload_file</span>
+<span>Upload New</span>
+</button>
+</div>
+</section>
+<!-- 5. Notification Preferences (4 cols) -->
+<section class="settings-card lg:col-span-4 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col gap-space-md" data-category="preferences">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="notifications_active">notifications_active</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Notifications</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Alerts &amp; digests</p>
+</div>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant/25">
+<div class="flex items-center justify-between py-3 first:pt-1">
+<div class="flex flex-col pr-3">
+<span class="font-title-sm text-title-sm text-on-surface">Assessment Reminders</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Weekly skill calibration nudges</span>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant/40 bg-primary-container transition-colors duration-150" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary-container shadow-sm transition-transform duration-150 mt-[1px]"></span>
+</button>
+</div>
+<div class="flex items-center justify-between py-3">
+<div class="flex flex-col pr-3">
+<span class="font-title-sm text-title-sm text-on-surface">Twin Updates</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">AI model &amp; benchmark shifts</span>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant/40 bg-primary-container transition-colors duration-150" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary-container shadow-sm transition-transform duration-150 mt-[1px]"></span>
+</button>
+</div>
+<div class="flex items-center justify-between py-3 last:pb-1">
+<div class="flex flex-col pr-3">
+<span class="font-title-sm text-title-sm text-on-surface">Recruiter Inquiries</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Direct Twin match requests</span>
+</div>
+<button aria-checked="false" class="toggle-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant/40 bg-surface-container-highest transition-colors duration-150" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-full bg-on-surface-variant shadow-sm transition-transform duration-150 mt-[1px]"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- 6. Privacy Settings (4 cols) -->
+<section class="settings-card lg:col-span-4 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col justify-between gap-space-md" data-category="preferences">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="lock">lock</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Privacy Settings</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Twin visibility &amp; sharing</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container border border-outline-variant/30">
+<div class="flex flex-col pr-3">
+<span class="font-title-sm text-title-sm text-on-surface">Public Twin Profile</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Allow verified recruiters &amp; peers to view your Twin</span>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant/40 bg-primary-container transition-colors duration-150" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary-container shadow-sm transition-transform duration-150 mt-[1px]"></span>
+</button>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container border border-outline-variant/30 flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">skilltwin.ai/twin/samyak</span>
+<button class="px-2.5 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-sm text-label-sm shrink-0 transition-all duration-150" onclick="showToast('Public profile URL copied')" type="button">
+                Copy
+              </button>
+</div>
+</section>
+<!-- 7. Appearance Preferences (4 cols) -->
+<section class="settings-card lg:col-span-4 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col justify-between gap-space-md" data-category="preferences">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="palette">palette</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Appearance</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Theme &amp; accent color</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container border border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="dark_mode">dark_mode</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Dark Mode</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Obsidian high-contrast</span>
+</div>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Active</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Accent Color</span>
+<div class="flex items-center gap-3">
+<button class="accent-dot w-7 h-7 rounded-full bg-primary-container ring-2 ring-on-surface ring-offset-2 ring-offset-surface-container-low transition-all duration-150" onclick="selectAccent(this)" title="Electric Cobalt" type="button"></button>
+<button class="accent-dot w-7 h-7 rounded-full bg-secondary hover:scale-110 transition-all duration-150" onclick="selectAccent(this)" title="Soft Lavender" type="button"></button>
+<button class="accent-dot w-7 h-7 rounded-full bg-tertiary hover:scale-110 transition-all duration-150" onclick="selectAccent(this)" title="Warm Coral" type="button"></button>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<!-- Subtle Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-full bg-surface-container-high border border-outline-variant/60 text-on-surface font-body-sm text-body-sm shadow-lg" id="toast">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="check_circle">check_circle</span>
+<span id="toast-msg">Saved</span>
+</div>
+<script>
+    function toggleSwitch(btn) {
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const knob = btn.querySelector('span');
+      if (isChecked) {
+        btn.setAttribute('aria-checked', 'false');
+        btn.classList.remove('bg-primary-container');
+        btn.classList.add('bg-surface-container-highest');
+        knob.classList.remove('translate-x-5', 'bg-on-primary-container');
+        knob.classList.add('translate-x-0.5', 'bg-on-surface-variant');
+      } else {
+        btn.setAttribute('aria-checked', 'true');
+        btn.classList.remove('bg-surface-container-highest');
+        btn.classList.add('bg-primary-container');
+        knob.classList.remove('translate-x-0.5', 'bg-on-surface-variant');
+        knob.classList.add('translate-x-5', 'bg-on-primary-container');
+      }
+      showToast('Preference updated');
+    }
+
+    function selectAccent(btn) {
+      document.querySelectorAll('.accent-dot').forEach(dot => {
+        dot.classList.remove('ring-2', 'ring-on-surface', 'ring-offset-2', 'ring-offset-surface-container-low');
+      });
+      btn.classList.add('ring-2', 'ring-on-surface', 'ring-offset-2', 'ring-offset-surface-container-low');
+      showToast('Accent color updated');
+    }
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const filter = tab.getAttribute('data-filter');
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.remove('bg-primary-container', 'text-on-primary-container');
+          t.classList.add('text-on-surface-variant');
+        });
+        tab.classList.add('bg-primary-container', 'text-on-primary-container');
+        tab.classList.remove('text-on-surface-variant');
+
+        document.querySelectorAll('.settings-card').forEach(card => {
+          if (filter === 'all' || card.getAttribute('data-category') === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+  </script>
+</body></html>

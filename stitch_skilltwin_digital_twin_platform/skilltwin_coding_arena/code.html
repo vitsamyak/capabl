@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — Coding Arena</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.97); }
+    }
+    .animate-pulse-subtle { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
+<div class="flex h-screen w-screen overflow-hidden">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="hidden md:flex flex-col justify-between h-screen w-60 shrink-0 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant p-space-md transition-all duration-150">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-xs">
+<div aria-label="SkillTwin logo" class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-none">SkillTwin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Digital Twin AI</span>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full flex items-center justify-center gap-space-sm rounded-full bg-primary-container text-on-primary-container py-2.5 px-space-md font-title-sm text-title-sm hover:opacity-90 transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>New Assessment</span>
+</button>
+<!-- Navigation Items -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+<span>My Digital Twin</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+<span>Skill Assessment</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">record_voice_over</span>
+<span>AI Interview</span>
+</a>
+<!-- Active Tab: Coding Arena -->
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-container-high text-on-surface dark:text-on-surface font-title-sm text-title-sm transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">code</span>
+<span>Coding Arena</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Career Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">map</span>
+<span>Learning Roadmap</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Twin Sync Card -->
+<div class="rounded-xl bg-surface-container p-3 border border-outline-variant">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Twin Calibration</span>
+<span class="font-label-sm text-label-sm text-primary">92%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-11/12 rounded-full bg-primary-container"></div>
+</div>
+<p class="mt-2 font-body-sm text-body-sm text-on-surface-variant">Systems &amp; Algorithms track active</p>
+</div>
+</aside>
+<!-- Main Content Column -->
+<div class="flex flex-col flex-1 min-w-0 h-screen overflow-hidden">
+<!-- Top Navigation Bar (TopNavBar) -->
+<header class="h-16 shrink-0 bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant flex items-center justify-between px-space-lg">
+<!-- Search Bar on Left -->
+<div class="flex items-center gap-3 w-full max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full rounded-full bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container transition-all duration-150" placeholder="Search problems, patterns, or twin benchmarks..." type="text"/>
+</div>
+</div>
+<!-- Trailing Actions & Profile -->
+<div class="flex items-center gap-2">
+<button aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">dark_mode</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<div class="ml-1 pl-2 border-l border-outline-variant flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A close-up studio portrait of a focused software engineer in a dark minimalist workspace, illuminated by subtle cool cobalt rim lighting and soft ambient key light, wearing a dark charcoal crewneck, rendered in a sleek modern corporate dark-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBf3OG1rrbrI5cJNV-0KYdPCNE4bheonSglvkYNBbL1rASaflM3qK_D3oDqJgOzptYUIIMZQrK7jwjCEL-nDe3KWmffpKIjGfI3ivei5hdPeHDUQGkDIpk1M9kRaROGjJN1Hy5HuaNi6-Uhd2oywaktGf22oTWsLUY50fbCG3-qok82AssdfX3jTyGggGqLW0j5VbbV2oQ1GkXnWYVPiUgkRGQBtn21cr20R-H9f8Sn"/>
+</div>
+</div>
+</header>
+<!-- 3-Panel IDE Workspace -->
+<main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-space-md p-space-md bg-surface-container-lowest overflow-y-auto lg:overflow-hidden">
+<!-- Panel 1: Problem Description (Left, 4 cols) -->
+<section class="lg:col-span-4 flex flex-col min-h-0 rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden transition-all duration-150">
+<!-- Problem Header & Navigation -->
+<div class="flex items-center justify-between px-space-md py-3 border-b border-outline-variant bg-surface-container">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Problem 2 of 4</span>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-container/30 text-tertiary font-label-sm text-label-sm border border-tertiary/30">Medium / Hard</span>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Previous problem" class="w-7 h-7 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<button aria-label="Next problem" class="w-7 h-7 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Problem Body -->
+<div class="flex-1 overflow-y-auto p-space-lg space-y-5">
+<div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">LRU Cache with TTL</h1>
+<p class="mt-2 font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Design and implement a data structure that follows the constraints of a <span class="text-on-surface font-medium">Least Recently Used (LRU)</span> cache with an added <span class="text-on-surface font-medium">Time-To-Live (TTL)</span> expiration per key.
+              </p>
+</div>
+<div class="space-y-2">
+<h2 class="font-title-sm text-title-sm text-on-surface">Requirements</h2>
+<ul class="space-y-1.5 font-body-sm text-body-sm text-on-surface-variant list-disc pl-4">
+<li><code class="font-mono-code text-primary">get(key, timestamp)</code>: Return the value if the key exists and has not expired; otherwise return <code class="font-mono-code text-on-surface">-1</code>.</li>
+<li><code class="font-mono-code text-primary">put(key, value, ttl, timestamp)</code>: Insert or update the key with expiration <code class="font-mono-code text-on-surface">timestamp + ttl</code>. Evict the least recently used valid key if capacity is exceeded.</li>
+<li>Both operations must run in <span class="text-on-surface font-medium">O(1)</span> average time complexity.</li>
+</ul>
+</div>
+<!-- Examples -->
+<div class="space-y-3">
+<h2 class="font-title-sm text-title-sm text-on-surface">Example</h2>
+<div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-3 font-mono-code text-[12px] leading-relaxed text-on-surface-variant">
+<div><span class="text-primary">Input:</span> capacity = 2</div>
+<div>put(1, 100, ttl=5, t=0)</div>
+<div>put(2, 200, ttl=10, t=1)</div>
+<div>get(1, t=6) <span class="text-on-surface-variant/70">// expired -&gt; -1</span></div>
+<div>get(2, t=6) <span class="text-secondary">// returns 200</span></div>
+</div>
+</div>
+<!-- Constraints -->
+<div class="space-y-2">
+<h2 class="font-title-sm text-title-sm text-on-surface">Constraints</h2>
+<div class="flex flex-wrap gap-2">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant font-mono-code text-[11px] text-on-surface-variant">1 &lt;= capacity &lt;= 10^4</span>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant font-mono-code text-[11px] text-on-surface-variant">0 &lt;= ttl &lt;= 10^6</span>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant font-mono-code text-[11px] text-on-surface-variant">10^5 max calls</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Panel 2: Code Editor (Center, 5 cols) -->
+<section class="lg:col-span-5 flex flex-col min-h-0 rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden transition-all duration-150">
+<!-- Editor Toolbar -->
+<div class="flex items-center justify-between px-space-md py-2.5 border-b border-outline-variant bg-surface-container">
+<div class="flex items-center gap-2">
+<label class="sr-only" for="lang-select">Programming Language</label>
+<select class="rounded-lg bg-surface-container-high border border-outline-variant px-3 py-1.5 font-label-lg text-label-lg text-on-surface focus:outline-none focus:border-primary-container transition-all duration-150" id="lang-select">
+<option selected="" value="typescript">TypeScript</option>
+<option value="python">Python</option>
+<option value="go">Go</option>
+</select>
+</div>
+<!-- Timer -->
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant">
+<span class="material-symbols-outlined text-[15px] text-primary">timer</span>
+<span class="font-mono-code text-[12px] font-semibold text-on-surface" id="arena-timer">22:15</span>
+</div>
+</div>
+<!-- Syntax-Highlighted Code Area -->
+<div class="flex-1 overflow-auto bg-surface-container-lowest p-space-md font-mono-code text-[13px] leading-6">
+<div class="flex">
+<div class="select-none pr-4 text-right text-on-surface-variant/40 border-r border-outline-variant/40 mr-4">
+                1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11<br/>12<br/>13<br/>14<br/>15<br/>16<br/>17<br/>18
+              </div>
+<pre class="text-on-surface flex-1 overflow-x-auto" id="code-display"><code><span class="text-primary">class</span> <span class="text-secondary">LRUCacheWithTTL</span> {
+  <span class="text-primary">private</span> capacity: <span class="text-tertiary">number</span>;
+  <span class="text-primary">private</span> cache: <span class="text-secondary">Map</span>&lt;<span class="text-tertiary">number</span>, { val: <span class="text-tertiary">number</span>; exp: <span class="text-tertiary">number</span> }&gt;;
+
+  <span class="text-primary">constructor</span>(capacity: <span class="text-tertiary">number</span>) {
+    <span class="text-primary">this</span>.capacity = capacity;
+    <span class="text-primary">this</span>.cache = <span class="text-primary">new</span> <span class="text-secondary">Map</span>();
+  }
+
+  <span class="text-secondary">get</span>(key: <span class="text-tertiary">number</span>, timestamp: <span class="text-tertiary">number</span>): <span class="text-tertiary">number</span> {
+    <span class="text-primary">const</span> entry = <span class="text-primary">this</span>.cache.get(key);
+    <span class="text-primary">if</span> (!entry || entry.exp &lt;= timestamp) {
+      <span class="text-primary">if</span> (entry) <span class="text-primary">this</span>.cache.delete(key);
+      <span class="text-primary">return</span> -1;
+    }
+    <span class="text-primary">this</span>.cache.delete(key);
+    <span class="text-primary">this</span>.cache.set(key, entry);
+    <span class="text-primary">return</span> entry.val;
+  }
+}</code></pre>
+</div>
+</div>
+<!-- Editor Action Footer -->
+<div class="flex items-center justify-between px-space-md py-3 border-t border-outline-variant bg-surface-container">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Auto-saved 4s ago</span>
+<div class="flex items-center gap-2.5">
+<button class="flex items-center gap-1.5 rounded-full bg-surface-container-high border border-outline-variant px-4 py-2 font-title-sm text-title-sm text-on-surface hover:border-outline transition-all duration-150" id="run-code-btn">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+<span>Run Code</span>
+</button>
+<button class="flex items-center gap-1.5 rounded-full bg-primary-container text-on-primary-container px-5 py-2 font-title-sm text-title-sm hover:opacity-90 transition-all duration-150" id="submit-btn">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Submit Solution</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Panel 3: Test Cases & AI Assessment Output (Right, 3 cols) -->
+<section class="lg:col-span-3 flex flex-col min-h-0 rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden transition-all duration-150">
+<!-- Output Header -->
+<div class="flex items-center justify-between px-space-md py-3 border-b border-outline-variant bg-surface-container">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse-subtle" id="status-dot"></span>
+<span class="font-title-sm text-title-sm text-on-surface" id="status-label">4/4 Passed</span>
+</div>
+<button aria-label="Toggle output panel" class="w-7 h-7 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all duration-150" id="toggle-output-btn">
+<span class="material-symbols-outlined text-[16px]" id="toggle-icon">expand_less</span>
+</button>
+</div>
+<!-- Collapsible Content -->
+<div class="flex-1 overflow-y-auto p-space-md space-y-4 transition-all duration-150" id="output-body">
+<!-- Code Quality Score Card -->
+<div class="rounded-xl bg-surface-container border border-outline-variant p-3.5">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Code Quality Score</span>
+<span class="font-headline-sm text-headline-sm text-primary">94/100</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-[94%] rounded-full bg-primary-container"></div>
+</div>
+<div class="mt-3 grid grid-cols-2 gap-2">
+<div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-2">
+<div class="font-label-sm text-label-sm text-on-surface-variant">Time</div>
+<div class="font-mono-code text-[13px] font-semibold text-on-surface mt-0.5">O(1)</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-2">
+<div class="font-label-sm text-label-sm text-on-surface-variant">Space</div>
+<div class="font-mono-code text-[13px] font-semibold text-on-surface mt-0.5">O(N)</div>
+</div>
+</div>
+</div>
+<!-- Test Cases List -->
+<div class="space-y-2">
+<h2 class="font-label-lg text-label-lg text-on-surface-variant">Test Cases</h2>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between rounded-lg bg-surface-container border border-outline-variant px-3 py-2">
+<span class="font-body-sm text-body-sm text-on-surface">Case 1: Basic Eviction</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+</div>
+<div class="flex items-center justify-between rounded-lg bg-surface-container border border-outline-variant px-3 py-2">
+<span class="font-body-sm text-body-sm text-on-surface">Case 2: TTL Expiration</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+</div>
+<div class="flex items-center justify-between rounded-lg bg-surface-container border border-outline-variant px-3 py-2">
+<span class="font-body-sm text-body-sm text-on-surface">Case 3: Capacity 1 Edge</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+</div>
+<div class="flex items-center justify-between rounded-lg bg-surface-container border border-outline-variant px-3 py-2">
+<span class="font-body-sm text-body-sm text-on-surface">Case 4: Burst 10^5 Ops</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+</div>
+</div>
+</div>
+<!-- AI Assessment Feedback -->
+<div class="rounded-xl bg-surface-container border border-outline-variant p-3.5 space-y-1.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">auto_awesome</span>
+<span class="font-title-sm text-title-sm text-on-surface">AI Twin Feedback</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Clean <code class="font-mono-code text-on-surface">Map</code> insertion-order preservation yields true O(1) operations. Consider lazy-purging expired keys during <code class="font-mono-code text-on-surface">put()</code> to bound memory under sparse reads.
+              </p>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    // Collapsible output panel
+    const toggleBtn = document.getElementById('toggle-output-btn');
+    const outputBody = document.getElementById('output-body');
+    const toggleIcon = document.getElementById('toggle-icon');
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = outputBody.classList.toggle('hidden');
+      toggleIcon.textContent = isHidden ? 'expand_more' : 'expand_less';
+    });
+
+    // Run Code execution animation
+    const runBtn = document.getElementById('run-code-btn');
+    const statusLabel = document.getElementById('status-label');
+    const statusDot = document.getElementById('status-dot');
+    runBtn.addEventListener('click', () => {
+      statusLabel.textContent = 'Running Tests...';
+      statusDot.classList.remove('bg-secondary');
+      statusDot.classList.add('bg-primary-container');
+      setTimeout(() => {
+        statusLabel.textContent = '4/4 Passed';
+        statusDot.classList.remove('bg-primary-container');
+        statusDot.classList.add('bg-secondary');
+      }, 900);
+    });
+  </script>
+</body></html>

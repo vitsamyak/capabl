@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — Learning Roadmap</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    @keyframes revealUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .milestone-reveal {
+      animation: revealUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .milestone-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .milestone-card[data-expanded="true"] .milestone-body {
+      grid-template-rows: 1fr;
+    }
+    .milestone-body-inner {
+      overflow: hidden;
+    }
+    .milestone-chevron {
+      transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .milestone-card[data-expanded="true"] .milestone-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="flex min-h-screen w-full">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="hidden md:flex fixed docked full-height left-0 top-0 w-60 h-screen bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant flex-col justify-between p-space-md z-30">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-sm pt-space-xs">
+<div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="psychology" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-none tracking-tight">SkillTwin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Digital Twin AI</span>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full rounded-full bg-primary-container hover:bg-inverse-primary text-on-primary-container font-title-sm text-title-sm py-2.5 px-space-md flex items-center justify-center gap-space-sm transition-all duration-150 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
+<span>New Assessment</span>
+</button>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="psychology">psychology</span>
+<span>My Digital Twin</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment_turned_in">assignment_turned_in</span>
+<span>Skill Assessment</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="record_voice_over">record_voice_over</span>
+<span>AI Interview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="code">code</span>
+<span>Coding Arena</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
+<span>Career Analytics</span>
+</a>
+<!-- Active Tab: Learning Roadmap -->
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-surface-container-high text-on-surface dark:text-on-surface font-title-sm text-title-sm transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="map" style="font-variation-settings: 'FILL' 1;">map</span>
+<span>Learning Roadmap</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Twin Sync Card -->
+<div class="rounded-xl bg-surface-container p-space-md border border-outline-variant">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Twin Sync Status</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Live</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden mb-2">
+<div class="h-full w-[82%] bg-primary-container rounded-full"></div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">82% aligned to target role</p>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 md:pl-60 flex flex-col min-h-screen w-full">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 h-16 bg-surface dark:bg-surface/95 backdrop-blur-md">
+<div class="flex justify-between items-center w-full h-full px-space-lg max-w-7xl mx-auto">
+<!-- Left: Mobile Menu + Search Bar -->
+<div class="flex items-center gap-space-md flex-1 max-w-md">
+<button aria-label="Open navigation" class="md:hidden p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-full pl-10 pr-4 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container transition-all duration-150" placeholder="Search skills, milestones, or resources..." type="text"/>
+</div>
+</div>
+<!-- Right: Trailing Icon Actions + Avatar -->
+<div class="flex items-center gap-space-sm">
+<button aria-label="Toggle theme" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="dark_mode">dark_mode</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="settings">settings</span>
+</button>
+<div class="pl-1">
+<img alt="User profile avatar" class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A clean, modern studio portrait of a confident software engineer in their early thirties wearing minimalist dark-rimmed glasses and a charcoal crewneck sweater, illuminated by soft cool rim lighting against an obsidian dark background (#080808) with subtle cobalt blue ambient reflections, matching a sleek dark SaaS dashboard aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAu-AwifatMq9Cll1FdHoChp-MIlr9C94etaWuTNNZvXfNq8Z7lJrMqSyL8NARLwAuzZb5fooUZGJ_cTI3ocv1Qk0D3CGz5DFYN0CvivlKoGuWlAhGXfb4KAhhMMBFuVEZmcdSy53kCUDiRTXYcwiRFhpm2S0USjV0eiffpA9Z_mW5t3bXsZlZk4eHjb6SRR0uycHYxjwAwvgkazhPy4w5NdHVogt0LK253cjGAymf3"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-space-lg py-space-lg flex flex-col gap-space-lg">
+<!-- Top Hero & Target Role Selector Bento Row -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left: Page Title & Target Job Role Selector (8 cols) -->
+<div class="lg:col-span-8 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col justify-between gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">AI-Curated Path</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Updated 2h ago</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Career Roadmap</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Personalized milestone plan bridging your current Digital Twin to your target role.</p>
+</div>
+<!-- Target Job Role Selector -->
+<div class="flex flex-col gap-1.5 min-w-[240px]">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="role-selector">Target Job Role</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-high border border-outline-variant rounded-xl px-4 py-2.5 pr-10 font-title-sm text-title-sm text-on-surface focus:outline-none focus:border-primary-container transition-all duration-150 cursor-pointer" id="role-selector">
+<option selected="" value="Senior Full-Stack Engineer">Senior Full-Stack Engineer</option>
+<option value="Staff Platform Engineer">Staff Platform Engineer</option>
+<option value="AI Systems Architect">AI Systems Architect</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Timeline Summary Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-md border-t border-outline-variant">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="schedule">schedule</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Estimated Timeline</p>
+<p class="font-headline-sm text-headline-sm text-on-surface" id="timeline-estimate">6 Weeks</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="flag">flag</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Milestones</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">2 of 4 Completed</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Weekly Pace</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">8 hrs / week</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Current Readiness Score Gauge (4 cols) -->
+<div class="lg:col-span-4 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col items-center justify-between text-center">
+<div class="w-full flex items-center justify-between">
+<span class="font-title-lg text-title-lg text-on-surface">Readiness Score</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="verified">verified</span>
+</div>
+<!-- Circular Progress Ring -->
+<div class="relative w-36 h-36 my-2 flex items-center justify-center">
+<svg aria-hidden="true" class="w-full h-full -rotate-90" viewbox="0 0 120 120">
+<circle class="text-surface-container-highest" cx="60" cy="60" fill="none" r="50" stroke="currentColor" stroke-width="10"></circle>
+<circle class="text-primary-container transition-all duration-500" cx="60" cy="60" fill="none" id="readiness-arc" r="50" stroke="currentColor" stroke-dasharray="314.16" stroke-dashoffset="56.55" stroke-linecap="round" stroke-width="10"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-on-surface leading-none" id="readiness-value">82%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1">Match</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">You are <span class="text-on-surface font-title-sm">18% away</span> from full role readiness.</p>
+</div>
+</section>
+<!-- Skill Gap Analysis + Connected Milestone Timeline -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Skill Gap Analysis (4 cols) -->
+<div class="lg:col-span-4 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Skill Gap Analysis</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Required vs. Missing Skills</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-error-container/40 text-error font-label-sm text-label-sm">4 Gaps</span>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center gap-1 p-1 rounded-full bg-surface-container-high w-fit">
+<button class="gap-filter-btn px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg transition-all duration-150" data-gap-filter="all" type="button">All</button>
+<button class="gap-filter-btn px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" data-gap-filter="missing" type="button">Missing</button>
+<button class="gap-filter-btn px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" data-gap-filter="required" type="button">Acquired</button>
+</div>
+<!-- Skills List -->
+<div class="flex flex-col gap-space-sm" id="skill-gap-list">
+<!-- Missing Skill 1 -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-2" data-skill-type="missing">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Kubernetes Operators</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container/40 text-error font-label-sm text-label-sm">Missing</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-[25%] bg-error rounded-full"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Current: 25%</span>
+<span>Target: 80%</span>
+</div>
+</div>
+<!-- Missing Skill 2 -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-2" data-skill-type="missing">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Distributed Tracing</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container/40 text-error font-label-sm text-label-sm">Missing</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-[35%] bg-tertiary rounded-full"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Current: 35%</span>
+<span>Target: 85%</span>
+</div>
+</div>
+<!-- Missing Skill 3 -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-2" data-skill-type="missing">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">gRPC &amp; Protobuf</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-container/40 text-tertiary font-label-sm text-label-sm">Partial</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-[55%] bg-tertiary rounded-full"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Current: 55%</span>
+<span>Target: 80%</span>
+</div>
+</div>
+<!-- Acquired Skill 1 -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-2" data-skill-type="required">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">TypeScript &amp; React 19</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/25 text-primary font-label-sm text-label-sm">Verified</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-[94%] bg-primary-container rounded-full"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Current: 94%</span>
+<span>Target: 90%</span>
+</div>
+</div>
+<!-- Acquired Skill 2 -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-2" data-skill-type="required">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">PostgreSQL Tuning</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/25 text-primary font-label-sm text-label-sm">Verified</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-[88%] bg-primary-container rounded-full"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Current: 88%</span>
+<span>Target: 85%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Interactive Connected Milestone Timeline (8 cols) -->
+<div class="lg:col-span-8 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Interactive Milestone Timeline</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Click any milestone to expand tasks and recommended resources.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Overall Progress</span>
+<span class="font-title-sm text-title-sm text-primary">50%</span>
+</div>
+</div>
+<!-- Overall Progress Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-1/2 bg-primary-container rounded-full transition-all duration-500"></div>
+</div>
+<!-- Connected Vertical Timeline -->
+<div class="relative pl-6 flex flex-col gap-space-md before:content-[''] before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-[2px] before:bg-outline-variant">
+<!-- Milestone 1: Completed -->
+<div class="milestone-card milestone-reveal relative rounded-xl bg-surface-container border border-outline-variant p-space-md transition-all duration-150 hover:border-outline" data-expanded="false" style="animation-delay: 0ms;">
+<span class="absolute -left-[21px] top-6 w-4 h-4 rounded-full bg-primary-container border-2 border-surface-container-low flex items-center justify-center"></span>
+<button class="milestone-toggle w-full flex items-center justify-between gap-space-md text-left" type="button">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Week 1</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/25 text-primary font-label-sm text-label-sm">Completed</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">1. System Design &amp; API Gateway Patterns</h3>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline">4 / 4 tasks</span>
+<span class="material-symbols-outlined milestone-chevron text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<div class="milestone-body">
+<div class="milestone-body-inner pt-space-md mt-space-md border-t border-outline-variant flex flex-col gap-space-md">
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Rate limiting with Redis Token Bucket</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Circuit breaker implementation in Node.js</span>
+</label>
+</div>
+<div class="flex flex-wrap gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface hover:border-primary-container transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="menu_book">menu_book</span>
+<span>API Gateway Deep Dive (25m)</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Milestone 2: Completed -->
+<div class="milestone-card milestone-reveal relative rounded-xl bg-surface-container border border-outline-variant p-space-md transition-all duration-150 hover:border-outline" data-expanded="false" style="animation-delay: 80ms;">
+<span class="absolute -left-[21px] top-6 w-4 h-4 rounded-full bg-primary-container border-2 border-surface-container-low"></span>
+<button class="milestone-toggle w-full flex items-center justify-between gap-space-md text-left" type="button">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Week 2</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/25 text-primary font-label-sm text-label-sm">Completed</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">2. High-Throughput gRPC &amp; Protobuf Services</h3>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline">3 / 3 tasks</span>
+<span class="material-symbols-outlined milestone-chevron text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<div class="milestone-body">
+<div class="milestone-body-inner pt-space-md mt-space-md border-t border-outline-variant flex flex-col gap-space-md">
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Define bidirectional streaming Protobuf contracts</span>
+</label>
+</div>
+<div class="flex flex-wrap gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface hover:border-primary-container transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="code">code</span>
+<span>gRPC Benchmark Lab (40m)</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Milestone 3: In Progress (Expanded by default) -->
+<div class="milestone-card milestone-reveal relative rounded-xl bg-surface-container border border-primary-container/60 p-space-md transition-all duration-150" data-expanded="true" style="animation-delay: 160ms;">
+<span class="absolute -left-[21px] top-6 w-4 h-4 rounded-full bg-primary border-2 border-surface-container-low ring-4 ring-primary-container/25"></span>
+<button class="milestone-toggle w-full flex items-center justify-between gap-space-md text-left" type="button">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Weeks 3–4</span>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-container/40 text-tertiary font-label-sm text-label-sm">In Progress</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">3. Kubernetes Operators &amp; Custom Controllers</h3>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-body-sm text-body-sm text-primary hidden sm:inline">2 / 4 tasks</span>
+<span class="material-symbols-outlined milestone-chevron text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<div class="milestone-body">
+<div class="milestone-body-inner pt-space-md mt-space-md border-t border-outline-variant flex flex-col gap-space-md">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Build production-grade Custom Resource Definitions (CRDs) and reconciliation loops to close your primary infrastructure gap.</p>
+<div class="flex flex-col gap-2.5">
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Scaffold Operator with Kubebuilder</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Implement idempotent Reconcile() loop</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Add Finalizers &amp; Status Subresources</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Deploy &amp; test on Kind cluster</span>
+</label>
+</div>
+<div class="flex flex-col gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Recommended Resources</span>
+<div class="flex flex-wrap gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface hover:border-primary-container transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="play_circle">play_circle</span>
+<span>Kubebuilder Production Workshop (1h 20m)</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface hover:border-primary-container transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="terminal">terminal</span>
+<span>Interactive K8s Operator Sandbox</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Milestone 4: Upcoming -->
+<div class="milestone-card milestone-reveal relative rounded-xl bg-surface-container border border-outline-variant p-space-md transition-all duration-150 hover:border-outline" data-expanded="false" style="animation-delay: 240ms;">
+<span class="absolute -left-[21px] top-6 w-4 h-4 rounded-full bg-surface-container-highest border-2 border-outline-variant"></span>
+<button class="milestone-toggle w-full flex items-center justify-between gap-space-md text-left" type="button">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Weeks 5–6</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Upcoming</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">4. Distributed Tracing with OpenTelemetry</h3>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline">0 / 3 tasks</span>
+<span class="material-symbols-outlined milestone-chevron text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</button>
+<div class="milestone-body">
+<div class="milestone-body-inner pt-space-md mt-space-md border-t border-outline-variant flex flex-col gap-space-md">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Instrument microservices end-to-end with OpenTelemetry spans, context propagation, and Jaeger/Tempo dashboards.</p>
+<div class="flex flex-wrap gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface hover:border-primary-container transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="menu_book">menu_book</span>
+<span>OpenTelemetry Collector Architecture (35m)</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    // Expandable milestone cards
+    document.querySelectorAll('.milestone-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.milestone-card');
+        const isExpanded = card.getAttribute('data-expanded') === 'true';
+        card.setAttribute('data-expanded', String(!isExpanded));
+      });
+    });
+
+    // Skill gap filter pills
+    const filterButtons = document.querySelectorAll('.gap-filter-btn');
+    const skillItems = document.querySelectorAll('#skill-gap-list > div');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-gap-filter');
+        filterButtons.forEach((b) => {
+          b.classList.remove('bg-primary-container', 'text-on-primary-container');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-primary-container', 'text-on-primary-container');
+        btn.classList.remove('text-on-surface-variant');
+
+        skillItems.forEach((item) => {
+          const type = item.getAttribute('data-skill-type');
+          item.style.display = (filter === 'all' || filter === type) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // Target role selector updates readiness & timeline
+    const roleData = {
+      'Senior Full-Stack Engineer': { readiness: 82, timeline: '6 Weeks' },
+      'Staff Platform Engineer': { readiness: 68, timeline: '10 Weeks' },
+      'AI Systems Architect': { readiness: 74, timeline: '8 Weeks' }
+    };
+    const roleSelector = document.getElementById('role-selector');
+    const readinessValue = document.getElementById('readiness-value');
+    const readinessArc = document.getElementById('readiness-arc');
+    const timelineEstimate = document.getElementById('timeline-estimate');
+
+    roleSelector.addEventListener('change', (e) => {
+      const data = roleData[e.target.value];
+      if (!data) return;
+      readinessValue.textContent = `${data.readiness}%`;
+      timelineEstimate.textContent = data.timeline;
+      const circumference = 314.16;
+      readinessArc.style.strokeDashoffset = String(circumference - (circumference * data.readiness) / 100);
+    });
+  </script>
+</body></html>

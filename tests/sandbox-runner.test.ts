@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { runCodeInSandbox } from "@/lib/sandbox/runner";
 import {
   CODING_CHALLENGES_SEED,
@@ -6,6 +6,11 @@ import {
 } from "@/lib/assessments/catalog";
 
 describe("Isolated sandbox runner security & determinism", () => {
+  beforeEach(() => {
+    delete process.env.SANDBOX_API_URL;
+    process.env.ALLOW_LOCAL_SANDBOX = "true";
+  });
+
   const lruChallenge = CODING_CHALLENGES_SEED.find(
     (c) => c.slug === "lru-cache-ttl"
   )!;

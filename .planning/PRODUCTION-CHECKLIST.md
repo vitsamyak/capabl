@@ -1,6 +1,6 @@
 # CAPABL — Production Deployment Checklist
 
-Complete every section below before promoting CAPABL from local evaluation to public production (e.g., Vercel + managed PostgreSQL + isolated sandbox service). **Never commit real secrets.**
+Complete every section below before promoting CAPABL from local evaluation to public production. **Never commit real secrets.**
 
 ---
 
@@ -8,50 +8,72 @@ Complete every section below before promoting CAPABL from local evaluation to pu
 
 | Variable | Status in `.env.example` | Required for Launch | Purpose & Notes |
 |---|---|---|---|
-| `DATABASE_URL` | Present | **Yes** | Managed PostgreSQL 16/17 connection string (with SSL `sslmode=require` and pooling e.g. PgBouncer/Supabase pooler + `DIRECT_URL` if using migrations separately) |
-| `AUTH_SECRET` | Present | **Yes** | Cryptographic JWT/session signing secret (`openssl rand -base64 32`); also update `src/middleware.ts` (`getToken`) compatible secret |
-| `AUTH_URL` | Present | **Yes** | Canonical production origin (`https://app.capabl.ai`), sets OAuth redirect & Auth.js origin |
-| `GEMINI_API_KEY` | Present | Recommended | Live `@google/genai` inference (`gemini-2.5-flash`) for skill extraction, code/workplace review, Aria interview, and roadmap generation (falls back deterministically if absent) |
-| `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` | Present | Optional | Google OAuth sign-in on `/auth` |
-| `GITHUB_CLIENT_ID` & `GITHUB_CLIENT_SECRET` | Present | Optional | GitHub OAuth & repository sync (`/api/integrations/github`) |
-| `SANDBOX_API_URL` | **Add to `.env.example`** | **Mandatory for Cloud** | URL of isolated container/Firecracker sandbox runner for TypeScript, JavaScript, Python, and Go execution |
-| `SANDBOX_API_SECRET` | **Recommended Addition** | **Mandatory w/ Sandbox** | Bearer token authenticating Next.js server requests to `SANDBOX_API_URL` |
-| Email Provider (`RESEND_API_KEY` / SMTP) | Future Addition | Needed for Forgot Password | Required once `/auth` password-reset email delivery is implemented |
+| `DATABASE_URL` | Present | **Yes** | Managed PostgreSQL 16/17 connection string (`sslmode=require` + pooling) |
+| `AUTH_SECRET` | Present | **Yes** | Cryptographic JWT signing secret (`openssl rand -base64 32`) used by Auth.js & `src/proxy.ts` |
+| `AUTH_URL` | Present | **Yes** | Canonical HTTPS production origin (`https://app.capabl.ai`) |
+| `ENCRYPTION_KEY` | Present | **Yes** | 64-char hex key (`openssl rand -hex 32`) for AES-256-GCM OAuth tokens & TOTP secrets |
+| `SANDBOX_API_URL` | Present | **Yes** | HTTPS endpoint of isolated container/microVM runner (`docker/sandbox-runner/` reference) |
+| `SANDBOX_API_SECRET` | Present | **Yes** | Shared Bearer + HMAC-SHA256 secret authenticating Next.js requests to `SANDBOX_API_URL` |
+| `ALLOW_LOCAL_SANDBOX` | `"false"` | **No (`false` in prod)** | Strictly `"false"` in production; production fails closed regardless |
+| `RATE_LIMIT_BACKEND` | Present | **Yes** | `"upstash"` (preferred) or explicit `"postgres"` fallback |
+| `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` | Present | Preferred in Prod | Upstash Redis REST pipeline credentials |
+| `RESEND_API_KEY` & `EMAIL_FROM` | Present | **Yes** | Password reset transactional delivery (dev preview strictly gated to `NODE_ENV=development`) |
+| `CSP_ENFORCE` | `"false"` initially | Toggle `"true"` post-check | Start in `Content-Security-Policy-Report-Only`; flip `"true"` after confirming zero violations |
+| `GEMINI_API_KEY` | Present | Recommended | `@google/genai` synthesis, interview & evaluations |
+| `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Present | Optional | OAuth providers |
+| `SENTRY_DSN` | Present | Recommended | Error tracking paired with secret-scrubbing `src/lib/logger.ts` |
+
+Validate configuration before startup via `validateEnvironment()` / `assertProductionEnv()` (`src/lib/env.ts`).
 
 ---
 
-## 2. Infrastructure & Database Migration
+## 2. Database Migration, Backup & Restore SOP
 
-- [ ] Provision managed PostgreSQL 16+ database (SSL enabled, automated daily backups + point-in-time recovery enabled).
-- [ ] Run production migrations cleanly via `npx prisma migrate deploy` (never `prisma db push` in production).
-- [ ] Verify applied migrations: `20261205051221_init`, `20261205052535_update_accent_default`, `20261205053328_phase2_onboarding_fields`.
-- [ ] Add composite indexes on `Submission(userId, createdAt)`, `InterviewSession(userId, createdAt)`, and `TwinActivityEvent(userId, createdAt)` when traffic scales.
-- [ ] Confirm resume persistence model: CAPABL stores parsed text in `EvidenceArtifact.metadata` (`PostgreSQL`), requiring **no** ephemeral local filesystem storage on Vercel.
+- [ ] Provision managed PostgreSQL 16+ database (SSL enabled, automated daily snapshots + PITR).
+- [ ] Run forward-only migrations prior to traffic shift:
+  ```bash
+  npx prisma migrate deploy
+  npx prisma migrate status
+  ```
+- [ ] Verify Phase 7 hardening migrations applied: `20261205115043_add_rate_limit_buckets` (`RateLimitBucket`), `20261205115559_add_auth_hardening` (`PasswordResetToken`, 2FA & `passwordUpdatedAt` fields).
+- [ ] Pre-release backup & restore verification procedure:
+  ```bash
+  # Backup prior to deploy
+  pg_dump "$DATABASE_URL" --format=custom --file="backup_$(date +%Y%m%d_%H%M%S).dump"
 
----
-
-## 3. OAuth & Public Routing Configuration
-
-- [ ] Configure Google OAuth Authorized Redirect URI: `https://<domain>/api/auth/callback/google`.
-- [ ] Configure GitHub OAuth Authorization Callback URL: `https://<domain>/api/auth/callback/github` with `read:user user:email public_repo` scope.
-- [ ] Verify public Digital Twin routes (`/twin/[handle]`) resolve cleanly over HTTPS with SSR PII-filtering active.
-
----
-
-## 4. Sandboxed Coding Runner Deployment (Critical)
-
-- [ ] **Do not run untrusted user code locally inside Vercel Serverless Functions.** Deploy an isolated container/microVM runner (Docker/gVisor/Firecracker/Judge0/Piston) behind `SANDBOX_API_URL`.
-- [ ] Enforce per-run limits inside the remote sandbox: no outbound internet/VPC egress (`--network=none`), read-only rootfs, non-root UID, `<= 128MB` RAM, `<= 3s` wall-clock timeout, seccomp profile.
-- [ ] Add shared HMAC/Bearer header validation between Next.js (`/api/arena/*`) and `SANDBOX_API_URL`.
-- [ ] Block `node:net`, `node:http`, `node:https`, `node:tls`, and `node:dns` inside local Node `--permission` fallback harness for local dev safety.
+  # Restore drill into staging DB
+  pg_restore --clean --if-exists --no-owner --dbname="$STAGING_DATABASE_URL" backup_YYYYMMDD_HHMMSS.dump
+  ```
 
 ---
 
-## 5. Security, Monitoring & Rollback
+## 3. Isolated Remote Sandbox Infrastructure (Required External Deployment)
 
-- [ ] Add HTTP security headers in `next.config.ts` (`Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, scoped `Content-Security-Policy`).
-- [ ] Add Upstash Redis / Edge rate limiting on `/api/auth/*`, `/api/evidence/resume`, `/api/arena/*`, and `/api/interview/*`.
-- [ ] Implement server-backed Forgot Password tokens and enforce TOTP 2FA during login when `twoFactorEnabled` is `true`.
-- [ ] Migrate `src/middleware.ts` to Next.js 16 `src/proxy.ts`.
-- [ ] Wire structured error logging & monitoring (Sentry / OpenTelemetry / Vercel Logs) — scrub `Authorization`, `Cookie`, `access_token`, and PII.
-- [ ] **Rollback Strategy:** Vercel instant deployment rollback to previous immutable build + additive forward-only Prisma migrations (keep DB snapshots prior to any destructive migration).
+- [ ] Build & deploy hardened runner from `docker/sandbox-runner/`:
+  - Non-root UID `10001` (`USER sandbox`)
+  - Read-only rootfs (`--read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m`)
+  - Dropped capabilities (`--cap-drop=ALL --security-opt no-new-privileges`)
+  - Network disabled (`--network=none`)
+  - CPU/Memory/PID limits (`--cpus=0.5 --memory=128m --pids-limit=32`)
+  - Zero Docker socket access inside container
+- [ ] Configure `SANDBOX_API_URL` and `SANDBOX_API_SECRET` cleanly in production runtime and smoke-test `POST /api/arena/run` and `POST /api/arena/submit`.
+- [ ] Confirm production returns HTTP `503` when `SANDBOX_API_URL` is intentionally unreachable (fail-closed verification).
+
+---
+
+## 4. Security Headers & CSP Phased Enforcement
+
+- [ ] Deploy with `CSP_ENFORCE="false"` (`Content-Security-Policy-Report-Only`) and confirm zero CSP console violations across `/arena` (`/public/monaco/vs`), `/auth` (2FA + reset), `/assessments`, and `/interview` (microphone / `SpeechRecognition`).
+- [ ] Set `CSP_ENFORCE="true"` in production environment variables and redeploy to enforce `Content-Security-Policy`.
+- [ ] Confirm `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` headers on live responses.
+
+---
+
+## 5. Monitoring, Dependency Policy & Rollback SOP
+
+- [ ] Attach Sentry / log aggregation consuming `src/lib/logger.ts` (`[REDACTED]` secret scrubbing active).
+- [ ] Verify `@prisma/client@^6.19.3` remains pinned until scheduled post-launch Prisma 7 upgrade (`.planning/PRISMA-V7-MIGRATION-NOTE.md`).
+- [ ] **Rollback Procedure:**
+  1. Immediately promote previous immutable build in hosting platform (`vercel rollback` or container digest rollback).
+  2. Never run destructive rollbacks against PostgreSQL without restoring the pre-deploy `pg_dump` snapshot or applying an explicit additive forward migration.
+  3. Rotate `AUTH_SECRET`, `SANDBOX_API_SECRET`, or `ENCRYPTION_KEY` cleanly if secret exposure is suspected (rotation of `ENCRYPTION_KEY` requires re-encrypting OAuth/2FA fields first).

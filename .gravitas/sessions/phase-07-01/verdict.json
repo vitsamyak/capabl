@@ -1,0 +1,11 @@
+{
+  "task_id": "phase-07-01",
+  "verdict": "VERDICT: PASS (client & reference Docker spec verified locally; hosted production SANDBOX_API_URL deployment pending external infra)",
+  "verified_at": "2026-12-05T17:20:05+05:30",
+  "evidence": [
+    "src/lib/sandbox/runner.ts enforces NODE_ENV=production fail-closed refusal (503/422), requires ALLOW_LOCAL_SANDBOX='true' in non-production, signs remote requests with Bearer + HMAC-SHA256, checks remote payloads via Zod, caps concurrency (8), and blocks CommonJS node:net/http/https/tls/dns/dgram imports locally",
+    "docker/sandbox-runner/{Dockerfile,server.mjs,README.md} verified via node --check specifying non-root UID 10001, --read-only, --cap-drop=ALL, --network=none, CPU/memory/PID/timeout/output limits, ephemeral cleanup, and zero Docker socket access",
+    "tests/sandbox-remote-security.test.ts (5/5), tests/sandbox-runner.test.ts (5/5), and tests/arena-api.test.ts (4/4) passed",
+    "Production Status: Hosted isolated SANDBOX_API_URL deployment verification remains UNVERIFIED_IN_PROD until external container infra is deployed"
+  ]
+}

@@ -24,7 +24,12 @@ model User {
   selectedSkills       String[]  @default([])
   publicHandle         String?   @unique
   isPublic            Boolean   @default(false)
-  twoFactorEnabled    Boolean   @default(false)
+  twoFactorEnabled      Boolean   @default(false)
+  twoFactorSecretEnc    String?
+  twoFactorBackupHashes Json?
+  twoFactorVerifiedAt   DateTime?
+  twoFactorLastUsedStep Int?
+  passwordUpdatedAt     DateTime?
   notifyAssessments   Boolean   @default(true)
   notifyTwinUpdates   Boolean   @default(true)
   notifyRecruiters    Boolean   @default(false)
@@ -44,8 +49,9 @@ model User {
   evidenceArtifacts EvidenceArtifact[]
   submissions       Submission[]
   interviewSessions InterviewSession[]
-  roadmaps          CareerRoadmap[]
-  activityEvents    TwinActivityEvent[]
+  roadmaps            CareerRoadmap[]
+  activityEvents      TwinActivityEvent[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Account {
@@ -270,4 +276,24 @@ model TwinActivityEvent {
   createdAt   DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(1)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

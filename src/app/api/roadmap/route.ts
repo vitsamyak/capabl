@@ -5,6 +5,11 @@ import {
   regenerateCareerRoadmap,
 } from "@/lib/roadmap/engine";
 import { roadmapGenerateSchema } from "@/lib/validation";
+import {
+  enforceRateLimit,
+  RATE_LIMIT_POLICIES,
+  rateLimitResponse,
+} from "@/lib/security/rate-limit";
 
 export async function GET() {
   const session = await auth();
@@ -30,6 +35,15 @@ export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limitCheck = await enforceRateLimit({
+    req,
+    policy: RATE_LIMIT_POLICIES.aiSynthesis,
+    userId: session.user.id,
+  });
+  if (!limitCheck.allowed) {
+    return rateLimitResponse(limitCheck);
   }
 
   try {

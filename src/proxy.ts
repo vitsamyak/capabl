@@ -22,7 +22,7 @@ export function isProtectedPath(pathname: string): boolean {
   );
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!isProtectedPath(pathname)) {
@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest) {
     secureCookie: request.nextUrl.protocol === "https:",
   });
 
-  if (!token) {
+  if (!token || token.revoked || !token.sub) {
     const authUrl = new URL("/auth", request.url);
     authUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(authUrl);

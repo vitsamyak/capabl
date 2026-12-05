@@ -1,0 +1,12 @@
+{
+  "task_id": "phase-07-03",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T17:26:00+05:30",
+  "evidence": [
+    "Self-hosted Monaco assets synced to public/monaco/vs via scripts/sync-monaco.mjs and CodingArenaWorkspace.tsx loader.config({ paths: { vs: '/monaco/vs' } })",
+    "src/lib/security/headers.ts + next.config.ts emit HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, and Content-Security-Policy-Report-Only by default (CSP_ENFORCE='true' gate)",
+    "src/lib/security/crypto.ts provides AES-256-GCM enc:v1 encryption wired into src/lib/auth.ts linkAccount and src/app/api/integrations/github/route.ts",
+    "src/lib/security/request-origin.ts validates Origin/Referer/Sec-Fetch-Site on state-changing routes",
+    "npx tsc --noEmit && npm run lint && npm run test (18/18 files, 78/78 tests) && npm run build passed"
+  ]
+}

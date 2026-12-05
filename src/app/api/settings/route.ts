@@ -3,6 +3,10 @@ import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 import { settingsPatchSchema } from "@/lib/validation";
 
 const SAFE_USER_SELECT = {
@@ -44,6 +48,11 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -62,8 +71,40 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const { currentPassword, newPassword, publicHandle, ...profileFields } =
-      parsed.data;
+    const {
+      currentPassword,
+      newPassword,
+      publicHandle,
+      twoFactorEnabled,
+      ...profileFields
+    } = parsed.data;
+
+    if (typeof twoFactorEnabled === "boolean") {
+      const twoFactorState = await db.user.findUnique({
+        where: { id: session.user.id },
+        select: { twoFactorEnabled: true, twoFactorVerifiedAt: true },
+      });
+
+      if (twoFactorEnabled && !twoFactorState?.twoFactorVerifiedAt) {
+        return NextResponse.json(
+          {
+            error:
+              "Complete authenticator setup and verification before enabling two-factor authentication.",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (!twoFactorEnabled && twoFactorState?.twoFactorEnabled) {
+        return NextResponse.json(
+          {
+            error:
+              "Use the verified 2FA disable workflow with your current code to turn off two-factor authentication.",
+          },
+          { status: 400 }
+        );
+      }
+    }
 
     if (publicHandle) {
       const taken = await db.user.findFirst({
@@ -109,8 +150,11 @@ export async function PATCH(req: Request) {
       where: { id: session.user.id },
       data: {
         ...profileFields,
+        ...(typeof twoFactorEnabled === "boolean" ? { twoFactorEnabled } : {}),
         ...(publicHandle ? { publicHandle } : {}),
-        ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
+        ...(nextPasswordHash
+          ? { passwordHash: nextPasswordHash, passwordUpdatedAt: new Date() }
+          : {}),
       },
       select: SAFE_USER_SELECT,
     });

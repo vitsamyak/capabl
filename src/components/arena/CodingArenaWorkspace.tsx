@@ -53,14 +53,21 @@ import {
 } from "@/lib/arena/layout";
 import { cn } from "@/lib/utils";
 
-const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center bg-[#0B0B0B] font-mono text-xs text-[#707070]">
-      Loading Monaco IDE...
-    </div>
-  ),
-});
+const MonacoEditor = dynamic(
+  async () => {
+    const mod = await import("@monaco-editor/react");
+    mod.loader.config({ paths: { vs: "/monaco/vs" } });
+    return mod.default;
+  },
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full items-center justify-center bg-[#0B0B0B] font-mono text-xs text-[#707070]">
+        Loading Monaco IDE...
+      </div>
+    ),
+  }
+);
 
 export interface ArenaChallengeView {
   id: string;

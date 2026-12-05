@@ -3,8 +3,18 @@ import { auth, isGitHubOAuthEnabled } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { syncGitHubRepositories } from "@/lib/github/sync";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
+import { decryptSecret } from "@/lib/security/crypto";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 
-export async function POST() {
+export async function POST(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -24,9 +34,8 @@ export async function POST() {
   }
 
   try {
-    const { githubUsername, repos } = await syncGitHubRepositories(
-      account.access_token
-    );
+    const accessToken = decryptSecret(account.access_token);
+    const { githubUsername, repos } = await syncGitHubRepositories(accessToken);
     const connectedAt = new Date();
 
     const artifacts = await db.$transaction(async (tx) => {

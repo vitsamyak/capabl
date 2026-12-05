@@ -92,6 +92,18 @@ export function SettingsView({
   const [newPassword, setNewPassword] = useState("");
   const [showPasswordForm, setShowPasswordForm] = useState(false);
 
+  const [twoFactorSetupData, setTwoFactorSetupData] = useState<{
+    secret: string;
+    otpauthUri: string;
+    qrDataUrl: string;
+  } | null>(null);
+  const [twoFactorVerifyCode, setTwoFactorVerifyCode] = useState("");
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [showDisable2faForm, setShowDisable2faForm] = useState(false);
+  const [disable2faPassword, setDisable2faPassword] = useState("");
+  const [disable2faCode, setDisable2faCode] = useState("");
+  const [twoFactorBusy, setTwoFactorBusy] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -425,26 +437,211 @@ export function SettingsView({
               )}
             </div>
 
-            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
-              <div>
-                <p className="text-sm font-medium text-[#F5F3EE]">
-                  Two-Factor Auth (2FA)
-                </p>
-                <p className="text-xs text-[#999999]">
-                  {twoFactorEnabled ? "Enabled on account" : "Not enabled"}
-                </p>
+            <div className="space-y-3 rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-[#F5F3EE]">
+                    Two-Factor Auth (2FA)
+                  </p>
+                  <p className="text-xs text-[#999999]">
+                    {twoFactorEnabled
+                      ? "Verified TOTP active on account"
+                      : "Not enabled — authenticator verification required"}
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={twoFactorEnabled}
+                  label="Toggle two-factor authentication"
+                  onChange={async (next) => {
+                    setStatusMessage(null);
+                    setErrorMessage(null);
+                    if (next) {
+                      if (twoFactorSetupData) {
+                        setTwoFactorSetupData(null);
+                        return;
+                      }
+                      setTwoFactorBusy(true);
+                      try {
+                        const res = await fetch("/api/settings/2fa/setup", {
+                          method: "POST",
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                          setErrorMessage(
+                            data.error || "Unable to start 2FA setup."
+                          );
+                        } else {
+                          setTwoFactorSetupData(data);
+                          setRecoveryCodes(null);
+                        }
+                      } catch {
+                        setErrorMessage("Network error starting 2FA setup.");
+                      } finally {
+                        setTwoFactorBusy(false);
+                      }
+                    } else {
+                      setShowDisable2faForm((prev) => !prev);
+                    }
+                  }}
+                />
               </div>
-              <ToggleSwitch
-                checked={twoFactorEnabled}
-                label="Toggle two-factor authentication"
-                onChange={(next) => {
-                  setTwoFactorEnabled(next);
-                  patchSettings(
-                    { twoFactorEnabled: next },
-                    `2FA preference ${next ? "enabled" : "disabled"}.`
-                  );
-                }}
-              />
+
+              {twoFactorSetupData && !twoFactorEnabled && (
+                <div className="space-y-3 rounded-md border border-[#292929] bg-[#111111] p-4">
+                  <p className="text-xs font-medium text-[#F5F3EE]">
+                    1. Scan QR code with your authenticator app, or enter the
+                    setup key manually:
+                  </p>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={twoFactorSetupData.qrDataUrl}
+                      alt="Authenticator QR code"
+                      width={144}
+                      height={144}
+                      className="rounded border border-[#292929] bg-[#F5F3EE] p-1"
+                    />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <p className="text-[11px] uppercase tracking-wider text-[#707070]">
+                        Manual Setup Key
+                      </p>
+                      <code className="block break-all rounded border border-[#292929] bg-[#171717] px-2.5 py-2 font-mono text-xs text-[#C6B99F]">
+                        {twoFactorSetupData.secret}
+                      </code>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="text"
+                      value={twoFactorVerifyCode}
+                      onChange={(e) => setTwoFactorVerifyCode(e.target.value)}
+                      placeholder="Enter 6-digit verification code"
+                      className="h-9 flex-1 rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-sm tracking-widest text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={twoFactorBusy || twoFactorVerifyCode.trim().length < 6}
+                      onClick={async () => {
+                        setTwoFactorBusy(true);
+                        setErrorMessage(null);
+                        setStatusMessage(null);
+                        try {
+                          const res = await fetch("/api/settings/2fa/verify", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ code: twoFactorVerifyCode }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) {
+                            setErrorMessage(
+                              data.error || "Invalid verification code."
+                            );
+                          } else {
+                            setTwoFactorEnabled(true);
+                            setTwoFactorSetupData(null);
+                            setTwoFactorVerifyCode("");
+                            setRecoveryCodes(data.recoveryCodes ?? []);
+                            setStatusMessage(
+                              "Two-factor authentication verified and enabled."
+                            );
+                          }
+                        } catch {
+                          setErrorMessage("Network error verifying 2FA code.");
+                        } finally {
+                          setTwoFactorBusy(false);
+                        }
+                      }}
+                    >
+                      Verify &amp; Activate
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {recoveryCodes && recoveryCodes.length > 0 && (
+                <div className="space-y-2 rounded-md border border-[#C6B99F]/40 bg-[#111111] p-4">
+                  <p className="text-xs font-semibold text-[#C6B99F]">
+                    Save your one-time recovery codes now (shown only once):
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 font-mono text-xs text-[#F5F3EE] sm:grid-cols-4">
+                    {recoveryCodes.map((code) => (
+                      <div
+                        key={code}
+                        className="rounded border border-[#292929] bg-[#171717] px-2 py-1.5 text-center"
+                      >
+                        {code}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {showDisable2faForm && twoFactorEnabled && (
+                <div className="space-y-3 rounded-md border border-[#292929] bg-[#111111] p-4">
+                  <p className="text-xs text-[#999999]">
+                    Confirm your password and a valid authenticator or recovery
+                    code to disable 2FA:
+                  </p>
+                  <input
+                    type="password"
+                    value={disable2faPassword}
+                    onChange={(e) => setDisable2faPassword(e.target.value)}
+                    placeholder="Current password"
+                    className="h-9 w-full rounded-md border border-[#292929] bg-[#171717] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                  />
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="text"
+                      value={disable2faCode}
+                      onChange={(e) => setDisable2faCode(e.target.value)}
+                      placeholder="6-digit TOTP or recovery code"
+                      className="h-9 flex-1 rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={twoFactorBusy}
+                      onClick={async () => {
+                        setTwoFactorBusy(true);
+                        setErrorMessage(null);
+                        setStatusMessage(null);
+                        try {
+                          const res = await fetch("/api/settings/2fa/disable", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              currentPassword: disable2faPassword,
+                              code: disable2faCode,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) {
+                            setErrorMessage(
+                              data.error || "Unable to disable 2FA."
+                            );
+                          } else {
+                            setTwoFactorEnabled(false);
+                            setShowDisable2faForm(false);
+                            setDisable2faPassword("");
+                            setDisable2faCode("");
+                            setRecoveryCodes(null);
+                            setStatusMessage(
+                              "Two-factor authentication disabled."
+                            );
+                          }
+                        } catch {
+                          setErrorMessage("Network error disabling 2FA.");
+                        } finally {
+                          setTwoFactorBusy(false);
+                        }
+                      }}
+                    >
+                      Confirm Disable
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </div>

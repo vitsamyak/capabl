@@ -3,13 +3,27 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { extractSkillsFromEvidence } from "@/lib/ai/extract-skills";
 import { syncCareerRoadmapForUser } from "@/lib/roadmap/engine";
+import {
+  enforceRateLimit,
+  RATE_LIMIT_POLICIES,
+  rateLimitResponse,
+} from "@/lib/security/rate-limit";
 
-export async function POST() {
+export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const limitCheck = await enforceRateLimit({
+    req,
+    policy: RATE_LIMIT_POLICIES.aiSynthesis,
+    userId,
+  });
+  if (!limitCheck.allowed) {
+    return rateLimitResponse(limitCheck);
+  }
 
   const user = await db.user.findUnique({
     where: { id: userId },

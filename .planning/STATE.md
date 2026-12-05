@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: phase_7_planned_awaiting_approval
+status: phase_7_awaiting_human_verification
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 24
-  completed_plans: 17
-  percent: 71
+  completed_plans: 22
+  percent: 92
 ---
 
 # Project State
@@ -16,23 +16,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Transform unverified potential into measurable, artifact-linked proof of engineering and professional capability.
-**Current focus:** **Phases 1, 2, 3, 5, and 6 closed** (`17/24` total plans complete). **Phase 7: Production Hardening & Launch Readiness** (`07-01..06`) is planned cleanly and awaiting human approval before execution (note: `04-03` `/assessments` visual checkpoint is rolled into Phase 7 Wave 6 for explicit final verification).
+**Current focus:** **Phase 7 Waves 1–5 complete & verified (`22/24` total plans done).** Currently paused at **Wave 6 (`07-06`) blocking human visual verification checkpoint** covering pending `04-03` (`/assessments`), self-hosted Monaco (`/public/monaco/vs`), Report-Only CSP browser check, and Phase 7 Password Reset + TOTP 2FA flows (external hosted `SANDBOX_API_URL` service deployment remains `UNVERIFIED_IN_PROD`).
 
 ## Current Position
 
-Phase: 7 of 7 (Production Hardening & Launch Readiness — Planned)
-Plan: 0 of 6 executed (`07-01..06` ready for review; zero app files modified during planning)
-Status: Phase 7 Planned — Awaiting human approval
-Last activity: 2026-12-05 — Initialized and planned Phase 7 across 6 verification waves (`HARD-01..07`)
+Phase: 7 of 7 (Production Hardening & Launch Readiness — Wave 6 Human Gate)
+Plan: 5 of 6 executed (`07-01..05` PASS locally; `07-06` automated/E2E complete, human checkpoint open)
+Status: Awaiting human visual verification (`04-03` + `07-06`)
+Last activity: 2026-12-05 — Completed Phase 7 Waves 1–5 (`07-01..05`) + Wave 6 Task 1 automated/live DB E2E audit (`07-VERIFICATION.md`)
 
-Progress: [███████░░░] 71%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 17 (`01-01..02`, `02-01..03`, `03-01..03`, `04-01..02`, `04-04`, `05-01..03`, `06-01..03`)
+- Total plans completed: 22 (`01-01..02`, `02-01..03`, `03-01..03`, `04-01..02`, `04-04`, `05-01..03`, `06-01..03`, `07-01..05`)
 - Average duration: ~7 min
-- Total execution time: ~1.65 hours
+- Total execution time: ~2.1 hours
 
 **By Phase:**
 
@@ -44,7 +44,7 @@ Progress: [███████░░░] 71%
 | 4. Coding Arena & Workplace Simulations | 3/4 | 15m | 5m |
 | 5. AI Interview & Career Analytics | 3/3 | 14m | 5m |
 | 6. Career Roadmap & Continuous Loop | 3/3 | 12m | 4m |
-| 7. Production Hardening & Launch Readiness | 0/6 | — | — |
+| 7. Production Hardening & Launch Readiness | 5/6 | 25m | 5m |
 
 ## Accumulated Context
 
@@ -60,23 +60,26 @@ Progress: [███████░░░] 71%
 - [Final Audit]: Recorded full technical, security, performance, feature classification, and deployment readiness assessment in `.planning/FINAL-PROJECT-AUDIT.md`, `.planning/PRODUCTION-CHECKLIST.md`, and `.planning/REMAINING-WORK.md`.
 - [Phase 7 Planning]: Structured 6-wave Production Hardening & Launch Readiness roadmap (`07-01..06`, `HARD-01..07`), revised per locked decisions: self-hosted `/public/monaco/vs`, phased `Content-Security-Policy-Report-Only`, Prisma 6 retention + `.planning/PRISMA-V7-MIGRATION-NOTE.md`, dev-only reset mail preview + session invalidation, anti-replay TOTP + hashed recovery codes, Upstash Redis prod + atomic SQL PostgreSQL rate-limit fallback, explicit `ALLOW_LOCAL_SANDBOX="true"` dev opt-in, hardened ephemeral Docker spec, and separate hosted sandbox readiness tracking.
 
+- [Phase 7 Waves 1–5 Execution]: Implemented fail-closed prod sandbox client + `docker/sandbox-runner/` reference spec (`07-01`), Upstash Redis + atomic PostgreSQL `NOW()` UPSERT `RateLimitBucket` (`07-02`, migration `20261205115043_add_rate_limit_buckets`), self-hosted `/public/monaco/vs` + `Content-Security-Policy-Report-Only` + Origin CSRF + AES-256-GCM OAuth token encryption (`07-03`), SHA-256 single-use Password Reset (`NODE_ENV==="development"` preview + JWT/session invalidation) + anti-replay TOTP 2FA with SHA-256 backup codes (`07-04`, migration `20261205115559_add_auth_hardening`), non-breaking `npm audit fix` (0 runtime advisories) + Prisma 6 retention (`.planning/PRISMA-V7-MIGRATION-NOTE.md`) + Next.js 16 `src/proxy.ts` + env validator + secret-scrubbing logger (`07-05`). Verified 20/20 Vitest files (86/86 tests), clean `next build`, and live Postgres E2E (`07-VERIFICATION.md`).
+
 ### Pending Todos
 
-- Human review & approval of Phase 7 implementation plans (`07-01..06`) before execution.
-- Complete Phase 4 `04-03` `/assessments` visual check (tracked inside `07-06` and open until approved).
+- Human visual inspection & approval of Phase 4 `04-03` (`/assessments`) + Wave 6 (`07-06`) browser checks (self-hosted Monaco, Report-Only CSP, Password Reset + TOTP 2FA).
+- Deploy external hardened container sandbox (`docker/sandbox-runner/` -> `SANDBOX_API_URL` + `SANDBOX_API_SECRET`) and live Upstash / Resend / OAuth / Gemini credentials in production.
 
 ### Blockers/Concerns
 
-- `SANDBOX_API_URL`, `GEMINI_API_KEY`, `GITHUB_CLIENT_ID`/`SECRET`, and `GOOGLE_CLIENT_ID`/`SECRET` remain unset locally. Local Node `--permission` sandbox does not block `node:net`/`node:http` TCP sockets without container isolation and relies on Node v26+, making an external isolated container sandbox mandatory before public multi-tenant deployment.
+- **External Hosted Sandbox (`UNVERIFIED_IN_PROD`):** Remote sandbox client + `docker/sandbox-runner/` blueprint are implemented and verified locally, but live container deployment behind `SANDBOX_API_URL` remains external pre-launch infrastructure work.
 
 ## Deferred Items
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Next.js 16 | Migrate `src/middleware.ts` to `src/proxy.ts` | Advisory logged in build | Phase 1 | v1.0 |
+| Next.js 16 | Migrate `src/middleware.ts` to `src/proxy.ts` | Complete (`07-05`, verified zero warnings) | Phase 1 | v1.0 |
+| Prisma 7 | Upgrade `prisma` CLI + `@prisma/client` to v7 | Documented in `.planning/PRISMA-V7-MIGRATION-NOTE.md` | Phase 7 | Post-v1.0 |
 
 ## Session Continuity
 
-Last session: 2026-12-05 17:15
-Stopped at: Phase 7 (`07-01..06`) planning complete; awaiting human approval before starting implementation.
-Resume file: .planning/phases/CAPABL-07-production-hardening-launch-readiness/07-01-PLAN.md
+Last session: 2026-12-05 17:35
+Stopped at: Phase 7 Wave 6 (`07-06`) Task 2 blocking human verification checkpoint (`04-03` + `07-06`).
+Resume file: .planning/phases/CAPABL-07-production-hardening-launch-readiness/07-VERIFICATION.md

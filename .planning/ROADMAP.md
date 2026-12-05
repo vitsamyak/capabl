@@ -134,12 +134,12 @@ Plans:
 **Plans**: 6 plans
 
 Plans:
-- [ ] 07-01: Secure Remote Code Execution Infrastructure — fail-closed prod sandbox (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`), dev-only `ALLOW_LOCAL_SANDBOX="true"` opt-in, local socket blocks, and hardened ephemeral Docker runner blueprint
-- [ ] 07-02: Distributed API Rate Limiting — Upstash Redis prod backend + concurrency-safe atomic PostgreSQL `RateLimitBucket` fallback across auth, upload, arena, AI, and interview endpoints
-- [ ] 07-03: Application Security Hardening — self-hosted `/public/monaco/vs` assets, `Content-Security-Policy-Report-Only` rollout, Origin/CSRF checks, and AES-256-GCM encryption for stored OAuth tokens
-- [ ] 07-04: Authentication Hardening — single-use Password Reset (dev-only `NODE_ENV==="development"` preview + session invalidation) and anti-replay RFC 6238 TOTP 2FA with SHA-256 hashed backup recovery codes
-- [ ] 07-05: Dependency & Framework Maintenance + Production Infrastructure — Prisma 6 retention + `.planning/PRISMA-V7-MIGRATION-NOTE.md`, safe `npm audit` patches, Next.js 16 `src/proxy.ts` migration, env validation, secret-safe logger, `.env.example`, and ops runbooks
-- [ ] 07-06: Final Cross-Phase Verification & Closure of `04-03` (`/assessments`) — full regression, Report-Only CSP validation, `04-03` human visual check, and distinct hosted sandbox status tracking
+- [x] 07-01: Secure Remote Code Execution Infrastructure — fail-closed prod sandbox (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`), dev-only `ALLOW_LOCAL_SANDBOX="true"` opt-in, local socket blocks, and hardened ephemeral Docker runner blueprint *(Client & Docker blueprint verified locally; live hosted service deployment tracked separately)*
+- [x] 07-02: Distributed API Rate Limiting — Upstash Redis prod backend + concurrency-safe atomic PostgreSQL `RateLimitBucket` fallback across auth, upload, arena, AI, and interview endpoints
+- [x] 07-03: Application Security Hardening — self-hosted `/public/monaco/vs` assets, `Content-Security-Policy-Report-Only` rollout, Origin/CSRF checks, and AES-256-GCM encryption for stored OAuth tokens
+- [x] 07-04: Authentication Hardening — single-use Password Reset (dev-only `NODE_ENV==="development"` preview + session invalidation) and anti-replay RFC 6238 TOTP 2FA with SHA-256 hashed backup recovery codes
+- [x] 07-05: Dependency & Framework Maintenance + Production Infrastructure — Prisma 6 retention + `.planning/PRISMA-V7-MIGRATION-NOTE.md`, safe `npm audit` patches, Next.js 16 `src/proxy.ts` migration, env validation, secret-safe logger, `.env.example`, and ops runbooks
+- [ ] 07-06: Final Cross-Phase Verification & Closure of `04-03` (`/assessments`) — full regression, Report-Only CSP validation, `04-03` human visual check, and distinct hosted sandbox status tracking *(Automated + live E2E verified; awaiting human visual verification)*
 
 ## Progress
 
@@ -151,4 +151,4 @@ Plans:
 | 4. Coding Arena & Workplace Task Simulations | 3/4 | Awaiting Human Verification | - |
 | 5. AI Interview Simulation & Career Analytics | 3/3 | Complete (Visually Approved) | 2026-12-05 |
 | 6. Career Roadmap, Continuous Loop & Verification Hardening | 3/3 | Complete (Visually Approved) | 2026-12-05 |
-| 7. Production Hardening & Launch Readiness | 0/6 | Planned (Awaiting approval) | - |
+| 7. Production Hardening & Launch Readiness | 5/6 | Awaiting Human Check (Wave 6 + External Sandbox Infra) | - |

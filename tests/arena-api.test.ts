@@ -78,6 +78,7 @@ describe("/api/arena/run and /api/arena/submit endpoints", () => {
     vi.clearAllMocks();
     delete process.env.GEMINI_API_KEY;
     delete process.env.SANDBOX_API_URL;
+    process.env.ALLOW_LOCAL_SANDBOX = "true";
   });
 
   it("returns 401 when unauthenticated", async () => {

@@ -12,6 +12,29 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1),
+  totpCode: z.string().trim().max(32).optional(),
+  backupCode: z.string().trim().max(32).optional(),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(20, "Invalid reset token").max(256),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password is too long"),
+});
+
+export const twoFactorVerifySchema = z.object({
+  code: z.string().trim().min(6, "Enter a 6-digit authentication code").max(32),
+});
+
+export const twoFactorDisableSchema = z.object({
+  currentPassword: z.string().optional(),
+  code: z.string().trim().min(6, "Enter a TOTP or recovery code").max(32),
 });
 
 export const settingsPatchSchema = z.object({

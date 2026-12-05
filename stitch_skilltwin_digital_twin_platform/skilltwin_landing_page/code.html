@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+
+<html class="dark scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — Meet Your Professional Digital Twin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.6;
+      }
+      50% {
+        transform: scale(1.05);
+        opacity: 0.25;
+      }
+      100% {
+        transform: scale(0.95);
+        opacity: 0.6;
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatSlow 5s ease-in-out 1.5s infinite;
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 3.5s ease-in-out infinite;
+    }
+    .delay-100 { animation-delay: 100ms; }
+    .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- 1. Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-surface-container-lowest/85 backdrop-blur-md">
+<div class="max-w-7xl mx-auto px-space-lg h-16 flex items-center justify-between">
+<a class="flex items-center gap-space-sm group" href="#">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container transition-transform duration-150 group-hover:scale-105">
+<span class="material-symbols-outlined text-title-lg" data-icon="psychology">psychology</span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface tracking-tight">SkillTwin</span>
+</a>
+<nav class="hidden md:flex items-center gap-space-xl">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#product">Product</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#how-it-works">How It Works</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#features">Features</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#preview">For Students</a>
+</nav>
+<div class="hidden md:flex items-center gap-space-md">
+<a class="px-space-md py-space-sm rounded-full font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-150" href="#signin">Sign In</a>
+<a class="px-space-lg py-space-sm rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm hover:bg-secondary-container transition-all duration-150 shadow-lg shadow-primary-container/20" href="#get-started">Get Started</a>
+</div>
+<button aria-label="Toggle Menu" class="md:hidden p-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" id="mobile-menu-btn">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+<!-- Mobile Menu -->
+<div class="hidden md:hidden bg-surface-container-low px-space-lg py-space-md space-y-space-md border-t border-outline-variant/40" id="mobile-menu">
+<div class="flex flex-col space-y-space-sm">
+<a class="py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface" href="#product">Product</a>
+<a class="py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface" href="#how-it-works">How It Works</a>
+<a class="py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface" href="#features">Features</a>
+<a class="py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface" href="#preview">For Students</a>
+</div>
+<div class="flex items-center gap-space-sm pt-space-sm border-t border-outline-variant/30">
+<a class="flex-1 text-center py-space-sm rounded-full bg-surface-container-high text-on-surface font-title-sm text-title-sm" href="#signin">Sign In</a>
+<a class="flex-1 text-center py-space-sm rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm" href="#get-started">Get Started</a>
+</div>
+</div>
+</header>
+<main>
+<!-- 2. Hero Section -->
+<section class="relative overflow-hidden pt-space-xl pb-20 md:pt-20 md:pb-28" id="product">
+<div class="max-w-7xl mx-auto px-space-lg grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<!-- Left Content -->
+<div class="lg:col-span-6 space-y-space-lg animate-fade-up">
+<div class="inline-flex items-center gap-space-sm px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/50">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary uppercase">AI-Powered Skill Verification</span>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
+            Meet Your Professional Digital Twin.
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+            Don't just tell employers what you know. Show them what you can actually do.
+          </p>
+<div class="flex flex-wrap items-center gap-space-md pt-space-sm">
+<a class="inline-flex items-center gap-space-sm px-space-lg py-3 rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm hover:bg-secondary-container transition-all duration-150 shadow-lg shadow-primary-container/25" href="#get-started">
+<span>Build Your Digital Twin</span>
+<span class="material-symbols-outlined text-title-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+<a class="inline-flex items-center gap-space-sm px-space-lg py-3 rounded-full bg-surface-container-low border border-outline-variant/60 text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high hover:border-outline transition-all duration-150" href="#how-it-works">
+<span class="material-symbols-outlined text-title-sm text-primary" data-icon="play_circle">play_circle</span>
+<span>Explore Platform</span>
+</a>
+</div>
+<div class="flex items-center gap-space-lg pt-space-md text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-title-sm" data-icon="verified">verified</span>
+<span>Cryptographically Verified</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-title-sm" data-icon="bolt">bolt</span>
+<span>Real-Time Code Evaluation</span>
+</div>
+</div>
+</div>
+<!-- Right Interactive Digital Skill Profile Visual -->
+<div class="lg:col-span-6 relative animate-fade-up delay-200">
+<div class="relative rounded-xl bg-surface-container-low border border-outline-variant/50 p-space-lg md:p-space-xl overflow-hidden">
+<!-- Subtle Background Grid -->
+<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 1px 1px, rgba(188, 194, 255, 0.25) 1px, transparent 0); background-size: 24px 24px;"></div>
+<!-- Central Twin Core & Connected Nodes -->
+<div class="relative z-10 flex flex-col items-center justify-center min-h-[360px]">
+<!-- Central Node -->
+<div class="relative flex flex-col items-center justify-center mb-space-xl">
+<div class="absolute w-28 h-28 rounded-full border border-primary-container/40 animate-pulse-ring"></div>
+<div class="w-20 h-20 rounded-full bg-surface-container-high border-2 border-primary-container flex items-center justify-center shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-primary text-headline-md" data-icon="psychology">psychology</span>
+</div>
+<span class="mt-space-sm px-3 py-1 rounded-full bg-primary-container/20 border border-primary-container/40 font-label-lg text-label-lg text-primary">
+                  Digital Twin Core • 91% Match
+                </span>
+</div>
+<!-- Connected Skill Nodes Grid -->
+<div class="grid grid-cols-2 gap-space-md w-full">
+<!-- Node 1: React -->
+<div class="group p-space-md rounded-xl bg-surface-container border border-outline-variant/50 hover:border-primary-container transition-all duration-150 animate-float">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">React</span>
+<span class="font-label-lg text-label-lg text-primary">94%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary-container" style="width: 94%;"></div>
+</div>
+<p class="mt-space-xs font-label-sm text-label-sm text-on-surface-variant">18 Verified Projects</p>
+</div>
+<!-- Node 2: TypeScript -->
+<div class="group p-space-md rounded-xl bg-surface-container border border-outline-variant/50 hover:border-primary-container transition-all duration-150 animate-float-delayed">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">TypeScript</span>
+<span class="font-label-lg text-label-lg text-primary">89%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary-container" style="width: 89%;"></div>
+</div>
+<p class="mt-space-xs font-label-sm text-label-sm text-on-surface-variant">Type-Safe Architecture</p>
+</div>
+<!-- Node 3: Python -->
+<div class="group p-space-md rounded-xl bg-surface-container border border-outline-variant/50 hover:border-primary-container transition-all duration-150 animate-float-delayed">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Python</span>
+<span class="font-label-lg text-label-lg text-primary">91%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary-container" style="width: 91%;"></div>
+</div>
+<p class="mt-space-xs font-label-sm text-label-sm text-on-surface-variant">ML &amp; Backend Systems</p>
+</div>
+<!-- Node 4: System Design -->
+<div class="group p-space-md rounded-xl bg-surface-container border border-outline-variant/50 hover:border-primary-container transition-all duration-150 animate-float">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">System Design</span>
+<span class="font-label-lg text-label-lg text-primary">84%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary-container" style="width: 84%;"></div>
+</div>
+<p class="mt-space-xs font-label-sm text-label-sm text-on-surface-variant">Distributed Scale</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. How It Works (4-step cards) -->
+<section class="py-20 bg-surface-container-lowest" id="how-it-works">
+<div class="max-w-7xl mx-auto px-space-lg">
+<div class="max-w-2xl mb-12">
+<span class="font-label-lg text-label-lg text-primary uppercase">Workflow</span>
+<h2 class="mt-space-xs font-headline-md text-headline-md text-on-surface">How SkillTwin Works</h2>
+<p class="mt-space-sm font-body-lg text-body-lg text-on-surface-variant">
+            Transform raw code, projects, and technical interviews into a living, verifiable proof of your engineering capability.
+          </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg">
+<!-- Step 1 -->
+<div class="group p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/70 hover:-translate-y-1 transition-all duration-150">
+<div class="flex items-center justify-between mb-space-lg">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">01</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm">Upload Your Evidence</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Connect GitHub repositories, technical papers, and live project deployments in seconds.
+            </p>
+</div>
+<!-- Step 2 -->
+<div class="group p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/70 hover:-translate-y-1 transition-all duration-150">
+<div class="flex items-center justify-between mb-space-lg">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="assignment_turned_in">assignment_turned_in</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">02</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm">Verify Your Skills</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Complete adaptive coding arenas and AI-led technical interviews that test real problem solving.
+            </p>
+</div>
+<!-- Step 3 -->
+<div class="group p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/70 hover:-translate-y-1 transition-all duration-150">
+<div class="flex items-center justify-between mb-space-lg">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">03</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm">Build Your Digital Twin</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Synthesize your verified competencies into a dynamic, shareable Digital Twin profile.
+            </p>
+</div>
+<!-- Step 4 -->
+<div class="group p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/70 hover:-translate-y-1 transition-all duration-150">
+<div class="flex items-center justify-between mb-space-lg">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">04</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm">Discover Your Career Readiness</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Benchmark against industry roles and unlock tailored roadmaps to close skill gaps.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Core Features (Bento Grid) -->
+<section class="py-20 bg-surface-container-low/40" id="features">
+<div class="max-w-7xl mx-auto px-space-lg">
+<div class="max-w-2xl mb-12">
+<span class="font-label-lg text-label-lg text-primary uppercase">Platform Capabilities</span>
+<h2 class="mt-space-xs font-headline-md text-headline-md text-on-surface">Engineered for Deep Technical Proof</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-6 gap-space-lg">
+<!-- Feature 1 (Large) -->
+<div class="md:col-span-3 p-space-xl rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/60 transition-all duration-150 flex flex-col justify-between">
+<div>
+<div class="w-11 h-11 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary mb-space-lg">
+<span class="material-symbols-outlined" data-icon="neurology">neurology</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm">AI Skill Intelligence</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Deep static and semantic analysis of your codebase, architecture decisions, and commit history to map true mastery beyond keywords.
+              </p>
+</div>
+<div class="mt-space-lg pt-space-md border-t border-outline-variant/30 flex items-center justify-between text-primary font-label-lg text-label-lg">
+<span>Multi-language AST Parsing</span>
+<span class="material-symbols-outlined text-title-sm" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Feature 2 (Large) -->
+<div class="md:col-span-3 p-space-xl rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/60 transition-all duration-150 flex flex-col justify-between">
+<div>
+<div class="w-11 h-11 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary mb-space-lg">
+<span class="material-symbols-outlined" data-icon="record_voice_over">record_voice_over</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm">Technical Interview Simulation</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Practice with an adaptive AI interviewer that probes system design trade-offs, algorithmic complexity, and real-world debugging.
+              </p>
+</div>
+<div class="mt-space-lg pt-space-md border-t border-outline-variant/30 flex items-center justify-between text-primary font-label-lg text-label-lg">
+<span>Real-time Voice &amp; Code</span>
+<span class="material-symbols-outlined text-title-sm" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="md:col-span-2 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/60 transition-all duration-150">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined" data-icon="code">code</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Practical Skill Assessment</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Hands-on sandboxed environments that evaluate how you build, test, and ship production-grade features.
+            </p>
+</div>
+<!-- Feature 4 -->
+<div class="md:col-span-2 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/60 transition-all duration-150">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Career Readiness Analysis</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Instant role-fit scoring against top engineering benchmarks so you know exactly where you stand.
+            </p>
+</div>
+<!-- Feature 5 -->
+<div class="md:col-span-2 p-space-lg rounded-xl bg-surface-container-low border border-outline-variant/40 hover:border-primary-container/60 transition-all duration-150">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Personalized Growth Roadmap</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Actionable, week-by-week learning milestones tailored to your target role and current skill graph.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Digital Twin Preview Card -->
+<section class="py-20 bg-surface-container-lowest" id="preview">
+<div class="max-w-7xl mx-auto px-space-lg">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<span class="font-label-lg text-label-lg text-primary uppercase">Live Profile Preview</span>
+<h2 class="mt-space-xs font-headline-md text-headline-md text-on-surface">Your Verified Engineering Identity</h2>
+<p class="mt-space-sm font-body-lg text-body-lg text-on-surface-variant">
+            Share a single, tamper-proof Digital Twin link with recruiters and hiring managers.
+          </p>
+</div>
+<div class="max-w-4xl mx-auto rounded-xl bg-surface-container-low border border-outline-variant/50 p-space-lg md:p-space-xl shadow-2xl">
+<!-- Profile Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pb-space-lg border-b border-outline-variant/30">
+<div class="flex items-center gap-space-md">
+<img class="w-14 h-14 rounded-full object-cover border border-outline-variant/60" data-alt="A professional studio headshot of a young South Asian male software engineer in his mid-twenties wearing a minimalist dark crewneck sweater, lit by soft cool-toned rim lighting against a deep obsidian-charcoal studio background, modern dark SaaS aesthetic with subtle cobalt ambient reflection, crisp focus and natural expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSK4kLfkxBtDxky-ykZ1k8DEC-PH7c2yUNErrGbXgThabK8JKrSaqOjO9tdQXu8rhZxB28PIkgfMOkKORvDrgcKwWu2wH4SpWKiDkTK9bQAv3iZiUzAKwXwb7kiQkv-fLVwn3HR6pX1YjTLAxGCpEjQecApStwCcxeFhe728-g1n_Xy_DFDqLZomZxxGNnSozzR6__fJVSfKiSDLQzTM6nLEjYhGhCuTEBJion87rc"/>
+<div>
+<div class="flex items-center gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Samyak Sharma</h3>
+<span class="material-symbols-outlined text-primary text-title-sm" data-icon="verified">verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Full-Stack &amp; Distributed Systems Engineer</p>
+</div>
+</div>
+<div class="inline-flex items-center gap-space-sm px-4 py-2 rounded-full bg-primary-container/15 border border-primary-container/40">
+<span class="font-label-lg text-label-lg text-primary">Twin Score: 92 / 100</span>
+</div>
+</div>
+<!-- Competency Scores & Project Evidence -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-xl pt-space-lg">
+<!-- Competency Scores -->
+<div class="space-y-space-md">
+<h4 class="font-title-sm text-title-sm text-on-surface">Verified Competencies</h4>
+<div class="space-y-space-sm">
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">React &amp; Next.js</span>
+<span class="text-primary font-title-sm">94%</span>
+</div>
+<div class="h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 94%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">TypeScript</span>
+<span class="text-primary font-title-sm">89%</span>
+</div>
+<div class="h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 89%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">Python &amp; FastAPI</span>
+<span class="text-primary font-title-sm">91%</span>
+</div>
+<div class="h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 91%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">System Design</span>
+<span class="text-primary font-title-sm">84%</span>
+</div>
+<div class="h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 84%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Project Evidence -->
+<div class="space-y-space-md">
+<h4 class="font-title-sm text-title-sm text-on-surface">Verified Project Evidence</h4>
+<div class="space-y-space-sm">
+<div class="p-space-md rounded-lg bg-surface-container border border-outline-variant/40 flex items-start justify-between gap-space-sm">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Realtime Telemetry Engine</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">WebSockets, Redis Streams, 99.98% uptime</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Verified</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container border border-outline-variant/40 flex items-start justify-between gap-space-sm">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">AI Code Review CLI</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Python AST, LLM Pipeline, 1.4k GitHub Stars</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Verified</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Statistics / Impact Section -->
+<section class="py-16 bg-surface-container-low/50 border-y border-outline-variant/30">
+<div class="max-w-7xl mx-auto px-space-lg">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg text-center">
+<div class="p-space-lg">
+<p class="font-headline-lg text-headline-lg text-on-surface">50,000+</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Verified Twins</p>
+</div>
+<div class="p-space-lg">
+<p class="font-headline-lg text-headline-lg text-primary">94%</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Placement Accuracy</p>
+</div>
+<div class="p-space-lg">
+<p class="font-headline-lg text-headline-lg text-on-surface">2.4M+</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Code Assessments</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Final CTA Section -->
+<section class="py-24 bg-surface-container-lowest" id="get-started">
+<div class="max-w-4xl mx-auto px-space-lg">
+<div class="relative rounded-xl bg-surface-container-low border border-outline-variant/50 p-space-xl md:p-12 text-center overflow-hidden">
+<div class="relative z-10 space-y-space-md">
+<h2 class="font-headline-md text-headline-md md:font-headline-lg md:text-headline-lg text-on-surface">
+              Ready to Prove What You Can Build?
+            </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mx-auto">
+              Create your SkillTwin in minutes and turn your real engineering work into your strongest career asset.
+            </p>
+<div class="pt-space-sm">
+<a class="inline-flex items-center gap-space-sm px-space-xl py-3.5 rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm hover:bg-secondary-container transition-all duration-150 shadow-lg shadow-primary-container/25" href="#">
+<span>Build Your Digital Twin</span>
+<span class="material-symbols-outlined text-title-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 8. Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant/30 py-12">
+<div class="max-w-7xl mx-auto px-space-lg">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl pb-space-xl border-b border-outline-variant/30">
+<div class="space-y-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-title-sm" data-icon="psychology">psychology</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">SkillTwin</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            AI-powered professional digital twins for modern engineers and technical teams.
+          </p>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface mb-space-sm">Product</h4>
+<ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<li><a class="hover:text-on-surface transition-colors" href="#how-it-works">How It Works</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="#features">Core Features</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="#preview">Digital Twin Preview</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface mb-space-sm">Resources</h4>
+<ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<li><a class="hover:text-on-surface transition-colors" href="#">For Students</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="#">Documentation</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="#">Skill Benchmarks</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface mb-space-sm">Company</h4>
+<ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<li><a class="hover:text-on-surface transition-colors" href="#">About</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="#">Terms of Service</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+<p>© 2025 SkillTwin AI. All rights reserved.</p>
+<p>Built with precision for verified talent.</p>
+</div>
+</div>
+</footer>
+<script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  </script>
+</body></html>

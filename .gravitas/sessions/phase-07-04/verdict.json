@@ -1,0 +1,11 @@
+{
+  "task_id": "phase-07-04",
+  "verdict": "VERDICT: PASS",
+  "verified_at": "2026-12-05T17:29:15+05:30",
+  "evidence": [
+    "prisma/schema.prisma + migration 20261205115559_add_auth_hardening applied cleanly",
+    "src/lib/email/mailer.ts + /api/auth/forgot-password + /api/auth/reset-password implement single-use hashed tokens, NODE_ENV=development-gated previews, session row cleanup, and JWT passwordUpdatedAt invalidation",
+    "src/lib/security/totp.ts + /api/settings/2fa/{setup,verify,disable} + credentials-auth.ts implement anti-replay TOTP (twoFactorLastUsedStep), SHA-256 hashed backup codes, verified-only 2FA activation, and Auth.js Credentials 2FA challenge",
+    "npx prisma validate && npx tsc --noEmit && npm run lint && npm run test passed (19/19 files, 82/82 tests including tests/auth-hardening.test.ts)"
+  ]
+}

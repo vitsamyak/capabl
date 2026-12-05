@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — Multi-Step Onboarding</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .step-panel {
+      transition: opacity 240ms cubic-bezier(0.4, 0, 0.2, 1), transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .step-panel.hidden-step {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .step-panel.active-step {
+      display: block;
+      animation: fadeSlideIn 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Minimal Onboarding Header -->
+<header class="w-full px-space-lg py-space-md">
+<div class="max-w-5xl mx-auto flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">SkillTwin</span>
+<span class="ml-2 px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm border border-outline-variant/40">Onboarding</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="hidden sm:inline-block font-body-sm text-body-sm text-on-surface-variant" id="header-step-counter">Step 4 of 8</span>
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-low border border-outline-variant/50 text-on-surface-variant hover:text-on-surface hover:border-outline font-label-lg text-label-lg transition-all duration-150" type="button">
+          Save &amp; Exit
+        </button>
+</div>
+</div>
+</header>
+<!-- Main Onboarding Container -->
+<main class="max-w-5xl mx-auto px-space-lg pb-space-xl pt-space-sm">
+<!-- 8-Step Progress Indicator -->
+<section aria-label="Onboarding Progress" class="mb-space-xl">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface">Digital Twin Setup</span>
+<span class="font-label-sm text-label-sm text-primary" id="progress-percentage">50% Complete</span>
+</div>
+<!-- Progress Bar Track -->
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden mb-space-md">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" id="progress-bar-fill" style="width: 50%;"></div>
+</div>
+<!-- 8-Step Interactive Pills -->
+<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-space-xs" id="step-indicator-list">
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="1" type="button">
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> 1
+            </span>
+<span class="font-body-sm text-body-sm text-on-surface truncate w-full mt-0.5">Personal Information</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="2" type="button">
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> 2
+            </span>
+<span class="font-body-sm text-body-sm text-on-surface truncate w-full mt-0.5">Education Details</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="3" type="button">
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> 3
+            </span>
+<span class="font-body-sm text-body-sm text-on-surface truncate w-full mt-0.5">Target Career Role</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-primary-container bg-primary-container/15 transition-all duration-150 text-left" data-step="4" type="button">
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary-container inline-block"></span> 4
+            </span>
+<span class="font-title-sm text-title-sm text-on-surface truncate w-full mt-0.5">Technical Skills</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="5" type="button">
+<span class="font-label-sm text-label-sm text-on-surface-variant">5</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate w-full mt-0.5">Resume Upload</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="6" type="button">
+<span class="font-label-sm text-label-sm text-on-surface-variant">6</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate w-full mt-0.5">GitHub Connection</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="7" type="button">
+<span class="font-label-sm text-label-sm text-on-surface-variant">7</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate w-full mt-0.5">Projects and Certificates</span>
+</button>
+<button class="step-nav-btn group flex flex-col items-start p-space-sm rounded-lg border border-outline-variant/30 bg-surface-container hover:bg-surface-container-high transition-all duration-150 text-left" data-step="8" type="button">
+<span class="font-label-sm text-label-sm text-on-surface-variant">8</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate w-full mt-0.5">Generate Digital Twin</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Active Step Workspace -->
+<div id="steps-container">
+<!-- Step 1: Personal Information -->
+<section class="step-panel hidden-step" id="step-1">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Personal Information</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Tell us a bit about yourself so we can personalize your Digital Twin profile.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-space-xs">Full Name</label>
+<input class="w-full bg-surface-container-high border border-outline-variant/50 rounded-lg px-space-md py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-0" type="text" value="Samyak Jain"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-space-xs">Location</label>
+<input class="w-full bg-surface-container-high border border-outline-variant/50 rounded-lg px-space-md py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-0" type="text" value="San Francisco, CA"/>
+</div>
+<div class="md:col-span-2">
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-space-xs">Professional Headline</label>
+<input class="w-full bg-surface-container-high border border-outline-variant/50 rounded-lg px-space-md py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-0" type="text" value="Full-Stack Software Engineer &amp; AI Systems Builder"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 2: Education Details -->
+<section class="step-panel hidden-step" id="step-2">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Education Details</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Add your academic background and specializations.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-space-xs">Institution</label>
+<input class="w-full bg-surface-container-high border border-outline-variant/50 rounded-lg px-space-md py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-0" type="text" value="Stanford University"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-space-xs">Degree &amp; Major</label>
+<input class="w-full bg-surface-container-high border border-outline-variant/50 rounded-lg px-space-md py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-0" type="text" value="B.S. Computer Science"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 3: Target Career Role -->
+<section class="step-panel hidden-step" id="step-3">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Target Career Role</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Select the primary role you are targeting so SkillTwin can benchmark your readiness.</p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl border border-primary-container bg-primary-container/10 cursor-pointer">
+<span class="material-symbols-outlined text-primary mb-space-xs">code</span>
+<div class="font-title-sm text-title-sm text-on-surface">Senior Full-Stack Engineer</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1">TypeScript, React, Node.js, Cloud</div>
+</div>
+<div class="p-space-md rounded-xl border border-outline-variant/40 bg-surface-container hover:border-outline cursor-pointer">
+<span class="material-symbols-outlined text-on-surface-variant mb-space-xs">psychology</span>
+<div class="font-title-sm text-title-sm text-on-surface">AI / ML Engineer</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1">Python, PyTorch, LLMs, MLOps</div>
+</div>
+<div class="p-space-md rounded-xl border border-outline-variant/40 bg-surface-container hover:border-outline cursor-pointer">
+<span class="material-symbols-outlined text-on-surface-variant mb-space-xs">architecture</span>
+<div class="font-title-sm text-title-sm text-on-surface">Staff Systems Architect</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1">Distributed Systems, Go, K8s</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 4 (Default Active): Technical Skills + Resume & GitHub Preview Bento -->
+<section class="step-panel active-step" id="step-4">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left 7 Cols: Technical Skills Selection -->
+<div class="lg:col-span-7 bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-primary uppercase">Step 4 • Core Stack</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="selected-skills-count">4 selected</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Select your technical skills</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Choose the languages, frameworks, and infrastructure tools your Digital Twin should evaluate.</p>
+<!-- Selectable Technical Skill Chips -->
+<div class="flex flex-wrap gap-space-sm mb-space-lg" id="skill-chips-container">
+<button class="skill-chip active px-space-md py-2 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center gap-1.5 border border-primary-container transition-all duration-150" data-skill="TypeScript" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+                  TypeScript
+                </button>
+<button class="skill-chip active px-space-md py-2 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center gap-1.5 border border-primary-container transition-all duration-150" data-skill="React" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+                  React
+                </button>
+<button class="skill-chip active px-space-md py-2 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center gap-1.5 border border-primary-container transition-all duration-150" data-skill="Node.js" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+                  Node.js
+                </button>
+<button class="skill-chip px-space-md py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 border border-outline-variant/50 transition-all duration-150" data-skill="Python" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                  Python
+                </button>
+<button class="skill-chip active px-space-md py-2 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center gap-1.5 border border-primary-container transition-all duration-150" data-skill="PostgreSQL" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+                  PostgreSQL
+                </button>
+<button class="skill-chip px-space-md py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 border border-outline-variant/50 transition-all duration-150" data-skill="Docker" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                  Docker
+                </button>
+<button class="skill-chip px-space-md py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 border border-outline-variant/50 transition-all duration-150" data-skill="Next.js" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                  Next.js
+                </button>
+<button class="skill-chip px-space-md py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 border border-outline-variant/50 transition-all duration-150" data-skill="AWS" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                  AWS
+                </button>
+</div>
+</div>
+<!-- Skill Proficiency Note -->
+<div class="p-space-md rounded-lg bg-surface-container border border-outline-variant/30 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">auto_awesome</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                SkillTwin will cross-reference these skills against your uploaded resume and GitHub repositories to calibrate your baseline proficiency.
+              </p>
+</div>
+</div>
+<!-- Right 5 Cols: Resume Upload & GitHub Connection Cards -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- Drag-and-Drop Resume Upload Zone -->
+<div class="bg-surface-container-low border border-dashed border-outline-variant hover:border-primary-container rounded-xl p-space-lg transition-all duration-150 cursor-pointer text-center" id="drop-zone">
+<input accept=".pdf,.doc,.docx" class="hidden" id="resume-file-input" type="file"/>
+<div class="w-11 h-11 rounded-full bg-surface-container-high border border-outline-variant/40 flex items-center justify-center mx-auto mb-space-sm text-primary">
+<span class="material-symbols-outlined text-[22px]">upload_file</span>
+</div>
+<h2 class="font-title-sm text-title-sm text-on-surface mb-1">Drag &amp; drop your resume</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm" id="drop-zone-subtitle">PDF or DOCX up to 10MB</p>
+<span class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-surface-container-high border border-outline-variant/50 font-label-lg text-label-lg text-on-surface hover:border-outline transition-all duration-150">
+                Browse Files
+              </span>
+</div>
+<!-- GitHub Connection Card -->
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant/40 flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">terminal</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-on-surface">GitHub Connection</h2>
+<p class="font-body-sm text-body-sm text-primary flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
+                      Connected: @samyak-dev
+                    </p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm border border-primary-container/40">
+                  Synced
+                </span>
+</div>
+<div class="flex items-center justify-between pt-space-sm border-t border-outline-variant/30 font-body-sm text-body-sm text-on-surface-variant">
+<span>42 public repos • 1,280 commits</span>
+<button class="text-primary hover:underline font-label-lg text-label-lg" type="button">Manage</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 5: Resume Upload (Dedicated View) -->
+<section class="step-panel hidden-step" id="step-5">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Resume Upload</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Upload your latest resume so SkillTwin can extract your work history and achievements.</p>
+<div class="border border-dashed border-outline-variant rounded-xl p-space-xl text-center bg-surface-container">
+<span class="material-symbols-outlined text-primary text-[36px] mb-space-sm">cloud_upload</span>
+<p class="font-title-lg text-title-lg text-on-surface mb-1">Drop your resume PDF here</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">We parse roles, impact metrics, and technical keywords automatically.</p>
+</div>
+</div>
+</section>
+<!-- Step 6: GitHub Connection (Dedicated View) -->
+<section class="step-panel hidden-step" id="step-6">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">GitHub Connection</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Your GitHub account is linked and ready for code-quality analysis.</p>
+<div class="p-space-md rounded-xl bg-surface-container border border-primary-container/50 flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-primary text-[28px]">verified</span>
+<div>
+<div class="font-title-lg text-title-lg text-on-surface">Connected: @samyak-dev</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Last synced 2 minutes ago • Read-only repository access</div>
+</div>
+</div>
+<button class="px-space-md py-2 rounded-full bg-surface-container-high border border-outline-variant/50 font-label-lg text-label-lg text-on-surface" type="button">Disconnect</button>
+</div>
+</div>
+</section>
+<!-- Step 7: Projects and Certificates -->
+<section class="step-panel hidden-step" id="step-7">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Projects and Certificates</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Highlight flagship projects or verified cloud/engineering certifications.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/40">
+<div class="font-title-sm text-title-sm text-on-surface">Distributed Task Queue in Rust</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1">github.com/samyak-dev/taskflow • 340 stars</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant/40">
+<div class="font-title-sm text-title-sm text-on-surface">AWS Certified Solutions Architect</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1">Issued 2024 • Verified Credential</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 8: Generate Digital Twin -->
+<section class="step-panel hidden-step" id="step-8">
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-xl text-center">
+<div class="w-14 h-14 rounded-full bg-primary-container/20 border border-primary-container flex items-center justify-center mx-auto mb-space-md text-primary">
+<span class="material-symbols-outlined text-[28px]">psychology</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Ready to Generate Your Digital Twin</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-lg mx-auto mb-space-lg">
+            We have everything needed to synthesize your SkillTwin AI model, calibrate your skill graph, and unlock personalized interview &amp; coding benchmarks.
+          </p>
+<button class="px-space-xl py-3 rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm hover:opacity-90 transition-all duration-150 inline-flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+            Generate Digital Twin
+          </button>
+</div>
+</section>
+</div>
+<!-- Bottom Navigation Controls (Back / Continue Pill-Shaped Buttons) -->
+<footer class="mt-space-xl flex items-center justify-between pt-space-md border-t border-outline-variant/30">
+<button class="px-space-lg py-2.5 rounded-full bg-surface-container-high border border-outline-variant/50 text-on-surface hover:border-outline font-title-sm text-title-sm transition-all duration-150 inline-flex items-center gap-2" id="btn-back" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        Back
+      </button>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-xl py-2.5 rounded-full bg-primary-container text-on-primary-container hover:opacity-90 font-title-sm text-title-sm transition-all duration-150 inline-flex items-center gap-2" id="btn-continue" type="button">
+          Continue
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</footer>
+</main>
+<script>
+    (function () {
+      let currentStep = 4;
+      const totalSteps = 8;
+
+      const stepPanels = document.querySelectorAll('.step-panel');
+      const stepNavBtns = document.querySelectorAll('.step-nav-btn');
+      const progressBarFill = document.getElementById('progress-bar-fill');
+      const progressPercentage = document.getElementById('progress-percentage');
+      const headerStepCounter = document.getElementById('header-step-counter');
+      const btnBack = document.getElementById('btn-back');
+      const btnContinue = document.getElementById('btn-continue');
+
+      function updateStep(newStep) {
+        if (newStep < 1 || newStep > totalSteps) return;
+        currentStep = newStep;
+
+        stepPanels.forEach((panel) => {
+          panel.classList.remove('active-step');
+          panel.classList.add('hidden-step');
+        });
+        const activePanel = document.getElementById(`step-${currentStep}`);
+        if (activePanel) {
+          activePanel.classList.remove('hidden-step');
+          activePanel.classList.add('active-step');
+        }
+
+        const pct = Math.round((currentStep / totalSteps) * 100);
+        progressBarFill.style.width = `${pct}%`;
+        progressPercentage.textContent = `${pct}% Complete`;
+        headerStepCounter.textContent = `Step ${currentStep} of ${totalSteps}`;
+
+        stepNavBtns.forEach((btn) => {
+          const stepNum = parseInt(btn.getAttribute('data-step'), 10);
+          btn.classList.remove('border-primary-container', 'bg-primary-container/15', 'border-outline-variant/30', 'bg-surface-container');
+          if (stepNum === currentStep) {
+            btn.classList.add('border-primary-container', 'bg-primary-container/15');
+          } else {
+            btn.classList.add('border-outline-variant/30', 'bg-surface-container');
+          }
+        });
+
+        btnBack.disabled = currentStep === 1;
+        btnBack.classList.toggle('opacity-40', currentStep === 1);
+        btnContinue.innerHTML = currentStep === totalSteps
+          ? 'Finish <span class="material-symbols-outlined text-[18px]">check</span>'
+          : 'Continue <span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
+      }
+
+      stepNavBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.getAttribute('data-step'), 10);
+          updateStep(target);
+        });
+      });
+
+      btnBack.addEventListener('click', () => updateStep(currentStep - 1));
+      btnContinue.addEventListener('click', () => updateStep(currentStep + 1));
+
+      // Selectable Technical Skill Chips
+      const skillChips = document.querySelectorAll('.skill-chip');
+      const selectedSkillsCount = document.getElementById('selected-skills-count');
+
+      function updateSkillCount() {
+        const count = document.querySelectorAll('.skill-chip.active').length;
+        selectedSkillsCount.textContent = `${count} selected`;
+      }
+
+      skillChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const isActive = chip.classList.toggle('active');
+          const icon = chip.querySelector('.material-symbols-outlined');
+          if (isActive) {
+            chip.classList.remove('bg-surface-container-high', 'text-on-surface-variant', 'border-outline-variant/50');
+            chip.classList.add('bg-primary-container', 'text-on-primary-container', 'border-primary-container');
+            if (icon) icon.textContent = 'check';
+          } else {
+            chip.classList.remove('bg-primary-container', 'text-on-primary-container', 'border-primary-container');
+            chip.classList.add('bg-surface-container-high', 'text-on-surface-variant', 'border-outline-variant/50');
+            if (icon) icon.textContent = 'add';
+          }
+          updateSkillCount();
+        });
+      });
+
+      // Drag-and-Drop Resume Upload Zone
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('resume-file-input');
+      const dropZoneSubtitle = document.getElementById('drop-zone-subtitle');
+
+      if (dropZone && fileInput) {
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-primary-container', 'bg-primary-container/10');
+        });
+        dropZone.addEventListener('dragleave', () => {
+          dropZone.classList.remove('border-primary-container', 'bg-primary-container/10');
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-primary-container', 'bg-primary-container/10');
+          if (e.dataTransfer.files.length > 0) {
+            dropZoneSubtitle.textContent = `Uploaded: ${e.dataTransfer.files[0].name}`;
+            dropZoneSubtitle.classList.add('text-primary');
+          }
+        });
+        fileInput.addEventListener('change', () => {
+          if (fileInput.files.length > 0) {
+            dropZoneSubtitle.textContent = `Uploaded: ${fileInput.files[0].name}`;
+            dropZoneSubtitle.classList.add('text-primary');
+          }
+        });
+      }
+    })();
+  </script>
+</body></html>

@@ -34,6 +34,9 @@ function AuthView() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
+  const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
+  const [useBackupCode, setUseBackupCode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,9 +47,27 @@ function AuthView() {
     setNotice(null);
 
     if (tab === "forgot") {
-      setNotice(
-        "If an account matches that email, password reset instructions have been queued."
-      );
+      setLoading(true);
+      try {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || "Unable to request password reset.");
+        } else {
+          setNotice(
+            data.message ||
+              "If an account exists for that email address, password reset instructions have been issued."
+          );
+        }
+      } catch {
+        setError("Network error — unable to submit password reset request.");
+      } finally {
+        setLoading(false);
+      }
       return;
     }
 
@@ -69,10 +90,36 @@ function AuthView() {
       const signInResult = await signIn("credentials", {
         email,
         password,
+        ...(requiresTwoFactor
+          ? useBackupCode
+            ? { backupCode: totpCode }
+            : { totpCode }
+          : {}),
         redirect: false,
       });
 
       if (signInResult?.error) {
+        const code = (signInResult as { code?: string }).code;
+        if (code === "2FA_REQUIRED") {
+          setRequiresTwoFactor(true);
+          setNotice(
+            "Enter the 6-digit code from your authenticator app to finish signing in."
+          );
+          setLoading(false);
+          return;
+        }
+        if (code === "TOTP_REPLAYED") {
+          setError(
+            "That code was already used. Wait for the next 30-second authenticator code."
+          );
+          setLoading(false);
+          return;
+        }
+        if (code === "INVALID_2FA") {
+          setError("Invalid authenticator or recovery code.");
+          setLoading(false);
+          return;
+        }
         setError("Invalid email or password.");
         setLoading(false);
         return;
@@ -143,6 +190,9 @@ function AuthView() {
                 type="button"
                 onClick={() => {
                   setTab(item.id);
+                  setRequiresTwoFactor(false);
+                  setTotpCode("");
+                  setUseBackupCode(false);
                   setError(null);
                   setNotice(null);
                 }}
@@ -273,6 +323,43 @@ function AuthView() {
                       )}
                     </button>
                   </div>
+                </div>
+              )}
+
+              {tab === "signin" && requiresTwoFactor && (
+                <div className="space-y-2 rounded-md border border-[#C6B99F]/30 bg-[#111111] p-3.5">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="totp-code"
+                      className="block text-xs font-medium text-[#C6B99F]"
+                    >
+                      {useBackupCode
+                        ? "8-Character Recovery Code"
+                        : "6-Digit Authenticator Code"}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseBackupCode((prev) => !prev);
+                        setTotpCode("");
+                      }}
+                      className="text-[11px] text-[#999999] underline hover:text-[#F5F3EE]"
+                    >
+                      {useBackupCode
+                        ? "Use authenticator app"
+                        : "Use recovery code"}
+                    </button>
+                  </div>
+                  <input
+                    id="totp-code"
+                    type="text"
+                    required
+                    autoFocus
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder={useBackupCode ? "ABCD-EFGH" : "123456"}
+                    className="h-10 w-full rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-sm tracking-widest text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                  />
                 </div>
               )}
 

@@ -48,13 +48,13 @@
 - [x] **SYNC-01**: Continuous Skill Profile Update pipeline automatically recalculates Twin scores, readiness %, skill gaps, and activity feed events whenever Coding Arena, Workplace Task, AI Interview, Resume, or GitHub evidence is updated
 
 ### Production Hardening & Launch Readiness
-- [ ] **HARD-01**: Production coding assessments execute strictly inside an authenticated, network-disabled remote ephemeral container/microVM sandbox (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`) enforcing CPU, memory, timeout, output, and concurrency caps, with local `spawnSync` disabled in production
-- [ ] **HARD-02**: Distributed IP + user-scoped API rate limiting (Redis primary with durable PostgreSQL fallback) protects auth, resume upload, AI inference, interview, and sandbox routes with consistent `429` + `Retry-After` responses
-- [ ] **HARD-03**: Application security hardening enforces HTTP security headers & Monaco-compatible CSP, origin/CSRF protections, server upload/secrets hygiene, and AES-256-GCM encryption for stored OAuth tokens
-- [ ] **HARD-04**: Authentication hardening delivers single-use, time-limited Password Reset flow and enforced RFC 6238 TOTP Two-Factor Authentication with recovery codes; no DB boolean claims un-enforced security
-- [ ] **HARD-05**: Safe non-breaking `npm audit` dependency remediations + documented Prisma v6 CLI risk handling + migration of `src/middleware.ts` to Next.js 16 `src/proxy.ts`
-- [ ] **HARD-06**: Production infrastructure readiness: startup env validation, secret-redacting logger, complete `.env.example` (with `SANDBOX_API_URL`, `SANDBOX_API_SECRET`, etc.), `prisma migrate deploy` & backup/rollback runbooks
-- [ ] **HARD-07**: Final product & visual verification closes pending Phase 4 `04-03` (`/assessments` Workplace Task Simulations Hub) gate and verifies all Phases 1–7 cleanly without regressions
+- [ ] **HARD-01**: Production coding assessments execute strictly inside an authenticated, network-disabled remote ephemeral container/microVM sandbox (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`) enforcing CPU, memory, timeout, output, and concurrency caps, with local `spawnSync` disabled in production *(Client fail-closed enforcement + `docker/sandbox-runner/` blueprint complete; external hosted sandbox deployment pending)*
+- [x] **HARD-02**: Distributed IP + user-scoped API rate limiting (Redis primary with durable PostgreSQL fallback) protects auth, resume upload, AI inference, interview, and sandbox routes with consistent `429` + `Retry-After` responses
+- [x] **HARD-03**: Application security hardening enforces HTTP security headers & Monaco-compatible CSP, origin/CSRF protections, server upload/secrets hygiene, and AES-256-GCM encryption for stored OAuth tokens
+- [x] **HARD-04**: Authentication hardening delivers single-use, time-limited Password Reset flow and enforced RFC 6238 TOTP Two-Factor Authentication with recovery codes; no DB boolean claims un-enforced security
+- [x] **HARD-05**: Safe non-breaking `npm audit` dependency remediations + documented Prisma v6 CLI risk handling + migration of `src/middleware.ts` to Next.js 16 `src/proxy.ts`
+- [x] **HARD-06**: Production infrastructure readiness: startup env validation, secret-redacting logger, complete `.env.example` (with `SANDBOX_API_URL`, `SANDBOX_API_SECRET`, etc.), `prisma migrate deploy` & backup/rollback runbooks
+- [ ] **HARD-07**: Final product & visual verification closes pending Phase 4 `04-03` (`/assessments` Workplace Task Simulations Hub) gate and verifies all Phases 1–7 cleanly without regressions *(Awaiting human visual verification)*
 
 ## v2 Requirements
 
@@ -102,13 +102,13 @@
 | ROAD-01 | Phase 6 | Complete |
 | ROAD-02 | Phase 6 | Complete |
 | SYNC-01 | Phase 6 | Complete |
-| HARD-01 | Phase 7 | Pending |
-| HARD-02 | Phase 7 | Pending |
-| HARD-03 | Phase 7 | Pending |
-| HARD-04 | Phase 7 | Pending |
-| HARD-05 | Phase 7 | Pending |
-| HARD-06 | Phase 7 | Pending |
-| HARD-07 | Phase 7 | Pending |
+| HARD-01 | Phase 7 | Client/Spec Complete (Hosted Sandbox Pending) |
+| HARD-02 | Phase 7 | Complete |
+| HARD-03 | Phase 7 | Complete |
+| HARD-04 | Phase 7 | Complete |
+| HARD-05 | Phase 7 | Complete |
+| HARD-06 | Phase 7 | Complete |
+| HARD-07 | Phase 7 | Pending (Human Check) |
 
 **Coverage:**
 - v1 requirements: 33 total

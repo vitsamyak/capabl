@@ -56,7 +56,7 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 - [x] AI assessment engines via Gemini API & deterministic fallbacks (skill extraction, technical interview simulation, workplace task evaluation, roadmap milestone generation)
 - [x] Sandboxed practical coding arena with Monaco Editor (`04-04` Focus Mode & Resizable 3-Panel layout) and deterministic test execution
 - [x] Continuous Digital Twin recalculation, skill gap analysis, career readiness scoring, and analytics visualizations (Recharts)
-- [ ] Pending closure & production hardening: human visual inspection of `04-03` (`/assessments`) plus pre-launch security/env hardening tracked in `.planning/REMAINING-WORK.md`
+- [ ] Pending final sign-off & external infra: human visual verification of `04-03` (`/assessments`) & Phase 7 Wave 6 CSP/Auth checks + live hosted deployment of `SANDBOX_API_URL` and production SaaS credentials
 
 ### Out of Scope
 
@@ -93,7 +93,8 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 | Dual-layer visual token bridge (`DESIGN.md` Material 3 tokens + `code.html` hex surfaces) | Initial Phase 1 baseline derived directly from raw Stitch `#4055FF` cobalt palette | ⚠️ Superseded (2026-12-05) by Luxury Editorial Enterprise revision |
 | Adopt **Luxury Editorial Meets Professional Enterprise SaaS** palette (`#0B0B0B` / `#171717` / `#292929` + `#C6B99F` warm champagne) across all 10 pages | User rejected electric-blue pill aesthetic as too generic; monochromatic charcoal + champagne conveys mature enterprise authority while preserving Stitch layouts | ✓ Good (Approved 2026-12-05) |
 | Prefer Next.js App Router + Prisma + PostgreSQL + Gemini API + Recharts + Monaco Editor | Matches stated preferred stack and supports SSR, typed DB queries, and rich client workspaces | — Pending |
-| Pin Prisma v6 (`6.19.3`), remove experimental `cacheComponents` in `next.config.ts`, and use `getToken` in Edge middleware | Avoids Prisma/Edge bundling conflicts and allows dynamic `auth()` workspace rendering | ✓ Good |
+| Pin Prisma v6 (`6.19.3`), remove experimental `cacheComponents` in `next.config.ts`, and migrate `src/middleware.ts` to `src/proxy.ts` | Avoids Prisma 7 breaking changes pre-launch while removing Next.js 16 deprecation warning (Prisma 7 plan documented in `.planning/PRISMA-V7-MIGRATION-NOTE.md`) | ✓ Good (Phase 7 `07-05`) |
+| Self-host Monaco (`/public/monaco/vs`), roll out `Content-Security-Policy-Report-Only`, enforce Upstash/PostgreSQL rate limits, AES-256-GCM OAuth tokens, and anti-replay TOTP + single-use Password Reset | Eliminates external CDN dependency, authenticates/encrypts sensitive credentials, enforces `429` limits, and gates `CSP_ENFORCE="true"` on live browser verification | ✓ Verified Locally (Phase 7 `07-01..05`) |
 
 ## Evolution
 
@@ -113,4 +114,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after Phase 6 visual approval & final project-wide audit*
+*Last updated: 2026-12-05 after Phase 7 Waves 1–5 implementation & local/E2E verification*

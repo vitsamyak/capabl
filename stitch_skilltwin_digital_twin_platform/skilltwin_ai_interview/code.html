@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — AI Interview Simulation</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      animation: wavePulse 1.1s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .wave-bar:nth-child(2n) { animation-duration: 0.9s; animation-delay: 0.15s; }
+    .wave-bar:nth-child(3n) { animation-duration: 1.25s; animation-delay: 0.3s; }
+    .wave-bar:nth-child(4n) { animation-duration: 0.8s; animation-delay: 0.45s; }
+    .wave-bar:nth-child(5n) { animation-duration: 1.15s; animation-delay: 0.2s; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="flex min-h-screen">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="hidden md:flex fixed docked full-height left-0 top-0 w-60 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant flex-col justify-between h-screen p-space-md z-30">
+<div class="space-y-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 pt-1">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-none">SkillTwin</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Digital Twin AI</div>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full py-2.5 px-4 rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm flex items-center justify-center gap-2 hover:bg-inverse-primary transition-all duration-150 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New Assessment</span>
+</button>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+<span>My Digital Twin</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+<span>Skill Assessment</span>
+</a>
+<!-- Active Item: AI Interview -->
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-container-high text-on-surface dark:text-on-surface font-title-sm text-title-sm transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] text-primary">record_voice_over</span>
+<span>AI Interview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">code</span>
+<span>Coding Arena</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Career Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">map</span>
+<span>Learning Roadmap</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Twin Status Card -->
+<div class="p-3 rounded-xl bg-surface-container border border-outline-variant/40">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-lg text-label-lg text-on-surface">Twin Readiness</span>
+<span class="font-label-sm text-label-sm text-primary">92%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-[92%]"></div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">48 simulations completed</p>
+</div>
+</aside>
+<!-- Main Content Column -->
+<div class="flex-1 md:ml-60 flex flex-col min-h-screen">
+<!-- Top Navigation Bar (TopNavBar) -->
+<header class="sticky docked full-width top-0 h-16 bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant z-20">
+<div class="flex justify-between items-center w-full h-full px-space-lg max-w-7xl mx-auto">
+<!-- Left: Mobile Brand + Search Bar -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<button class="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/60 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container transition-all duration-150" placeholder="Search interview scenarios, system design prompts..." type="text"/>
+</div>
+</div>
+<!-- Right: Trailing Icon Actions + Profile -->
+<div class="flex items-center gap-2">
+<button aria-label="Toggle theme" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/50 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">dark_mode</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/50 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span class="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant/50 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<div class="pl-2 ml-1 border-l border-outline-variant/50 flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="Professional headshot portrait of a senior software engineer in a dark minimalist studio setting, subtle cobalt rim lighting, calm confident expression, modern dark SaaS aesthetic with deep charcoal background and crisp high-contrast tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnS69ixhIVwirBAs7pbEGgVEiZ2m8MsGQIKw8PxRl4bHuvhSuN5OZ1kqAVo-xAIRWV0BvxATa068pYvkSObnG5xcgDU0vzwx03WQh85uEPxCX7mFNClBs3v-vVOPB_rvMmkDrNOm_H1_6GgeNAiKWJ5aAZUW7NDqAMlhGKsa17BjIN3T7c9-HKp0sTVSt1lUHqZA9arRLqR2WVhD3yTJolHff8CH_OyM7AsQSgCqNP"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Workspace Canvas -->
+<main class="flex-1 p-space-lg max-w-7xl w-full mx-auto space-y-space-lg">
+<!-- 1. Compact Interview Setup Bar -->
+<section class="rounded-xl bg-surface-container-low border border-outline-variant/50 p-4 flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/40">
+<span class="material-symbols-outlined text-[16px] text-primary">work</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Target Role:</span>
+<span class="font-title-sm text-title-sm text-on-surface">Senior Full-Stack Engineer</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/40">
+<span class="material-symbols-outlined text-[16px] text-tertiary">bolt</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Difficulty:</span>
+<span class="font-title-sm text-title-sm text-tertiary">Hard</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/40">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Duration:</span>
+<span class="font-title-sm text-title-sm text-on-surface">30m</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/40">
+<span class="material-symbols-outlined text-[16px] text-secondary">hub</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Category:</span>
+<span class="font-title-sm text-title-sm text-on-surface">System Design</span>
+</div>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/60 text-body-sm font-body-sm text-on-surface hover:border-primary transition-all duration-150 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+<span>Configure</span>
+</button>
+</section>
+<!-- Main Bento Grid: Active Interview Workspace (8 cols) + Post-Interview Evaluation Summary (4 cols) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- 2. Active Interview Workspace (Left 8 Columns) -->
+<section class="lg:col-span-8 rounded-xl bg-surface-container-low border border-outline-variant/50 p-space-lg flex flex-col justify-between gap-space-lg">
+<!-- Top Bar: AI Interviewer Avatar + Progress + Timer + End Interview -->
+<div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-outline-variant/40">
+<div class="flex items-center gap-3.5">
+<div class="relative">
+<span class="absolute -inset-1 rounded-full bg-primary-container/40 animate-ping"></span>
+<div class="relative w-12 h-12 rounded-full bg-surface-container-high border border-primary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">smart_toy</span>
+</div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Aria — AI Principal Architect</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Live</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Listening &amp; evaluating architectural trade-offs</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant/50 font-label-lg text-label-lg text-on-surface">
+                  Question 3 of 5
+                </div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant/50 flex items-center gap-1.5 font-title-sm text-title-sm text-primary tabular-nums">
+<span class="material-symbols-outlined text-[16px]">timer</span>
+<span id="interview-timer">14:22</span>
+</div>
+<button class="px-4 py-1.5 rounded-full bg-error-container/70 border border-error/40 text-on-error-container font-title-sm text-title-sm hover:bg-error-container transition-all duration-150" id="end-interview-btn">
+                  End Interview
+                </button>
+</div>
+</div>
+<!-- Current Question Display -->
+<div class="rounded-xl bg-surface-container border border-outline-variant/50 p-space-lg">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-[18px] text-primary">help</span>
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant">Current Prompt</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface">
+                "Design a distributed rate limiter for 100k req/s..."
+              </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+                Consider multi-region consistency, Redis cluster partitioning, token bucket vs. sliding window log trade-offs, and graceful degradation under network partitions.
+              </p>
+</div>
+<!-- Audio Recording Interface: Animated Waveform + Pulsing Mic Button -->
+<div class="rounded-xl bg-surface-container border border-outline-variant/50 p-5 flex flex-col sm:flex-row items-center justify-between gap-6">
+<div class="flex items-center gap-4 w-full sm:w-auto">
+<button class="relative w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 hover:bg-inverse-primary transition-all duration-150" id="mic-toggle-btn">
+<span class="absolute inset-0 rounded-full bg-primary-container/50 animate-ping"></span>
+<span class="material-symbols-outlined text-[26px] relative">mic</span>
+</button>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface" id="mic-status">Recording Your Response...</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Click microphone to pause or resume</div>
+</div>
+</div>
+<!-- Animated Waveform -->
+<div class="flex items-center justify-center gap-1.5 h-12 flex-1 max-w-sm" id="waveform">
+<span class="wave-bar w-1.5 h-6 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-10 rounded-full bg-primary"></span>
+<span class="wave-bar w-1.5 h-7 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-11 rounded-full bg-primary"></span>
+<span class="wave-bar w-1.5 h-5 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-9 rounded-full bg-primary"></span>
+<span class="wave-bar w-1.5 h-12 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-6 rounded-full bg-primary"></span>
+<span class="wave-bar w-1.5 h-10 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-8 rounded-full bg-primary"></span>
+<span class="wave-bar w-1.5 h-11 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-5 rounded-full bg-primary"></span>
+<span class="wave-bar w-1.5 h-9 rounded-full bg-primary-container"></span>
+<span class="wave-bar w-1.5 h-7 rounded-full bg-primary"></span>
+</div>
+</div>
+<!-- Live Transcription Panel -->
+<div class="rounded-xl bg-surface-container border border-outline-variant/50 p-4 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">subtitles</span>
+<span class="font-title-sm text-title-sm text-on-surface">Live Transcription</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Auto-synced</span>
+</div>
+<div class="space-y-2.5 max-h-40 overflow-y-auto pr-1 text-body-sm font-body-sm">
+<p class="text-on-surface-variant">
+<span class="text-primary font-title-sm">Aria:</span> How would you handle atomic counter updates at 100k requests per second without introducing a single point of failure?
+                </p>
+<p class="text-on-surface">
+<span class="text-secondary font-title-sm">You:</span> I'd place an edge rate limiter using a token bucket algorithm backed by a sharded Redis cluster. To keep updates atomic and minimize round-trips, I'd execute Lua scripts on the Redis nodes and use local in-memory caching with periodic async syncs for burst tolerance...
+                </p>
+</div>
+</div>
+</section>
+<!-- 3. Post-Interview Evaluation Summary Panel (Right 4 Columns) -->
+<aside class="lg:col-span-4 rounded-xl bg-surface-container-low border border-outline-variant/50 p-space-lg flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Evaluation Summary</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time &amp; post-session telemetry</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-primary-container/20 text-primary font-label-lg text-label-lg">88/100</span>
+</div>
+<!-- Overall Score Gauge -->
+<div class="rounded-xl bg-surface-container border border-outline-variant/40 p-4 flex items-center gap-4">
+<div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+<svg class="w-20 h-20 -rotate-90" viewbox="0 0 80 80">
+<circle class="text-surface-container-highest" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-width="6"></circle>
+<circle class="text-primary-container" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-dasharray="213.6" stroke-dashoffset="25.6" stroke-linecap="round" stroke-width="6"></circle>
+</svg>
+<span class="absolute font-headline-sm text-headline-sm text-on-surface">88</span>
+</div>
+<div>
+<div class="font-title-lg text-title-lg text-on-surface">Strong Hire Signal</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Top 12% among Senior Full-Stack candidates</p>
+</div>
+</div>
+<!-- Score Breakdown -->
+<div class="space-y-3">
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface-variant">Technical Accuracy</span>
+<span class="text-on-surface font-title-sm">91%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-[91%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface-variant">Communication Score</span>
+<span class="text-on-surface font-title-sm">86%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-secondary rounded-full w-[86%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface-variant">Problem-Solving Score</span>
+<span class="text-on-surface font-title-sm">87%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary rounded-full w-[87%]"></div>
+</div>
+</div>
+</div>
+<!-- Strengths -->
+<div class="space-y-2">
+<div class="flex items-center gap-1.5 font-title-sm text-title-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span>
+<span>Strengths</span>
+</div>
+<ul class="space-y-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0"></span>
+<span>Clear articulation of Redis Lua scripting for atomic token bucket updates.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0"></span>
+<span>Proactive consideration of hot-key partitioning and fail-open behavior.</span>
+</li>
+</ul>
+</div>
+<!-- Areas of Improvement -->
+<div class="space-y-2">
+<div class="flex items-center gap-1.5 font-title-sm text-title-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-tertiary">trending_up</span>
+<span>Areas of Improvement</span>
+</div>
+<ul class="space-y-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary mt-1.5 shrink-0"></span>
+<span>Quantify cross-region replication lag impact on strict rate limits.</span>
+</li>
+</ul>
+</div>
+<!-- Recommended Next Steps -->
+<div class="rounded-xl bg-surface-container border border-outline-variant/40 p-3.5 space-y-2 mt-auto">
+<div class="font-title-sm text-title-sm text-on-surface">Recommended Next Steps</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Practice multi-region CRDT counters in the <span class="text-primary">Coding Arena</span> to solidify distributed state sync.
+              </p>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<script>
+    const micBtn = document.getElementById('mic-toggle-btn');
+    const micStatus = document.getElementById('mic-status');
+    const waveform = document.getElementById('waveform');
+    let isRecording = true;
+
+    micBtn.addEventListener('click', () => {
+      isRecording = !isRecording;
+      micStatus.textContent = isRecording ? 'Recording Your Response...' : 'Microphone Paused';
+      waveform.querySelectorAll('.wave-bar').forEach(bar => {
+        bar.style.animationPlayState = isRecording ? 'running' : 'paused';
+      });
+    });
+  </script>
+</body></html>

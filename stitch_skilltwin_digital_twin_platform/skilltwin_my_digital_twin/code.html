@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — My Digital Twin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-sm": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes progressFill {
+      from { width: 0; }
+    }
+    .animate-progress {
+      animation: progressFill 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes ringDraw {
+      from { stroke-dashoffset: 251.2; }
+    }
+    .animate-ring {
+      animation: ringDraw 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="flex min-h-screen w-full">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="hidden md:flex fixed left-0 top-0 z-30 w-60 h-screen bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant flex-col justify-between p-space-md transition-all duration-150" id="sidebar">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-sm pt-space-xs">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-none">SkillTwin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Digital Twin AI</span>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm py-2.5 px-space-md flex items-center justify-center gap-space-sm hover:bg-primary hover:text-on-primary transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New Assessment</span>
+</button>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg bg-surface-container-high text-on-surface dark:text-on-surface font-title-sm text-title-sm transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] text-primary-container" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span>My Digital Twin</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+<span>Skill Assessment</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">record_voice_over</span>
+<span>AI Interview</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">code</span>
+<span>Coding Arena</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Career Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">map</span>
+<span>Learning Roadmap</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Twin Sync Status Card -->
+<div class="p-space-sm rounded-xl bg-surface-container border border-outline-variant">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Twin Sync</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+            Live
+          </span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden mb-1.5">
+<div class="h-full bg-primary-container rounded-full" style="width: 86%;"></div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last synced 4m ago</p>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 md:pl-60 flex flex-col min-w-0">
+<!-- Top Utility Navigation Bar (TopNavBar) -->
+<header class="sticky top-0 z-20 h-16 bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant">
+<div class="flex justify-between items-center w-full h-full px-space-lg max-w-7xl mx-auto gap-space-md">
+<!-- Left: Mobile Menu Button + Search Bar -->
+<div class="flex items-center gap-space-md flex-1 max-w-md">
+<button aria-label="Open navigation" class="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150" id="mobile-menu-btn">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-full py-2 pl-10 pr-4 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container transition-all duration-150" placeholder="Search skills, projects, or evidence..." type="text"/>
+</div>
+</div>
+<!-- Right: Trailing Icon Actions + Profile Avatar -->
+<div class="flex items-center gap-space-sm">
+<button aria-label="Toggle theme" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">dark_mode</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<div class="h-6 w-px bg-outline-variant mx-1 hidden sm:block"></div>
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A clean, modern studio portrait of a confident young South Asian male software engineer in his late twenties wearing minimalist dark smart-casual attire, soft rim lighting against a deep obsidian charcoal background, high-contrast corporate dark minimalism aesthetic with subtle electric cobalt ambient accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBH0rR24q1RVXjYlhNJgMiIL_HvHQ82FaoPtVVKe-jX-byi0hYEx98zI8LzpnEg2rMm8sIQ99HpStji53Dr9bnMe-fcKiz569ppFnITGVHodGPI3J8bfCqM9GkIS3MvtJow9KCtClxGqM-S_0ryTWOnjebZopFGVdR_BvBzQfoNx6yHqT4Nk5NSXzQrzwZzleKC3Ta2RBnhuxEVCoWVIdMmX-uVBi2xSXCZFApjKszP"/>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-space-lg py-space-lg flex flex-col gap-space-lg">
+<!-- 1. Profile Header for Samyak -->
+<section class="rounded-xl bg-surface-container-low border border-outline-variant p-space-lg">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-md">
+<div class="relative shrink-0">
+<img class="w-20 h-20 rounded-full object-cover border-2 border-primary-container" data-alt="A sharp, professional headshot of Samyak, a Full-Stack and AI Engineer, wearing modern minimalist glasses and a dark crewneck sweater, illuminated by subtle cool-toned studio lighting on a dark obsidian background matching a sleek dark SaaS dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN-vkJCgHjTNdRlHnwpo9k6I7TxKo8YqzMzOSW87rmTwtPZGx49H-CLKoqWkEs7iTIlpodWcURbzGc4sK9dvs8J6dptkPtrLfxXLEUPVy6lT0v1fwsIQApIlrjbzYq6zdWDaMRLzkF-j9WiQ0kpiyeAiuKqINHY9Q1nYa83-W6Wm7X-od6kWeZtY00TXudtZFfZQIEE6rsl5WbWdmTUcu5Ysng2xEvTii7sIt0EtMW"/>
+<span class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center border-2 border-surface-container-low" title="Verified Twin">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-md text-headline-md text-on-surface">Samyak</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container/15 border border-primary-container/40 text-primary font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                    Verified Twin
+                  </span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Full-Stack &amp; AI Engineer</p>
+<div class="flex flex-wrap items-center gap-space-md mt-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+                    18 Verified Skills
+                  </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">folder_special</span>
+                    6 Production Projects
+                  </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">workspace_premium</span>
+                    4 Certifications
+                  </span>
+</div>
+</div>
+</div>
+<!-- Overall Competency Score Gauge -->
+<div class="flex items-center gap-space-lg bg-surface-container border border-outline-variant rounded-xl p-space-md self-start lg:self-auto">
+<div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+<svg class="w-24 h-24 -rotate-90" viewbox="0 0 100 100">
+<circle class="text-surface-container-high" cx="50" cy="50" fill="none" r="40" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary-container animate-ring" cx="50" cy="50" fill="none" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="35.16" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-md text-headline-md text-on-surface leading-none">86</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ 100</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Overall Competency Score</span>
+<span class="font-title-lg text-title-lg text-on-surface">Top 8% Benchmark</span>
+<span class="font-body-sm text-body-sm text-primary">+4.2 pts this quarter</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 2 & 3. Interactive Skill Radar Chart + Technical Skill Categories -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Interactive Skill Radar Chart & Competency Graph (7 cols) -->
+<section class="lg:col-span-7 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Skill Radar &amp; Competency Graph</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Interactive multi-axis proficiency profile vs. Senior AI Engineer benchmark</p>
+</div>
+<div class="inline-flex p-1 rounded-full bg-surface-container border border-outline-variant self-start">
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg transition-all duration-150" id="btn-radar">Radar</button>
+<button class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" id="btn-trend">Growth</button>
+</div>
+</div>
+<!-- Radar View -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-space-md py-2" id="view-radar">
+<div class="relative w-full max-w-[320px] aspect-square mx-auto">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 320 320">
+<!-- Concentric Hexagons -->
+<polygon class="text-outline-variant/50" fill="none" points="160,40 264,100 264,220 160,280 56,220 56,100" stroke="currentColor" stroke-width="1"></polygon>
+<polygon class="text-outline-variant/40" fill="none" points="160,70 238,115 238,205 160,250 82,205 82,115" stroke="currentColor" stroke-width="1"></polygon>
+<polygon class="text-outline-variant/30" fill="none" points="160,100 212,130 212,190 160,220 108,190 108,130" stroke="currentColor" stroke-width="1"></polygon>
+<polygon class="text-outline-variant/20" fill="none" points="160,130 186,145 186,175 160,190 134,175 134,145" stroke="currentColor" stroke-width="1"></polygon>
+<!-- Axis Lines -->
+<line class="text-outline-variant/40" stroke="currentColor" stroke-width="1" x1="160" x2="160" y1="160" y2="40"></line>
+<line class="text-outline-variant/40" stroke="currentColor" stroke-width="1" x1="160" x2="264" y1="160" y2="100"></line>
+<line class="text-outline-variant/40" stroke="currentColor" stroke-width="1" x1="160" x2="264" y1="160" y2="220"></line>
+<line class="text-outline-variant/40" stroke="currentColor" stroke-width="1" x1="160" x2="160" y1="160" y2="280"></line>
+<line class="text-outline-variant/40" stroke="currentColor" stroke-width="1" x1="160" x2="56" y1="160" y2="220"></line>
+<line class="text-outline-variant/40" stroke="currentColor" stroke-width="1" x1="160" x2="56" y1="160" y2="100"></line>
+<!-- Benchmark Polygon -->
+<polygon class="text-secondary" fill="currentColor" fill-opacity="0.08" points="160,64 243,112 238,205 160,256 76,208 82,115" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5"></polygon>
+<!-- Samyak Competency Polygon -->
+<polygon class="text-primary-container transition-all duration-300" fill="currentColor" fill-opacity="0.22" points="160,49 251,107 253,214 160,262 66,214 76,112" stroke="currentColor" stroke-width="2.5"></polygon>
+<!-- Interactive Data Points -->
+<circle class="fill-primary-container stroke-on-primary-container stroke-2 cursor-pointer radar-point" cx="160" cy="49" data-score="92" data-skill="Programming" r="5"></circle>
+<circle class="fill-primary-container stroke-on-primary-container stroke-2 cursor-pointer radar-point" cx="251" cy="107" data-score="88" data-skill="Frontend Development" r="5"></circle>
+<circle class="fill-primary-container stroke-on-primary-container stroke-2 cursor-pointer radar-point" cx="253" cy="214" data-score="90" data-skill="Backend Development" r="5"></circle>
+<circle class="fill-primary-container stroke-on-primary-container stroke-2 cursor-pointer radar-point" cx="160" cy="262" data-score="85" data-skill="Database Management" r="5"></circle>
+<circle class="fill-primary-container stroke-on-primary-container stroke-2 cursor-pointer radar-point" cx="66" cy="214" data-score="90" data-skill="Problem Solving" r="5"></circle>
+<circle class="fill-primary-container stroke-on-primary-container stroke-2 cursor-pointer radar-point" cx="76" cy="112" data-score="81" data-skill="Communication" r="5"></circle>
+<!-- Axis Labels -->
+<text class="fill-on-surface font-label-sm text-label-sm" text-anchor="middle" x="160" y="26">Programming</text>
+<text class="fill-on-surface font-label-sm text-label-sm" text-anchor="start" x="272" y="96">Frontend</text>
+<text class="fill-on-surface font-label-sm text-label-sm" text-anchor="start" x="272" y="228">Backend</text>
+<text class="fill-on-surface font-label-sm text-label-sm" text-anchor="middle" x="160" y="302">Database</text>
+<text class="fill-on-surface font-label-sm text-label-sm" text-anchor="end" x="48" y="228">Problem Solving</text>
+<text class="fill-on-surface font-label-sm text-label-sm" text-anchor="end" x="48" y="96">Communication</text>
+</svg>
+</div>
+<!-- Selected Axis Detail -->
+<div class="w-full md:w-52 bg-surface-container border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Selected Axis</span>
+<span class="font-title-lg text-title-lg text-on-surface" id="radar-detail-title">Programming</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-primary" id="radar-detail-score">92</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ 100</span>
+</div>
+<div class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span>Samyak (Twin)</span>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="w-2.5 h-2.5 rounded-full border border-dashed border-secondary"></span>
+<span>Role Benchmark</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Growth Trend View (Hidden by default) -->
+<div class="hidden flex-col gap-space-md py-4" id="view-trend">
+<div class="h-56 w-full flex items-end justify-between gap-space-sm px-2 pt-6 pb-2 border-b border-outline-variant">
+<div class="flex-1 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">74</span>
+<div class="w-full max-w-[36px] bg-surface-container-high rounded-t-lg h-28 relative overflow-hidden">
+<div class="absolute bottom-0 inset-x-0 bg-primary-container/70 rounded-t-lg" style="height: 74%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Oct</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">78</span>
+<div class="w-full max-w-[36px] bg-surface-container-high rounded-t-lg h-28 relative overflow-hidden">
+<div class="absolute bottom-0 inset-x-0 bg-primary-container/80 rounded-t-lg" style="height: 78%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Nov</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">81</span>
+<div class="w-full max-w-[36px] bg-surface-container-high rounded-t-lg h-28 relative overflow-hidden">
+<div class="absolute bottom-0 inset-x-0 bg-primary-container/85 rounded-t-lg" style="height: 81%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dec</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">83</span>
+<div class="w-full max-w-[36px] bg-surface-container-high rounded-t-lg h-28 relative overflow-hidden">
+<div class="absolute bottom-0 inset-x-0 bg-primary-container/90 rounded-t-lg" style="height: 83%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Jan</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm text-primary">86</span>
+<div class="w-full max-w-[36px] bg-surface-container-high rounded-t-lg h-28 relative overflow-hidden">
+<div class="absolute bottom-0 inset-x-0 bg-primary-container rounded-t-lg" style="height: 86%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Feb</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Consistent +12 pt competency growth over 5 months driven by Systems &amp; AI Engineering assessments.</p>
+</div>
+</section>
+<!-- 3. Technical Skill Categories (5 cols) -->
+<section class="lg:col-span-5 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Technical Skill Categories</h2>
+<span class="font-label-sm text-label-sm text-primary">6 Core Domains</span>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- Category 1 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Programming</span>
+<span class="font-label-lg text-label-lg text-primary">92%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full animate-progress" style="width: 92%;"></div>
+</div>
+</div>
+<!-- Category 2 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Frontend Development</span>
+<span class="font-label-lg text-label-lg text-primary">88%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full animate-progress" style="width: 88%;"></div>
+</div>
+</div>
+<!-- Category 3 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Backend Development</span>
+<span class="font-label-lg text-label-lg text-primary">90%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full animate-progress" style="width: 90%;"></div>
+</div>
+</div>
+<!-- Category 4 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Database Management</span>
+<span class="font-label-lg text-label-lg text-primary">85%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full animate-progress" style="width: 85%;"></div>
+</div>
+</div>
+<!-- Category 5 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Problem Solving</span>
+<span class="font-label-lg text-label-lg text-primary">90%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full animate-progress" style="width: 90%;"></div>
+</div>
+</div>
+<!-- Category 6 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Communication</span>
+<span class="font-label-lg text-label-lg text-secondary">81%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-secondary rounded-full animate-progress" style="width: 81%;"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- 4. Evidence-Backed Skills Table -->
+<section class="rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Evidence-Backed Skills</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Cryptographically &amp; AI-verified competencies linked to production artifacts</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label-lg text-label-lg hover:border-primary-container transition-all duration-150 self-start">
+<span class="material-symbols-outlined text-[16px]">filter_list</span>
+<span>All Verified</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-on-surface-variant font-label-sm text-label-sm">
+<th class="py-3 pr-4">Skill</th>
+<th class="py-3 px-4">Competency Level</th>
+<th class="py-3 px-4">Supporting Project</th>
+<th class="py-3 px-4">Assessment Evidence</th>
+<th class="py-3 pl-4 text-right">Verification Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 font-body-md text-body-md">
+<tr class="hover:bg-surface-container/60 transition-colors duration-150">
+<td class="py-3.5 pr-4 font-title-sm text-title-sm text-on-surface">Distributed Systems &amp; Go</td>
+<td class="py-3.5 px-4 text-primary font-title-sm text-title-sm">Expert (92/100)</td>
+<td class="py-3.5 px-4 text-on-surface">Distributed Cache Engine</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Coding Arena #402 • 98th %ile</td>
+<td class="py-3.5 pl-4 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                      Verified
+                    </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container/60 transition-colors duration-150">
+<td class="py-3.5 pr-4 font-title-sm text-title-sm text-on-surface">React, TypeScript &amp; Next.js</td>
+<td class="py-3.5 px-4 text-primary font-title-sm text-title-sm">Advanced (88/100)</td>
+<td class="py-3.5 px-4 text-on-surface">NeuralFlow Studio UI</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Architecture Review + Live Build</td>
+<td class="py-3.5 pl-4 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                      Verified
+                    </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container/60 transition-colors duration-150">
+<td class="py-3.5 pr-4 font-title-sm text-title-sm text-on-surface">LLM Orchestration &amp; RAG</td>
+<td class="py-3.5 px-4 text-primary font-title-sm text-title-sm">Expert (91/100)</td>
+<td class="py-3.5 px-4 text-on-surface">Enterprise Semantic Search</td>
+<td class="py-3.5 px-4 text-on-surface-variant">AI Interview + Latency Benchmark</td>
+<td class="py-3.5 pl-4 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                      Verified
+                    </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container/60 transition-colors duration-150">
+<td class="py-3.5 pr-4 font-title-sm text-title-sm text-on-surface">PostgreSQL &amp; Vector Indexing</td>
+<td class="py-3.5 px-4 text-primary font-title-sm text-title-sm">Advanced (85/100)</td>
+<td class="py-3.5 px-4 text-on-surface">Distributed Cache Engine</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Query Optimization Challenge</td>
+<td class="py-3.5 pl-4 text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                      Verified
+                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 5 & 6. Project Portfolio & Certifications + Skill Development Timeline -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- 5. Project Portfolio & Certifications Grid (7 cols) -->
+<section class="lg:col-span-7 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Project Portfolio &amp; Certifications</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Verified Artifacts</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<!-- Project Card 1 -->
+<article class="group rounded-xl bg-surface-container border border-outline-variant p-space-md hover:border-primary-container transition-all duration-150 flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between gap-2">
+<div class="w-9 h-9 rounded-lg bg-primary-container/15 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">memory</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150">north_east</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Distributed Cache Engine</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Consistent-hashing in-memory KV store in Go with Raft consensus &amp; sub-2ms p99 latency.</p>
+</div>
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Go</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Raft</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">gRPC</span>
+</div>
+</article>
+<!-- Project Card 2 -->
+<article class="group rounded-xl bg-surface-container border border-outline-variant p-space-md hover:border-primary-container transition-all duration-150 flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between gap-2">
+<div class="w-9 h-9 rounded-lg bg-primary-container/15 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150">north_east</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Enterprise Semantic Search</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Hybrid vector + BM25 retrieval pipeline indexing 2M+ technical documents.</p>
+</div>
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Python</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">pgvector</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Next.js</span>
+</div>
+</article>
+<!-- Certification Card 1 -->
+<article class="rounded-xl bg-surface-container border border-outline-variant p-space-md flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container/15 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+</div>
+<div class="min-w-0">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">AWS Solutions Architect</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Verified • ID #AWS-8921</p>
+</div>
+</article>
+<!-- Certification Card 2 -->
+<article class="rounded-xl bg-surface-container border border-outline-variant p-space-md flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container/15 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+</div>
+<div class="min-w-0">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">DeepLearning.AI LLM Ops</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Verified • Distinction</p>
+</div>
+</article>
+</div>
+</section>
+<!-- 6. Skill Development Timeline & Digital Twin Activity History (5 cols) -->
+<section class="lg:col-span-5 rounded-xl bg-surface-container-low border border-outline-variant p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Digital Twin Activity</h2>
+<span class="font-label-sm text-label-sm text-primary">Recent</span>
+</div>
+<div class="relative pl-6 flex flex-col gap-space-md before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-outline-variant">
+<div class="relative">
+<span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary-container ring-4 ring-surface-container-low"></span>
+<p class="font-title-sm text-title-sm text-on-surface">Completed Coding Arena: Distributed Lock</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Score 94/100 • +2.1 pts to Backend Development</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2 hours ago</span>
+</div>
+<div class="relative">
+<span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-surface-container-low"></span>
+<p class="font-title-sm text-title-sm text-on-surface">AI Interview: System Design Round</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Evaluated Architecture &amp; Trade-off Communication</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Yesterday</span>
+</div>
+<div class="relative">
+<span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface-container-low"></span>
+<p class="font-title-sm text-title-sm text-on-surface">GitHub Repository Synced</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Indexed 14 commits in Distributed Cache Engine</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 days ago</span>
+</div>
+<div class="relative">
+<span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface-container-low"></span>
+<p class="font-title-sm text-title-sm text-on-surface">Verified Twin Badge Renewed</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">All 18 core skills passed quarterly audit</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1 week ago</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<script>
+    const btnRadar = document.getElementById('btn-radar');
+    const btnTrend = document.getElementById('btn-trend');
+    const viewRadar = document.getElementById('view-radar');
+    const viewTrend = document.getElementById('view-trend');
+
+    btnRadar.addEventListener('click', () => {
+      viewRadar.classList.remove('hidden');
+      viewTrend.classList.add('hidden');
+      btnRadar.classList.add('bg-primary-container', 'text-on-primary-container');
+      btnRadar.classList.remove('text-on-surface-variant');
+      btnTrend.classList.remove('bg-primary-container', 'text-on-primary-container');
+      btnTrend.classList.add('text-on-surface-variant');
+    });
+
+    btnTrend.addEventListener('click', () => {
+      viewTrend.classList.remove('hidden');
+      viewTrend.classList.add('flex');
+      viewRadar.classList.add('hidden');
+      btnTrend.classList.add('bg-primary-container', 'text-on-primary-container');
+      btnTrend.classList.remove('text-on-surface-variant');
+      btnRadar.classList.remove('bg-primary-container', 'text-on-primary-container');
+      btnRadar.classList.add('text-on-surface-variant');
+    });
+
+    const radarPoints = document.querySelectorAll('.radar-point');
+    const detailTitle = document.getElementById('radar-detail-title');
+    const detailScore = document.getElementById('radar-detail-score');
+
+    radarPoints.forEach(point => {
+      point.addEventListener('mouseenter', () => {
+        detailTitle.textContent = point.getAttribute('data-skill');
+        detailScore.textContent = point.getAttribute('data-score');
+      });
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const sidebar = document.getElementById('sidebar');
+    if (mobileMenuBtn && sidebar) {
+      mobileMenuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('flex');
+      });
+    }
+  </script>
+</body></html>

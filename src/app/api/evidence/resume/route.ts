@@ -3,16 +3,39 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import {
+  enforceRateLimit,
+  RATE_LIMIT_POLICIES,
+  rateLimitResponse,
+} from "@/lib/security/rate-limit";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
+import {
   parseResumeBuffer,
   ResumeValidationError,
 } from "@/lib/parsers/resume";
 
 export async function POST(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const limitCheck = await enforceRateLimit({
+    req,
+    policy: RATE_LIMIT_POLICIES.resumeUpload,
+    userId,
+  });
+  if (!limitCheck.allowed) {
+    return rateLimitResponse(limitCheck);
+  }
 
   try {
     const formData = await req.formData();

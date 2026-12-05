@@ -11,6 +11,11 @@ import {
   type InterviewCategory,
   type InterviewDifficulty,
 } from "@/lib/validation";
+import {
+  enforceRateLimit,
+  RATE_LIMIT_POLICIES,
+  rateLimitResponse,
+} from "@/lib/security/rate-limit";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -18,6 +23,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const limitCheck = await enforceRateLimit({
+    req,
+    policy: RATE_LIMIT_POLICIES.interviewTurn,
+    userId,
+  });
+  if (!limitCheck.allowed) {
+    return rateLimitResponse(limitCheck);
+  }
 
   try {
     const body = await req.json();

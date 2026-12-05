@@ -128,7 +128,9 @@ describe("POST /api/twin/synthesize", () => {
   it("returns 401 when unauthenticated", async () => {
     mockAuth.mockResolvedValue(null);
     const { POST } = await import("@/app/api/twin/synthesize/route");
-    const res = await POST();
+    const res = await POST(
+      new Request("http://localhost/api/twin/synthesize", { method: "POST" })
+    );
     expect(res.status).toBe(401);
   });
 
@@ -192,7 +194,9 @@ describe("POST /api/twin/synthesize", () => {
     );
 
     const { POST } = await import("@/app/api/twin/synthesize/route");
-    const res = await POST();
+    const res = await POST(
+      new Request("http://localhost/api/twin/synthesize", { method: "POST" })
+    );
     const body = await res.json();
 
     expect(res.status).toBe(200);

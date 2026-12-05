@@ -3,6 +3,11 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { evaluateWorkplaceSubmission } from "@/lib/ai/evaluate-submission";
 import { ensureChallengesSeeded } from "@/lib/assessments/catalog";
+import {
+  enforceRateLimit,
+  RATE_LIMIT_POLICIES,
+  rateLimitResponse,
+} from "@/lib/security/rate-limit";
 import { recalculateDigitalTwin } from "@/lib/twin/engine";
 import { workplaceSubmitSchema } from "@/lib/validation";
 
@@ -12,6 +17,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const limitCheck = await enforceRateLimit({
+    req,
+    policy: RATE_LIMIT_POLICIES.aiSynthesis,
+    userId,
+  });
+  if (!limitCheck.allowed) {
+    return rateLimitResponse(limitCheck);
+  }
 
   try {
     const body = await req.json();

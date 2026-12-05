@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { isProtectedPath } from "@/middleware";
+import { isProtectedPath } from "@/proxy";
 import { registerSchema } from "@/lib/validation";
 
 const mockFindUnique = vi.fn();

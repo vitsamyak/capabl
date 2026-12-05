@@ -172,7 +172,11 @@ describe("/api/integrations/github route", () => {
     );
 
     const { POST, DELETE } = await import("@/app/api/integrations/github/route");
-    const postRes = await POST();
+    const postRes = await POST(
+      new Request("http://localhost/api/integrations/github", {
+        method: "POST",
+      })
+    );
     const postText = await postRes.text();
     expect(postRes.status).toBe(200);
     expect(postText).toContain("samyak-dev");

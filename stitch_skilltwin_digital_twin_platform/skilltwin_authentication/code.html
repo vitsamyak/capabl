@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SkillTwin — Sign In</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#c1c1ff",
+            "inverse-primary": "#2f45f2",
+            "tertiary-fixed-dim": "#ffb59a",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#00169d",
+            "primary": "#bcc2ff",
+            "outline": "#8f8fa2",
+            "on-primary-fixed-variant": "#0022da",
+            "secondary-fixed-dim": "#c1c1ff",
+            "tertiary": "#ffb59a",
+            "primary-container": "#4055ff",
+            "on-secondary-fixed-variant": "#332eba",
+            "surface-container-highest": "#353534",
+            "background": "#131313",
+            "on-secondary-fixed": "#0a006b",
+            "on-tertiary-fixed-variant": "#802a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "surface": "#131313",
+            "primary-fixed-dim": "#bcc2ff",
+            "primary-fixed": "#dfe0ff",
+            "surface-variant": "#353534",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c5d9",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#bcc2ff",
+            "on-tertiary": "#5b1b00",
+            "outline-variant": "#444656",
+            "tertiary-fixed": "#ffdbce",
+            "on-error": "#690005",
+            "inverse-surface": "#e5e2e1",
+            "secondary-fixed": "#e2dfff",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#1702a6",
+            "on-primary-container": "#edecff",
+            "on-primary-fixed": "#000a64",
+            "on-tertiary-container": "#ffe9e2",
+            "on-background": "#e5e2e1",
+            "surface-container-lowest": "#0e0e0e",
+            "secondary-container": "#3631bd",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#b1b1ff",
+            "surface-bright": "#3a3939",
+            "tertiary-container": "#be4200",
+            "on-tertiary-fixed": "#380d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Manrope"
+            ],
+            "label-sm": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "headline-md": [
+              "Manrope"
+            ],
+            "label-lg": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "headline-lg-mobile": [
+              "Manrope"
+            ],
+            "title-sm": [
+              "Inter"
+            ],
+            "title-lg": [
+              "Manrope"
+            ],
+            "headline-sm": [
+              "Manrope"
+            ]
+          },
+          "fontSize": {
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "36px",
+              {
+                "lineHeight": "44px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "500"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-lg": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "15px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "title-sm": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "600"
+              }
+            ],
+            "title-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .primary-glow:hover {
+      box-shadow: 0 0 20px rgba(64, 85, 255, 0.35);
+    }
+    .tab-panel {
+      transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Left Side: Authentication Form -->
+<main class="w-full lg:w-1/2 min-h-screen flex flex-col justify-between p-space-lg sm:p-space-xl lg:px-16 lg:py-12 bg-surface-container-lowest">
+<!-- Brand Header -->
+<header class="flex items-center justify-between">
+<a class="flex items-center gap-space-sm group" href="#">
+<div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm transition-transform duration-150 group-hover:scale-105">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-none">SkillTwin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Digital Twin AI</span>
+</div>
+</a>
+<span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/40">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+        Enterprise Ready
+      </span>
+</header>
+<!-- Auth Card Container -->
+<section class="w-full max-w-md mx-auto my-auto py-space-xl">
+<div class="mb-space-lg">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-1" id="auth-heading">Welcome back</h1>
+<p class="font-body-md text-body-md text-on-surface-variant" id="auth-subheading">Access your AI-powered professional digital twin.</p>
+</div>
+<!-- Segmented Tab Control -->
+<div aria-label="Authentication mode" class="p-1 rounded-full bg-surface-container-low border border-outline-variant/40 grid grid-cols-3 gap-1 mb-space-lg" role="tablist">
+<button aria-selected="true" class="auth-tab py-2 px-3 rounded-full font-title-sm text-title-sm bg-primary-container text-on-primary-container transition-all duration-150" data-tab="signin" role="tab" type="button">
+          Sign In
+        </button>
+<button aria-selected="false" class="auth-tab py-2 px-3 rounded-full font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-all duration-150" data-tab="signup" role="tab" type="button">
+          Create Account
+        </button>
+<button aria-selected="false" class="auth-tab py-2 px-3 rounded-full font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-all duration-150" data-tab="forgot" role="tab" type="button">
+          Forgot Password
+        </button>
+</div>
+<!-- Form Card -->
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg">
+<!-- Google Auth Button (Hidden on Forgot Password) -->
+<div id="social-auth-section">
+<button class="w-full flex items-center justify-center gap-space-sm py-2.5 px-space-md rounded-full bg-surface-container-high border border-outline-variant/50 hover:border-outline text-on-surface font-title-sm text-title-sm transition-all duration-150" type="button">
+<svg aria-hidden="true" class="w-4 h-4" viewbox="0 0 24 24">
+<path d="M12 5c1.617 0 3.07.556 4.213 1.648l3.158-3.158C17.462 1.71 14.92 1 12 1 7.698 1 3.984 3.465 2.185 7.063l3.68 2.855C6.736 7.302 9.152 5 12 5z" fill="#EA4335"></path>
+<path d="M23.49 12.275c0-.85-.076-1.668-.218-2.455H12v4.645h6.44c-.277 1.495-1.12 2.762-2.388 3.61l3.663 2.843c2.143-1.975 3.775-4.883 3.775-8.643z" fill="#4285F4"></path>
+<path d="M5.865 14.082A7.19 7.19 0 0 1 5.49 12c0-.723.128-1.425.375-2.082L2.185 7.063A11.946 11.946 0 0 0 1 12c0 1.93.463 3.755 1.185 5.367l3.68-3.285z" fill="#FBBC05"></path>
+<path d="M12 23c3.24 0 5.957-1.074 7.943-2.907l-3.663-2.843c-1.074.72-2.448 1.145-4.28 1.145-2.848 0-5.264-2.302-6.135-4.918l-3.68 3.285C3.984 20.535 7.698 23 12 23z" fill="#34A853"></path>
+</svg>
+<span>Continue with Google</span>
+</button>
+<div class="relative flex items-center my-space-lg">
+<div class="flex-grow border-t border-outline-variant/40"></div>
+<span class="flex-shrink mx-3 font-label-sm text-label-sm text-on-surface-variant">or continue with email</span>
+<div class="flex-grow border-t border-outline-variant/40"></div>
+</div>
+</div>
+<!-- Auth Form -->
+<form class="space-y-space-md" id="auth-form" novalidate="">
+<!-- Full Name (Create Account only) -->
+<div class="hidden space-y-1.5" id="name-field-group">
+<label class="block font-label-lg text-label-lg text-on-surface" for="full-name">Full name</label>
+<div class="relative">
+<input class="w-full bg-surface-container-high border border-outline-variant/60 rounded-lg px-3.5 py-2.5 text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all duration-150" id="full-name" placeholder="Elena Rostova" type="text"/>
+</div>
+</div>
+<!-- Email Input -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block font-label-lg text-label-lg text-on-surface" for="email">Email address</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant hidden" id="email-status"></span>
+</div>
+<div class="relative">
+<input autocomplete="email" class="w-full bg-surface-container-high border border-outline-variant/60 rounded-lg pl-3.5 pr-10 py-2.5 text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all duration-150" id="email" placeholder="name@company.com" required="" type="email"/>
+<span class="material-symbols-outlined text-[18px] text-primary absolute right-3 top-1/2 -translate-y-1/2 hidden" id="email-valid-icon">check_circle</span>
+<span class="material-symbols-outlined text-[18px] text-error absolute right-3 top-1/2 -translate-y-1/2 hidden" id="email-error-icon">error</span>
+</div>
+</div>
+<!-- Password Input (Hidden on Forgot Password) -->
+<div class="space-y-1.5" id="password-field-group">
+<div class="flex items-center justify-between">
+<label class="block font-label-lg text-label-lg text-on-surface" for="password">Password</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant hidden" id="password-strength">Min. 8 characters</span>
+</div>
+<div class="relative">
+<input autocomplete="current-password" class="w-full bg-surface-container-high border border-outline-variant/60 rounded-lg pl-3.5 pr-10 py-2.5 text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all duration-150" id="password" placeholder="••••••••" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="toggle-password" type="button">
+<span class="material-symbols-outlined text-[18px]" id="toggle-password-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember Me (Sign In only) -->
+<div class="flex items-center justify-between pt-1" id="signin-options">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Keep me signed in</span>
+</label>
+</div>
+<!-- Submit Button -->
+<button class="w-full py-3 px-space-lg rounded-full bg-primary-container text-on-primary-container font-title-sm text-title-sm primary-glow hover:bg-primary-container/90 transition-all duration-150 flex items-center justify-center gap-2 mt-space-md" id="submit-btn" type="submit">
+<span id="submit-text">Sign In</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Feedback Banner -->
+<div class="hidden rounded-lg p-3 bg-surface-container-high border border-outline-variant/50 font-body-sm text-body-sm text-on-surface flex items-center gap-2" id="form-feedback">
+<span class="material-symbols-outlined text-[18px] text-primary">verified</span>
+<span id="form-feedback-text"></span>
+</div>
+</form>
+</div>
+</section>
+<!-- Footer -->
+<footer class="flex flex-wrap items-center justify-between gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<span>© 2025 SkillTwin AI. All rights reserved.</span>
+<div class="flex items-center gap-space-md">
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Privacy</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Terms</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Security</a>
+</div>
+</footer>
+</main>
+<!-- Right Side: SkillTwin Product Visualization -->
+<aside class="w-full lg:w-1/2 min-h-[540px] lg:min-h-screen bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant/40 flex flex-col justify-center items-center p-space-lg sm:p-space-xl lg:p-16 relative overflow-hidden">
+<!-- Subtle Ambient Glow -->
+<div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-primary-container/10 blur-3xl pointer-events-none"></div>
+<div class="w-full max-w-lg relative z-10 space-y-space-xl">
+<!-- Live Digital Twin Competency Card -->
+<div class="bg-surface-container border border-outline-variant/50 rounded-xl p-space-lg shadow-2xl">
+<!-- Card Header -->
+<div class="flex items-start justify-between gap-space-md mb-space-lg">
+<div class="flex items-center gap-space-md">
+<img class="w-12 h-12 rounded-full object-cover border border-outline-variant/60" data-alt="A high-contrast, editorial studio portrait of a confident female software architect in her early thirties wearing minimalist dark attire, illuminated by subtle cool cobalt rim lighting against a deep obsidian charcoal background, conveying quiet intelligence and modern corporate minimalism." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADdr5-JJI5cETMztgsXQT03qIa_lA_aJJNEtI5KnflQbzV6PTbmKMYybGr2pRODdhPPDUzKwuofuIaOwq9mIPuzsWfJv_ab5sqtEOw_FoHRNWZu90W-V6JNqWw-YQT-13zVZVJP8fynyeBgBSBzJiR_gcpjOKhZg_CI3S2dPmHmwuaDtyLhkR80JaPqXmlU4NDhQt8Bq6YEUAYrWwvIB3iehAMAbHo_cPd8ZfQ90Xb"/>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-title-lg text-title-lg text-on-surface">Elena Rostova</h2>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Staff Systems Architect • Twin v2.4</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm border border-primary-container/30">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            98% Synced
+          </span>
+</div>
+<!-- Verified Badges -->
+<div class="flex flex-wrap items-center gap-space-sm mb-space-lg">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/50 font-label-sm text-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary">code</span>
+<span>GitHub Verified</span>
+<span class="material-symbols-outlined text-[14px] text-primary">check_circle</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/50 font-label-sm text-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary">description</span>
+<span>Resume Parsed</span>
+<span class="material-symbols-outlined text-[14px] text-primary">check_circle</span>
+</div>
+</div>
+<!-- Competency Breakdown -->
+<div class="space-y-space-md pt-space-md border-t border-outline-variant/40">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">VERIFIED COMPETENCIES</span>
+<span class="font-label-sm text-label-sm text-primary">Top 2% Cohort</span>
+</div>
+<div class="space-y-3">
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">Distributed Systems</span>
+<span class="text-on-surface-variant font-title-sm text-title-sm">96%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full rounded-full bg-primary-container w-[96%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">AI / ML Architecture</span>
+<span class="text-on-surface-variant font-title-sm text-title-sm">92%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full rounded-full bg-primary-container w-[92%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface">Cloud Native Infrastructure</span>
+<span class="text-on-surface-variant font-title-sm text-title-sm">89%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full rounded-full bg-primary-container w-[89%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tagline -->
+<div class="text-center lg:text-left space-y-space-sm">
+<p class="font-headline-md text-headline-md text-on-surface">
+          Your Skills. Your Digital Twin. Your Future.
+        </p>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Capture, synthesize, and scale your technical expertise into a living AI representation trusted by engineering leaders.
+        </p>
+</div>
+</div>
+</aside>
+<script>
+    (function () {
+      const tabs = document.querySelectorAll('.auth-tab');
+      const heading = document.getElementById('auth-heading');
+      const subheading = document.getElementById('auth-subheading');
+      const socialSection = document.getElementById('social-auth-section');
+      const nameGroup = document.getElementById('name-field-group');
+      const passwordGroup = document.getElementById('password-field-group');
+      const signinOptions = document.getElementById('signin-options');
+      const submitText = document.getElementById('submit-text');
+      const passwordStrength = document.getElementById('password-strength');
+      const formFeedback = document.getElementById('form-feedback');
+      const formFeedbackText = document.getElementById('form-feedback-text');
+
+      const emailInput = document.getElementById('email');
+      const emailValidIcon = document.getElementById('email-valid-icon');
+      const emailErrorIcon = document.getElementById('email-error-icon');
+      const emailStatus = document.getElementById('email-status');
+
+      const passwordInput = document.getElementById('password');
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      const togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+      let currentTab = 'signin';
+
+      const tabConfig = {
+        signin: {
+          heading: 'Welcome back',
+          subheading: 'Access your AI-powered professional digital twin.',
+          submit: 'Sign In',
+          showSocial: true,
+          showName: false,
+          showPassword: true,
+          showSigninOptions: true,
+          showStrength: false
+        },
+        signup: {
+          heading: 'Create your account',
+          subheading: 'Build and verify your SkillTwin profile in minutes.',
+          submit: 'Create Account',
+          showSocial: true,
+          showName: true,
+          showPassword: true,
+          showSigninOptions: false,
+          showStrength: true
+        },
+        forgot: {
+          heading: 'Reset password',
+          subheading: 'Enter your email and we will send you a recovery link.',
+          submit: 'Send Reset Link',
+          showSocial: false,
+          showName: false,
+          showPassword: false,
+          showSigninOptions: false,
+          showStrength: false
+        }
+      };
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          if (target === currentTab) return;
+          currentTab = target;
+
+          tabs.forEach(t => {
+            const isActive = t.dataset.tab === target;
+            t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            if (isActive) {
+              t.classList.add('bg-primary-container', 'text-on-primary-container', 'font-title-sm', 'text-title-sm');
+              t.classList.remove('text-on-surface-variant', 'font-body-md', 'text-body-md');
+            } else {
+              t.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-title-sm', 'text-title-sm');
+              t.classList.add('text-on-surface-variant', 'font-body-md', 'text-body-md');
+            }
+          });
+
+          const cfg = tabConfig[target];
+          heading.textContent = cfg.heading;
+          subheading.textContent = cfg.subheading;
+          submitText.textContent = cfg.submit;
+
+          socialSection.classList.toggle('hidden', !cfg.showSocial);
+          nameGroup.classList.toggle('hidden', !cfg.showName);
+          passwordGroup.classList.toggle('hidden', !cfg.showPassword);
+          signinOptions.classList.toggle('hidden', !cfg.showSigninOptions);
+          passwordStrength.classList.toggle('hidden', !cfg.showStrength);
+          formFeedback.classList.add('hidden');
+
+          if (cfg.showPassword) {
+            passwordInput.setAttribute('required', '');
+          } else {
+            passwordInput.removeAttribute('required');
+          }
+        });
+      });
+
+      togglePasswordBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        togglePasswordIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      });
+
+      emailInput.addEventListener('input', () => {
+        const val = emailInput.value.trim();
+        if (!val) {
+          emailValidIcon.classList.add('hidden');
+          emailErrorIcon.classList.add('hidden');
+          emailStatus.classList.add('hidden');
+          return;
+        }
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        emailValidIcon.classList.toggle('hidden', !isValid);
+        emailErrorIcon.classList.toggle('hidden', isValid);
+        emailStatus.classList.remove('hidden');
+        emailStatus.textContent = isValid ? 'Valid email' : 'Invalid format';
+        emailStatus.classList.toggle('text-primary', isValid);
+        emailStatus.classList.toggle('text-error', !isValid);
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        formFeedback.classList.remove('hidden');
+        if (currentTab === 'forgot') {
+          formFeedbackText.textContent = 'Recovery link dispatched to ' + (emailInput.value || 'your email') + '.';
+        } else if (currentTab === 'signup') {
+          formFeedbackText.textContent = 'Account initialized. Preparing your Digital Twin workspace...';
+        } else {
+          formFeedbackText.textContent = 'Authenticated. Redirecting to SkillTwin Overview...';
+        }
+      });
+    })();
+  </script>
+</body></html>
