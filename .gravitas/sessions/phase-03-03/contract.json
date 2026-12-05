@@ -1,0 +1,27 @@
+{
+  "task_id": "phase-03-03",
+  "mode": "implement",
+  "objective": "Execute Phase 3 Plan 03: Build SkillRadarChart (Radar/Growth Recharts toggle), My Digital Twin (/twin) provenance workspace, privacy-respecting Public Twin (/twin/[handle]), and privacy boundary tests.",
+  "acceptance_criteria": [
+    "SkillRadarChart.tsx renders interactive Recharts RadarChart and AreaChart toggle using #C6B99F + #707070 + #292929",
+    "DigitalTwinProfileView.tsx and /twin/page.tsx render Profile Header + Overall Ring, Radar/Growth toggle, 6 Domain Breakdown, filterable/searchable Evidence-Backed Skills table, Portfolio & Certifications, and Digital Twin Activity feed",
+    "src/app/twin/[handle]/page.tsx returns notFound() when isPublic is false, omits email/passwordHash/location/raw resume extractedText, and displays non-accreditation disclaimer",
+    "tests/public-twin.test.ts passes all privacy boundary assertions and full npx tsc --noEmit, lint, test, build exit 0"
+  ],
+  "non_goals": [
+    "Do not leak private user email, location, passwordHash, OAuth tokens, or raw resume extractedText on /twin/[handle]",
+    "Do not claim AI-generated Twin scores are accredited certifications"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/components/charts/SkillRadarChart.tsx",
+    "src/components/twin/",
+    "src/app/(workspace)/twin/",
+    "src/app/twin/",
+    "tests/public-twin.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "targeted"
+}
