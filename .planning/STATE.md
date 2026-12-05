@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: awaiting_human_verify
+status: ready_to_execute
 progress:
   total_phases: 6
-  completed_phases: 0
-  total_plans: 2
-  completed_plans: 1
-  percent: 50
+  completed_phases: 1
+  total_plans: 5
+  completed_plans: 2
+  percent: 40
 ---
 
 # Project State
@@ -16,46 +16,46 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** Transform unverified potential into measurable, artifact-linked proof of engineering and professional capability.
-**Current focus:** Phase 1 — Visual identity refined to Luxury Editorial Meets Professional Enterprise SaaS (`01-01` complete; `01-02` awaiting `checkpoint:human-verify`)
+**Current focus:** Phase 2 — Onboarding & Evidence Ingestion Pipeline (Planned: `02-01`, `02-02`, `02-03` ready; Phase 1 complete & visually approved)
 
 ## Current Position
 
-Phase: 1 of 6 (Foundation, Design System & Authentication)
-Plan: 2 of 2 in current phase (`01-01` complete, `01-02` automated checks pass — awaiting visual approval)
-Status: Awaiting human-verify checkpoint (`01-VERIFICATION.md` status: `human_needed`)
-Last activity: 2026-12-05 — Redesigned Phase 1 visual system to `#0B0B0B`/`#171717`/`#292929` charcoal + `#C6B99F` warm champagne; migrated Prisma default (`20261205052535_update_accent_default`); verified `tsc`, `eslint`, `vitest` (`8/8`), `next build`, and live HTTP smoke checks
+Phase: 2 of 6 (Onboarding & Evidence Ingestion Pipeline)
+Plan: 0 of 3 in current phase (`02-01-PLAN.md`, `02-02-PLAN.md`, `02-03-PLAN.md` ready)
+Status: Ready to execute Phase 2 (no Phase 2 code written yet)
+Last activity: 2026-12-05 — Closed Phase 1 (visual verification approved) and completed `/gsd-plan-phase 2`
 
-Progress: [█████░░░░░] 50%
+Progress: [████░░░░░░] 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1 (`01-01`; `01-02` awaiting visual sign-off)
-- Average duration: ~7 min
+- Total plans completed: 2 (`01-01`, `01-02`)
+- Average duration: ~10 min
 - Total execution time: ~0.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Foundation, Design System & Auth | 1/2 | 20m | 10m |
+| 1. Foundation, Design System & Auth | 2/2 | 20m | 10m |
+| 2. Onboarding & Evidence Ingestion | 0/3 | - | - |
 
 ## Accumulated Context
 
 ### Decisions
 
 - [Phase 1]: Pinned Prisma v6 (`6.19.3`) and applied migrations `20261205051221_init` and `20261205052535_update_accent_default` to local PostgreSQL 17 `capabl` database.
-- [Phase 1 — Visual Revision]: Replaced initial Stitch `#4055FF` cobalt/pill palette with **Luxury Editorial Meets Professional Enterprise SaaS** (`#0B0B0B` background, `#111111` sidebar, `#171717` cards, `#1D1D1D` secondary surface, `#292929` borders, `#F5F3EE`/`#999999`/`#707070` text, `#C6B99F` champagne accent, `#91A58C`/`#C6A56B`/`#C77D75` semantic tones, restrained `rounded-md` buttons, zero neon glows).
-- [Phase 1]: Used centralized `Button` (`src/components/ui/button.tsx`) and `ProgressBar` (`src/components/ui/progress.tsx`) components plus subtle `motion/react` transitions.
+- [Phase 1 — Visual Revision]: Standardized Luxury Editorial Meets Professional Enterprise SaaS (`#0B0B0B` / `#111111` / `#171717` / `#1D1D1D`, `#292929` borders, `#F5F3EE` / `#999999` / `#707070` text, `#C6B99F` warm champagne accent, `#91A58C` / `#C6A56B` / `#C77D75` semantic tones). Human visual verification approved 2026-12-05.
+- [Phase 2 Planning]: Split Phase 2 into 3 dependency-ordered waves (`02-01` Onboarding + Evidence CRUD -> `02-02` Resume Parser + GitHub Sync -> `02-03` Gemini AI Skill Extraction + Twin Synthesis) with deterministic fallbacks when optional API keys are unset.
 
 ### Pending Todos
 
-- Complete `checkpoint:human-verify` for Phase 1 (`/`, `/auth`, `/settings` visual approval), then finalize Phase 1 and plan/execute Phase 2 (`/gsd-plan-phase 2`).
-- Note for future refactor: Migrate `src/middleware.ts` to `src/proxy.ts` per Next.js 16 advisory.
+- Execute Phase 2 Wave 1 (`02-01-PLAN.md`) via `/gsd-execute-phase 2` when ready.
 
 ### Blockers/Concerns
 
-- Google OAuth (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) is optional and unconfigured in `.env` until supplied by user; Credentials auth works out of the box against local PostgreSQL `capabl`.
+- Google OAuth (`GOOGLE_CLIENT_ID`/`SECRET`), GitHub OAuth (`GITHUB_CLIENT_ID`/`SECRET`), and `GEMINI_API_KEY` remain optional in `.env` for local development; Phase 2 plans include deterministic local fallbacks.
 
 ## Deferred Items
 
@@ -65,6 +65,6 @@ Progress: [█████░░░░░] 50%
 
 ## Session Continuity
 
-Last session: 2026-12-05 10:56
-Stopped at: Phase 1 redesigned to Luxury Editorial Enterprise visual system and verified; waiting for user visual sign-off on `/`, `/auth`, and `/settings`.
-Resume file: .planning/phases/01-foundation-and-design-system/01-VERIFICATION.md
+Last session: 2026-12-05 11:00
+Stopped at: Phase 1 closed and verified; Phase 2 fully planned (`02-RESEARCH.md`, `02-UI-SPEC.md`, `02-01..03-PLAN.md`, `02-VALIDATION.md`). Zero Phase 2 implementation started.
+Resume file: .planning/phases/CAPABL-02-onboarding-evidence-ingestion-pipeline/02-01-PLAN.md
