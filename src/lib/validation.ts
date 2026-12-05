@@ -81,6 +81,43 @@ export const evidenceCreateSchema = z.object({
     .optional(),
 });
 
+export const SUPPORTED_ARENA_LANGUAGES = [
+  "typescript",
+  "javascript",
+  "python",
+  "go",
+] as const;
+
+export type ArenaLanguage = (typeof SUPPORTED_ARENA_LANGUAGES)[number];
+
+export const arenaExecuteSchema = z.object({
+  challengeSlug: z.string().trim().min(2).max(100),
+  language: z.enum(SUPPORTED_ARENA_LANGUAGES),
+  code: z
+    .string()
+    .min(1, "Solution code cannot be empty")
+    .max(32000, "Submission exceeds 32,000 character limit"),
+});
+
+export const workplaceSubmitSchema = z.object({
+  challengeSlug: z.string().trim().min(2).max(100),
+  architectureChoice: z
+    .string()
+    .trim()
+    .min(20, "Provide your architectural diagnosis / root-cause choice (min 20 chars)")
+    .max(4000),
+  tradeoffs: z
+    .string()
+    .trim()
+    .min(20, "Explain engineering trade-offs & risks (min 20 chars)")
+    .max(4000),
+  executionPlan: z
+    .string()
+    .trim()
+    .min(20, "Outline concrete rollout / verification steps (min 20 chars)")
+    .max(4000),
+});
+
 export function buildDefaultHandle(name: string, suffix: string): string {
   const base = name
     .toLowerCase()
