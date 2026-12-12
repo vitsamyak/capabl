@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { onboardingPatchSchema } from "@/lib/validation";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 
 const ONBOARDING_USER_SELECT = {
   id: true,
@@ -57,6 +61,11 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

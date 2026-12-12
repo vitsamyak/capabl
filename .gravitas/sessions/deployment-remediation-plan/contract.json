@@ -1,0 +1,27 @@
+{
+  "taskId": "deployment-remediation-plan",
+  "title": "CAPABL Production Deployment Remediation Planning",
+  "mode": "plan",
+  "objective": "Design a zero-data-loss, security-first, dependency-ordered remediation roadmap to take CAPABL from NOT READY to verified Vercel production readiness across Neon PostgreSQL, Prisma build/migrate, Next.js after() background jobs, external multi-language container sandbox, KMS/ENCRYPTION_KEY, Resend, Upstash Redis, resume upload compatibility, OAuth callbacks, CSRF/CSP hardening, env docs, and end-to-end verification.",
+  "acceptance_criteria": [
+    "No application source code, dependencies, configs, .env files, or databases are modified during this planning phase.",
+    ".planning/deployment-audit/REMEDIATION-ROADMAP.md covers all 13 required remediation areas with exact files, code/config changes, external services, env vars, dependency ordering, risks/rollback, and tests/acceptance criteria.",
+    "Existing PostgreSQL data preservation (26 users, 1,460 DSA problems, 12 AssessmentChallenges), existing auth/user accounts, and all 8 Coding Arena languages are preserved without weakened security.",
+    "External service pricing separates verified published free/paid tiers from estimates.",
+    ".planning/STATE.md and .planning/ROADMAP.md stay synchronized without altering product scope."
+  ],
+  "non_goals": [
+    "Do not edit src/, prisma/, docker/, package.json, next.config.ts, or .env until user approves implementation.",
+    "Do not mark any remediation task complete or production-ready prior to execution and verification.",
+    "Do not propose insecure fallbacks such as ALLOW_LOCAL_SANDBOX=true or unauthenticated sandbox endpoints in production."
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    ".planning/deployment-audit/**",
+    ".planning/STATE.md",
+    ".planning/ROADMAP.md",
+    ".gravitas/sessions/deployment-remediation-plan/**"
+  ],
+  "verification": "plan"
+}

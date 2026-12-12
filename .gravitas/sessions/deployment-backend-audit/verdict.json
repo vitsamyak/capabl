@@ -1,0 +1,21 @@
+{
+  "taskId": "deployment-backend-audit",
+  "status": "pass",
+  "verdict": "PASS (Audit Complete) — Vercel deployment readiness classified as NOT READY based on verified evidence: no application files modified during read-only audit; PostgreSQL local DB schema & 14 migrations verified up to date; critical deployment blockers documented in .planning/deployment-audit/BACKEND-AUDIT.md.",
+  "verifiedAt": "2026-12-12T18:45:00Z",
+  "deploymentClassification": "NOT READY",
+  "checks": {
+    "auditScope": "41 API route handlers, 14 App Router pages, 0 Server Actions, 28 Prisma models, .env / .env.example (no secrets exposed)",
+    "databaseConnectivity": "npx prisma migrate status (14 migrations up to date on local localhost:5432/capabl)",
+    "liveRowCounts": "users=26, twins=29, skills=37, challenges=12, problems=1460, submissions=2, probSubs=3, interviews=12, roadmaps=4, artifacts=15"
+  },
+  "blockersIdentified": [
+    "DATABASE_URL points to localhost:5432/capabl instead of a managed pooled cloud PostgreSQL instance",
+    "Required prod secrets missing from .env: ENCRYPTION_KEY, SANDBOX_API_URL, SANDBOX_API_SECRET, RESEND_API_KEY, EMAIL_FROM, UPSTASH_REDIS_* or RATE_LIMIT_BACKEND=postgres",
+    "src/lib/jobs/runner.ts uses unawaited fire-and-forget async IIFE without after()/waitUntil(), breaking async GitHub sync and Twin synthesis on Vercel Serverless",
+    "docker/sandbox-runner/ requires separate container deployment outside Vercel for Coding Arena",
+    "package.json does not run prisma generate in postinstall/prebuild/build",
+    "MAX_RESUME_BYTES (10 MB) exceeds Vercel Serverless 4.5 MB request body limit",
+    "No maxDuration exports on long Gemini/ingestion API routes"
+  ]
+}

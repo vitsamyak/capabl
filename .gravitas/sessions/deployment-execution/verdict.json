@@ -1,0 +1,20 @@
+{
+  "taskId": "deployment-execution",
+  "status": "partial",
+  "verdict": "PARTIAL (Neon Phase 1 Migration PASS; Remaining External Cloud Services Paused) -- Live Neon PostgreSQL neondb (Postgres 18.7) migrated (14/14 migrations) and Path B catalog restored cleanly (28 model tables, 27 valid FKs, 65 valid indexes, 1,460 problems [1,420 runnable = 968 Easy + 452 Medium, 40 metadata-only], 1,913 ProblemTopic rows, 12 AssessmentChallenges, 0 users, 0 twins, 0 orphans; pooled Prisma reads verified; local DB & backups untouched). Local codebase & build checks passed (53/53 Vitest / 252/252 tests, tsc, eslint, clean next build). Paused on Vercel Hobby deployment, Upstash Redis, Resend domain/API key, external docker/sandbox-runner/ host (SANDBOX_API_URL/SECRET), ENCRYPTION_KEY, production OAuth callbacks, and live CSP verification.",
+  "verifiedAt": "2026-12-12T19:08:00Z",
+  "checks": {
+    "neonMigrations": "npx prisma migrate deploy && npx prisma migrate status -> 14/14 applied on neondb (Postgres 18.7)",
+    "neonPathBRestore": "DIRECT_URL=$DIRECT_URL bash scripts/restore-path-b-catalog.sh backups/capabl_path_b_catalog_20261212.dump -> EXIT 0 (29 public tables = 28 models + _prisma_migrations, 27 FKs, 65 indexes, 1460 problems, 1420 runnable [968 Easy, 452 Medium], 40 metadata-only, 1913 topics, 12 challenges, 0 users, 0 twins, 0 orphans)",
+    "neonPooledReads": "PrismaClient reads over pooled DATABASE_URL succeeded",
+    "localPreservation": "Local capabl untouched (users=26, problems=1460, challenges=12); both .dump files preserved",
+    "codeAndBuildSuite": "prisma validate/generate PASS, tsc --noEmit (0 errors), eslint (0 errors), vitest run (53/53 files, 252/252 tests), next build (56/56 routes)"
+  },
+  "pausedExternalBlockers": [
+    "Vercel Hobby project provisioning/login and production env configuration",
+    "External container sandbox deployment (docker/sandbox-runner/) behind SANDBOX_API_URL + SANDBOX_API_SECRET and live 8-language cloud verification",
+    "Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN)",
+    "Resend verified domain + RESEND_API_KEY + EMAIL_FROM",
+    "Production ENCRYPTION_KEY, AUTH_SECRET, AUTH_URL, NEXT_PUBLIC_APP_URL, and Google/GitHub OAuth production callback registration"
+  ]
+}

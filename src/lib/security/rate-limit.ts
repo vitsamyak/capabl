@@ -1,5 +1,8 @@
+import "server-only";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { logger } from "@/lib/logger";
+import { getSharedUpstashRatelimiter } from "@/lib/security/upstash";
 
 export interface RateLimitPolicy {
   name: string;
@@ -20,20 +23,33 @@ export const RATE_LIMIT_POLICIES = {
 
 export type RateLimitBackend = "upstash" | "postgres" | "misconfigured";
 
-export function resolveRateLimitBackend(): RateLimitBackend {
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+export function resolveRateLimitBackend(
+  env: Record<string, string | undefined> = process.env
+): RateLimitBackend {
+  const explicit = env.RATE_LIMIT_BACKEND?.trim().toLowerCase();
+  const hasUpstash = Boolean(
+    env.UPSTASH_REDIS_REST_URL?.trim() && env.UPSTASH_REDIS_REST_TOKEN?.trim()
+  );
 
-  if (upstashUrl && upstashToken) {
-    return "upstash";
-  }
-
-  const explicit = process.env.RATE_LIMIT_BACKEND?.trim().toLowerCase();
   if (explicit === "postgres") {
     return "postgres";
   }
 
-  if (process.env.NODE_ENV !== "production") {
+  if (explicit === "upstash") {
+    return hasUpstash || env.NODE_ENV !== "production"
+      ? "upstash"
+      : "misconfigured";
+  }
+
+  if (explicit && explicit !== "upstash" && explicit !== "postgres") {
+    return "misconfigured";
+  }
+
+  if (hasUpstash) {
+    return "upstash";
+  }
+
+  if (env.NODE_ENV !== "production") {
     return "postgres";
   }
 
@@ -77,50 +93,64 @@ function buildRateLimitHeaders(params: {
   };
 }
 
+function sanitizeSafeErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : "unknown_error";
+  return raw
+    .replace(/https?:\/\/[^\s]+/gi, "[REDACTED_URL]")
+    .replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]+/gi, "$1[REDACTED]")
+    .slice(0, 160);
+}
+
 async function checkUpstashRateLimit(params: {
   key: string;
   policy: RateLimitPolicy;
   nowMs: number;
 }): Promise<RateLimitCheckResult> {
-  const url = process.env.UPSTASH_REDIS_REST_URL!.trim().replace(/\/+$/, "");
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN!.trim();
-  const windowMs = params.policy.windowSec * 1000;
+  const limiter = getSharedUpstashRatelimiter(params.policy);
 
-  const res = await fetch(`${url}/pipeline`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify([
-      ["INCR", params.key],
-      ["PEXPIRE", params.key, windowMs, "NX"],
-      ["PTTL", params.key],
-    ]),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Upstash Redis HTTP ${res.status}`);
+  let res: Awaited<ReturnType<typeof limiter.limit>>;
+  try {
+    res = await limiter.limit(params.key);
+  } catch (err) {
+    logger.error("rate_limit.upstash_request_failed", {
+      policy: params.policy.name,
+      reason: sanitizeSafeErrorMessage(err),
+    });
+    throw new Error(
+      "Rate-limiting backend is temporarily unavailable. Request blocked for safety."
+    );
   }
 
-  const pipelineResults = (await res.json()) as Array<{ result?: number }>;
-  const count = Number(pipelineResults[0]?.result ?? 1);
-  const pttl = Number(pipelineResults[2]?.result ?? windowMs);
-  const ttlMs = pttl > 0 ? pttl : windowMs;
-  const resetAtMs = params.nowMs + ttlMs;
-  const allowed = count <= params.policy.limit;
-  const remaining = Math.max(0, params.policy.limit - count);
+  // Never silently fail open when `@upstash/ratelimit` hits its internal network timeout
+  if (res.reason === "timeout") {
+    logger.error("rate_limit.upstash_timeout", {
+      policy: params.policy.name,
+    });
+    throw new Error(
+      "Rate-limiting backend timed out. Request blocked for safety."
+    );
+  }
+
+  const windowMs = params.policy.windowSec * 1000;
+  const resetAtMs =
+    typeof res.reset === "number" && res.reset > params.nowMs
+      ? res.reset
+      : params.nowMs + windowMs;
+  const ttlMs = Math.max(1000, resetAtMs - params.nowMs);
+  const allowed = Boolean(res.success);
+  const remaining = Math.max(0, Number(res.remaining ?? 0));
+  const limit = Number(res.limit || params.policy.limit);
   const retryAfterSeconds = allowed ? 0 : Math.max(1, Math.ceil(ttlMs / 1000));
 
   return {
     allowed,
     backend: "upstash",
-    limit: params.policy.limit,
+    limit,
     remaining,
     resetAtMs,
     retryAfterSeconds,
     headers: buildRateLimitHeaders({
-      limit: params.policy.limit,
+      limit,
       remaining,
       resetAtMs,
       retryAfterSeconds,

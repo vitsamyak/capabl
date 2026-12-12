@@ -1,0 +1,29 @@
+{
+  "taskId": "deployment-backend-audit",
+  "title": "CAPABL Backend, Database & Vercel Deployment Technical Audit",
+  "mode": "research",
+  "objective": "Perform a read-only, evidence-based technical audit of CAPABL's backend architecture, PostgreSQL/Prisma persistence, browser storage/cookies, file upload/filesystem usage, authentication/OAuth/2FA, third-party services, environment variables, security posture, and Vercel production deployment readiness.",
+  "acceptance_criteria": [
+    "No application code, dependencies, configs, environment files, or database schemas/data are modified.",
+    ".planning/deployment-audit/BACKEND-AUDIT.md documents all 10 technical audit sections with observed file paths, line numbers, and verified facts without exposing secret values.",
+    "Complete 12-row Feature-wise Persistence Matrix uses only the exact permitted status classifications and accurately distinguishes verified, partially implemented, unverified, and configuration-blocked capabilities.",
+    "All environment variables in codebase and .env.example are inventoried and classified without printing secret values.",
+    ".planning/STATE.md and .planning/ROADMAP.md record the audit outcome without altering existing requirements or architecture decisions.",
+    "Final report answers all 14 audit questions directly and classifies overall Vercel deployment readiness as NOT READY with explicit blocking evidence."
+  ],
+  "non_goals": [
+    "Do not edit src/, prisma/, docker/, package.json, next.config.ts, or .env files.",
+    "Do not install or uninstall packages or run database migrations.",
+    "Do not print or leak any secret values from .env.",
+    "Do not auto-fix discovered bugs or deployment blockers prior to user approval."
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    ".planning/deployment-audit/**",
+    ".planning/STATE.md",
+    ".planning/ROADMAP.md",
+    ".gravitas/sessions/deployment-backend-audit/**"
+  ],
+  "verification": "audit"
+}

@@ -6,9 +6,18 @@ import {
   RATE_LIMIT_POLICIES,
   rateLimitResponse,
 } from "@/lib/security/rate-limit";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 import { buildDefaultHandle, registerSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   try {
     const limitCheck = await enforceRateLimit({
       req,

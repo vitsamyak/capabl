@@ -25,6 +25,17 @@ export function validateEnvironment(
     errors.push("DATABASE_URL is required.");
   }
 
+  const dbUrl = env.DATABASE_URL?.trim() || "";
+  if (
+    environment === "production" &&
+    (dbUrl.includes("-pooler") || dbUrl.includes("pgbouncer=true")) &&
+    !env.DIRECT_URL?.trim()
+  ) {
+    errors.push(
+      "DIRECT_URL (unpooled PostgreSQL connection) is required in production when using pooled DATABASE_URL."
+    );
+  }
+
   if (!env.AUTH_SECRET?.trim() && !env.NEXTAUTH_SECRET?.trim()) {
     if (environment === "production") {
       errors.push("AUTH_SECRET is required in production.");
@@ -67,10 +78,33 @@ export function validateEnvironment(
       env.UPSTASH_REDIS_REST_URL?.trim() && env.UPSTASH_REDIS_REST_TOKEN?.trim()
     );
     const explicitBackend = env.RATE_LIMIT_BACKEND?.trim().toLowerCase();
-    if (!hasUpstash && explicitBackend !== "postgres") {
+    if (
+      explicitBackend &&
+      explicitBackend !== "upstash" &&
+      explicitBackend !== "postgres"
+    ) {
+      errors.push(
+        "RATE_LIMIT_BACKEND must be either \"upstash\" or \"postgres\"."
+      );
+    } else if (explicitBackend === "upstash" && !hasUpstash) {
+      errors.push(
+        "RATE_LIMIT_BACKEND=upstash requires UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN."
+      );
+    } else if (!hasUpstash && explicitBackend !== "postgres") {
       errors.push(
         "Configure UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN or explicitly set RATE_LIMIT_BACKEND=postgres in production."
       );
+    }
+
+    if (hasUpstash) {
+      try {
+        const upstashUrl = new URL(env.UPSTASH_REDIS_REST_URL!.trim());
+        if (upstashUrl.protocol !== "https:") {
+          errors.push("UPSTASH_REDIS_REST_URL must use HTTPS in production.");
+        }
+      } catch {
+        errors.push("UPSTASH_REDIS_REST_URL is not a valid URL.");
+      }
     }
 
     if (env.CSP_ENFORCE !== "true") {

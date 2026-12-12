@@ -9,8 +9,17 @@ import {
   rateLimitResponse,
 } from "@/lib/security/rate-limit";
 import { arenaExecuteSchema } from "@/lib/validation";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 
 export async function POST(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

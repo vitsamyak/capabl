@@ -4,8 +4,17 @@ import { db } from "@/lib/db";
 import { deriveMilestoneStatus } from "@/lib/roadmap/engine";
 import { recalculateDigitalTwin } from "@/lib/twin/engine";
 import { milestoneTaskToggleSchema } from "@/lib/validation";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 
 export async function PATCH(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -1,7 +1,7 @@
 import mammoth from "mammoth";
 import { PDFParse } from "pdf-parse";
 
-export const MAX_RESUME_BYTES = 10 * 1024 * 1024;
+export const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 export const MAX_EXTRACTED_CHARS = 24000;
 
 export type ResumeFormat = "pdf" | "docx";
@@ -63,7 +63,7 @@ export function validateResumeFile(input: {
 
   if (buffer.length > MAX_RESUME_BYTES) {
     throw new ResumeValidationError(
-      "Upload a valid PDF or DOCX resume under 10MB.",
+      "Upload a valid PDF or DOCX resume under 4MB.",
       413
     );
   }
@@ -96,7 +96,7 @@ export function validateResumeFile(input: {
   }
 
   throw new ResumeValidationError(
-    "Upload a valid PDF or DOCX resume under 10MB.",
+    "Upload a valid PDF or DOCX resume under 4MB.",
     400
   );
 }

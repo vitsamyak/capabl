@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { formatFriendlyApiError } from "@/lib/copy/plain-english";
 
@@ -145,7 +146,7 @@ export async function enqueueBackgroundJob(params: {
     }
   };
 
-  void (async () => {
+  const executeTask = async () => {
     try {
       const resultPayload = await params.run({ setProgress });
       await db.backgroundJob.update({
@@ -173,7 +174,14 @@ export async function enqueueBackgroundJob(params: {
         })
         .catch(() => {});
     }
-  })();
+  };
+
+  try {
+    after(executeTask);
+  } catch {
+    // Invoked outside a Next.js request scope (e.g., automated unit tests)
+    void executeTask();
+  }
 
   return { job: serializeJob(created), deduplicated: false };
 }

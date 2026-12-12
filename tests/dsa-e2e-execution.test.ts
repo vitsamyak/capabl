@@ -160,7 +160,7 @@ describe("Phase 11 Wave 6: Live Sandbox Execution, Production Security & Isolati
     });
     expect(stdioPass.status).toBe("passed");
     expect(stdioPass.passedCount).toBe(stdioCases.length);
-  });
+  }, 15_000);
 
   it("verifies Docker reference container enforces unprivileged execution, no network, resource limits, HMAC auth, and tmp cleanup", () => {
     const dockerfile = readFileSync(

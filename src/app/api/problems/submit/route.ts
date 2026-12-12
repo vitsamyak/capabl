@@ -24,6 +24,8 @@ import { problemExecuteSchema } from "@/lib/validation";
 
 const DUPLICATE_SUBMISSION_WINDOW_MS = 15_000;
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const originCheck = validateRequestOrigin(req);
   if (!originCheck.valid) {

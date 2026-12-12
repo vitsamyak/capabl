@@ -20,6 +20,8 @@ import {
   ResumeValidationError,
 } from "@/lib/parsers/resume";
 
+export const maxDuration = 60;
+
 const resumeApprovalSchema = z.object({
   artifactId: z.string().trim().min(4).max(80),
   structured: structuredResumeSchema,
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
 
     if (!file || typeof file === "string" || typeof file.arrayBuffer !== "function") {
       return NextResponse.json(
-        { error: "Please upload a valid PDF or DOCX resume under 10MB." },
+        { error: "Please upload a valid PDF or DOCX resume under 4MB." },
         { status: 400 }
       );
     }

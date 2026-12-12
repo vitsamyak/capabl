@@ -20,6 +20,8 @@ import {
   validateRequestOrigin,
 } from "@/lib/security/request-origin";
 
+export const maxDuration = 120;
+
 const consentSchema = z.object({
   githubPrivateCodeConsent: z.boolean(),
 });

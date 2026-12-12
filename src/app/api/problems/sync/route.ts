@@ -16,6 +16,8 @@ import {
   validateRequestOrigin,
 } from "@/lib/security/request-origin";
 
+export const maxDuration = 300;
+
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {

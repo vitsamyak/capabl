@@ -465,6 +465,10 @@ export function OnboardingWizard({
 
   async function handleResumeUpload(file: File | undefined) {
     if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setErrorMessage("Upload a valid PDF or DOCX resume under 4MB.");
+      return;
+    }
     lastResumeFileRef.current = file;
     setErrorMessage(null);
     setStatusMessage(null);
@@ -486,7 +490,7 @@ export function OnboardingWizard({
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           throw new Error(
-            data.error || "Upload a valid PDF or DOCX resume under 10MB."
+            data.error || "Upload a valid PDF or DOCX resume under 4MB."
           );
         }
 
@@ -1233,7 +1237,7 @@ export function OnboardingWizard({
                   <p className="mt-2 text-xs text-[#999999]">
                     {resumeFileName
                       ? `Uploaded: ${resumeFileName}`
-                      : "PDF or DOCX up to 10MB"}
+                      : "PDF or DOCX up to 4MB"}
                   </p>
                 </div>
 
@@ -1267,7 +1271,7 @@ export function OnboardingWizard({
                   Resume Upload
                 </h1>
                 <p className="mt-1 text-sm text-[#999999]">
-                  Upload your latest PDF or DOCX resume (up to 10MB). We pull out
+                  Upload your latest PDF or DOCX resume (up to 4MB). We pull out
                   your experience, education, projects, and tech skills.
                 </p>
               </div>
@@ -1316,7 +1320,7 @@ export function OnboardingWizard({
                     : "Drag & drop your resume or browse files"}
                 </h2>
                 <p className="mt-1 text-xs text-[#999999]">
-                  PDF or DOCX up to 10MB
+                  PDF or DOCX up to 4MB
                 </p>
                 <div className="mt-5">
                   <Button

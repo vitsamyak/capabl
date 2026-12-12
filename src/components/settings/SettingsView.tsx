@@ -434,6 +434,10 @@ export function SettingsView({
 
   async function handleResumeUpload(file: File | undefined) {
     if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setErrorMessage("Upload a valid PDF or DOCX resume under 4MB.");
+      return;
+    }
     lastResumeFileRef.current = file;
     setStatusMessage(null);
     setErrorMessage(null);
@@ -454,7 +458,7 @@ export function SettingsView({
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           throw new Error(
-            data.error || "Upload a valid PDF or DOCX resume under 10MB."
+            data.error || "Upload a valid PDF or DOCX resume under 4MB."
           );
         }
         const savedName = data.resumeFileName ?? file.name;
@@ -1174,7 +1178,7 @@ export function SettingsView({
                   {resumeFileName || "No resume uploaded yet"}
                 </p>
                 <p className="text-xs text-[#8E8C86]">
-                  PDF or DOCX format, up to 10MB
+                  PDF or DOCX format, up to 4MB
                 </p>
               </div>
               <Button

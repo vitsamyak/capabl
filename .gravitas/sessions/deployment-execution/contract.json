@@ -1,0 +1,40 @@
+{
+  "taskId": "deployment-execution",
+  "title": "CAPABL Approved Production Deployment Remediation Implementation",
+  "mode": "implement",
+  "objective": "Execute all codebase, schema, backup, live Neon Path B database migration, serverless runtime (Next.js after(), maxDuration, 4MB resume cap), security hardening (uniform validateRequestOrigin across all 41 API routes, env validation, rate-limit resilience, CSP/env docs), and sandbox verification tasks without inventing external credentials, and pause cleanly on remaining external services (Vercel, Upstash, Resend, OAuth prod callbacks, external Docker sandbox host).",
+  "acceptance_criteria": [
+    "Complete custom pg_dump backup of local PostgreSQL created and preserved alongside Path B catalog dump without modifying local capabl data.",
+    "Neon PostgreSQL (neondb, Postgres 18.7) receives all 14 Prisma migrations via DIRECT_URL and Path B curated catalog (1,460 problems = 1,420 runnable [968 Easy, 452 Medium] + 40 metadata-only, 1,913 topics, 12 challenges, 0 users, 0 twins, 0 orphans, all 28 model tables & FKs/indexes valid).",
+    "Prisma Client reads succeed over Neon pooled DATABASE_URL.",
+    "src/lib/jobs/runner.ts schedules async background tasks via Next.js after() with safe non-request fallback, and long AI/sync routes export explicit maxDuration.",
+    "Resume upload enforces 4 MB cap in src/lib/parsers/resume.ts, API route, OnboardingWizard, and SettingsView.",
+    "All 14 remaining mutating API routes enforce validateRequestOrigin(req) CSRF protection cleanly.",
+    "npx prisma validate, npx prisma generate, npx tsc --noEmit, npm run lint, full Vitest suite, and clean npm run build pass with 0 errors.",
+    "Remaining external provisioning blockers (Vercel, Upstash, Resend, OAuth prod callbacks, external docker/sandbox-runner host) are paused and explicitly documented."
+  ],
+  "non_goals": [
+    "Do not invent, hardcode, or fabricate dummy production secrets or fake successful cloud deployments.",
+    "Do not drop, mutate, or corrupt local capabl PostgreSQL data or migrate the 26 local test users into Neon Path B.",
+    "Do not weaken ALLOW_LOCAL_SANDBOX=false or fail-closed 503 sandbox/AI security guarantees."
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    ".gitignore",
+    ".env",
+    ".env.example",
+    "package.json",
+    "prisma/schema.prisma",
+    "scripts/**",
+    "src/lib/**",
+    "src/app/api/**",
+    "src/components/onboarding/OnboardingWizard.tsx",
+    "src/components/settings/SettingsView.tsx",
+    "docker/sandbox-runner/README.md",
+    "tests/**",
+    ".planning/**",
+    ".gravitas/sessions/deployment-execution/**"
+  ],
+  "verification": "full"
+}

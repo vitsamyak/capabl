@@ -8,21 +8,23 @@ Complete every section below before promoting CAPABL from local evaluation to pu
 
 | Variable | Status in `.env.example` | Required for Launch | Purpose & Notes |
 |---|---|---|---|
-| `DATABASE_URL` | Present | **Yes** | Managed PostgreSQL 16/17 connection string (`sslmode=require` + pooling) |
+| `DATABASE_URL` | Present | **Yes** | Managed PostgreSQL 16/17 pooled connection string (e.g. Neon `-pooler` + `?sslmode=require&pgbouncer=true&connection_limit=1`) |
+| `DIRECT_URL` | Present | **Yes** | Managed PostgreSQL unpooled direct connection string for `prisma migrate deploy` & `pg_dump`/`pg_restore` |
 | `AUTH_SECRET` | Present | **Yes** | Cryptographic JWT signing secret (`openssl rand -base64 32`) used by Auth.js & `src/proxy.ts` |
 | `AUTH_URL` | Present | **Yes** | Canonical HTTPS production origin (`https://app.capabl.ai`) |
+| `NEXT_PUBLIC_APP_URL` | Present | **Yes** | Canonical HTTPS origin for Next.js OpenGraph/metadataBase (`https://app.capabl.ai`) |
 | `ENCRYPTION_KEY` | Present | **Yes** | 64-char hex key (`openssl rand -hex 32`) for AES-256-GCM OAuth tokens & TOTP secrets |
 | `SANDBOX_API_URL` | Present | **Yes** | HTTPS endpoint of isolated container/microVM runner (`docker/sandbox-runner/` reference) |
 | `SANDBOX_API_SECRET` | Present | **Yes** | Shared Bearer + HMAC-SHA256 secret authenticating Next.js requests to `SANDBOX_API_URL` |
 | `ALLOW_LOCAL_SANDBOX` | `"false"` | **No (`false` in prod)** | Strictly `"false"` in production; production fails closed regardless |
-| `RATE_LIMIT_BACKEND` | Present | **Yes** | `"upstash"` (preferred) or explicit `"postgres"` fallback |
-| `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` | Present | Preferred in Prod | Upstash Redis REST pipeline credentials |
+| `RATE_LIMIT_BACKEND` | Present | **Yes** | `"upstash"` (`@upstash/ratelimit` sliding-window — requires `UPSTASH_REDIS_REST_*`) or explicit `"postgres"` fallback (`RateLimitBucket` atomic UPSERT) |
+| `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` | Present | **Yes** (with `"upstash"`) | Upstash Redis REST API credentials (`https://...upstash.io` + token) consumed by singleton `@upstash/redis` client (`src/lib/security/upstash.ts`) |
 | `RESEND_API_KEY` & `EMAIL_FROM` | Present | **Yes** | Password reset transactional delivery (dev preview strictly gated to `NODE_ENV=development`) |
 | `CSP_ENFORCE` | `"false"` initially | Toggle `"true"` post-check | Start in `Content-Security-Policy-Report-Only`; flip `"true"` after confirming zero violations |
 | `JUDGE_DEMO_ENABLED` & `JUDGE_DEMO_TTL_HOURS` | `"false"` / `"168"` | **No (`"false"` in prod)** | Enables private per-browser Judge Demo sandboxes (`capabl_judge_ws` HttpOnly cookie, inactive TTL hours); keep `"false"` outside hackathon evaluation |
 | `GEMINI_API_KEY` | Present | Recommended | `@google/genai` synthesis, interview & evaluations |
 | `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Present | Optional | OAuth providers |
-| `SENTRY_DSN` | Present | Recommended | Error tracking paired with secret-scrubbing `src/lib/logger.ts` |
+| `SENTRY_DSN` | Present (Reserved) | **No** | Reserved placeholder in `.env.example` (not currently wired in `src/`) |
 
 Validate configuration before startup via `validateEnvironment()` / `assertProductionEnv()` (`src/lib/env.ts`).
 
@@ -74,6 +76,7 @@ Validate configuration before startup via `validateEnvironment()` / `assertProdu
 
 - [ ] Attach Sentry / log aggregation consuming `src/lib/logger.ts` (`[REDACTED]` secret scrubbing active).
 - [ ] Verify `@prisma/client@^6.19.3` remains pinned until scheduled post-launch Prisma 7 upgrade (`.planning/PRISMA-V7-MIGRATION-NOTE.md`).
+- [ ] **Switching Rate-Limit Backends (Upstash ↔ PostgreSQL):** Set `RATE_LIMIT_BACKEND="upstash"` with `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` for distributed `@upstash/ratelimit` sliding-window throttling (default fails closed in production if Upstash is unreachable). To switch immediately to the atomic PostgreSQL `RateLimitBucket` fallback during an emergency or single-DB deployment, set `RATE_LIMIT_BACKEND="postgres"` and redeploy (`src/lib/security/rate-limit.ts`).
 - [ ] **Rollback Procedure:**
   1. Immediately promote previous immutable build in hosting platform (`vercel rollback` or container digest rollback).
   2. Never run destructive rollbacks against PostgreSQL without restoring the pre-deploy `pg_dump` snapshot or applying an explicit additive forward migration.

@@ -11,6 +11,12 @@ import {
   RATE_LIMIT_POLICIES,
   rateLimitResponse,
 } from "@/lib/security/rate-limit";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
+
+export const maxDuration = 60;
 
 const generateRequestSchema = z.object({
   taskType: z
@@ -28,6 +34,11 @@ const generateRequestSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

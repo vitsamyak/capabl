@@ -1,0 +1,34 @@
+{
+  "taskId": "upstash-rate-limiting",
+  "title": "CAPABL Upstash Redis & Ratelimit Production Integration",
+  "mode": "implement",
+  "objective": "Integrate official @upstash/redis and @upstash/ratelimit SDKs into CAPABL's server-side rate-limiting architecture with reusable serverless instances, sliding-window enforcement, explicit upstash/postgres backend selection, fail-closed security, full unit + live Redis verification, and updated deployment/GSD documentation.",
+  "acceptance_criteria": [
+    "@upstash/redis and @upstash/ratelimit installed in package.json.",
+    "Reusable server-only Upstash Redis client and shared sliding-window Ratelimit instances implemented in src/lib/security/upstash.ts and wired into src/lib/security/rate-limit.ts.",
+    "All 8 existing RATE_LIMIT_POLICIES and 19 rate-limited API routes preserved with identical 429 JSON + header contract.",
+    "Explicit RATE_LIMIT_BACKEND=upstash and RATE_LIMIT_BACKEND=postgres supported accurately; missing/invalid credentials fail safely without exposing secrets or silently bypassing production rate limits.",
+    "Vitest suite passes all unit tests (success, limit exceeded, missing credentials, Redis connection failure, backend switching, instance reuse) plus minimal live Upstash connectivity check without leaking secrets.",
+    "prisma validate/generate, tsc --noEmit, eslint, full Vitest suite, and clean next build pass.",
+    ".env.example, PRODUCTION-CHECKLIST.md, DEPLOYMENT.md, REMEDIATION-ROADMAP.md, STATE.md, ROADMAP.md, and Gravitas verdict updated."
+  ],
+  "non_goals": [
+    "Do not modify Neon PostgreSQL schema/data or local DB backups.",
+    "Do not alter authentication, local sandbox, or Judge Demo behaviors.",
+    "Do not deploy to Vercel or print secret values."
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "src/lib/security/upstash.ts",
+    "src/lib/security/rate-limit.ts",
+    "src/lib/env.ts",
+    "tests/rate-limit.test.ts",
+    ".env.example",
+    ".planning/**",
+    ".gravitas/sessions/upstash-rate-limiting/**"
+  ],
+  "verification": "full"
+}

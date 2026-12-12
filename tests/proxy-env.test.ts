@@ -47,6 +47,36 @@ describe("Proxy guard, env validation, secret scrubber & Prisma 6 retention (07-
       brokenProd.errors.some((e) => e.includes("UPSTASH_REDIS_REST_URL"))
     ).toBe(true);
 
+    const invalidUpstashProd = validateEnvironment({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://prod",
+      RATE_LIMIT_BACKEND: "upstash",
+    });
+    expect(
+      invalidUpstashProd.errors.some((e) =>
+        e.includes("RATE_LIMIT_BACKEND=upstash requires")
+      )
+    ).toBe(true);
+
+    const pooledWithoutDirect = validateEnvironment({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://user:pass@ep-cool-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require",
+      AUTH_SECRET: "a".repeat(32),
+      AUTH_URL: "https://app.capabl.ai",
+      ENCRYPTION_KEY: "0".repeat(64),
+      SANDBOX_API_URL: "https://sandbox.capabl.ai",
+      SANDBOX_API_SECRET: "s".repeat(32),
+      RESEND_API_KEY: "re_test_123",
+      EMAIL_FROM: "CAPABL <no-reply@capabl.ai>",
+      UPSTASH_REDIS_REST_URL: "https://redis.upstash.io",
+      UPSTASH_REDIS_REST_TOKEN: "tok",
+      CSP_ENFORCE: "true",
+    });
+    expect(pooledWithoutDirect.valid).toBe(false);
+    expect(
+      pooledWithoutDirect.errors.some((e) => e.includes("DIRECT_URL"))
+    ).toBe(true);
+
     const healthyProd = validateEnvironment({
       NODE_ENV: "production",
       DATABASE_URL: "postgresql://prod",

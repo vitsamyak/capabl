@@ -32,7 +32,12 @@ docker run -d \
   capabl-sandbox-runner:latest
 ```
 
-> **Note on `/tmp` & memory:** `--tmpfs /tmp:rw,nosuid,nodev,size=128m` intentionally omits `noexec` so compiled C, C++, Go, and Rust binaries inside per-job ephemeral directories can execute while retaining `nosuid`, `nodev`, `--read-only` root filesystem, `--cap-drop=ALL`, and `--network=none`. Increase container memory to `--memory="256m" --memory-swap="256m"` when dedicating workers to heavy Java/Rust compilation workloads.
+> **Note on `/tmp` & memory:** `--tmpfs /tmp:rw,nosuid,nodev,size=128m` intentionally omits `noexec` so compiled C, C++, Go, and Rust binaries inside per-job ephemeral directories can execute while retaining `nosuid`, `nodev`, `--read-only` root filesystem, `--cap-drop=ALL`, and `--network=none`. Allocate at least `512m`–`1g` host RAM (`--memory="512m" --memory-swap="512m"` or Fly `shared-cpu-4x`/`8x`) when running concurrent Java/Rust/Go workloads.
+
+## Managed Hosting Options (Outside Vercel)
+
+- **Option A — Fly.io / VM with Docker + Caddy TLS (Strongest Isolation):** Run with `--network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges:true --pids-limit=32 --user 10001:10001` behind private HTTPS reverse proxy (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`).
+- **Option B — Google Cloud Run (`Dockerfile`):** Deploy non-root UID `10001` (`1 vCPU`, `1 GiB RAM`, `SANDBOX_MAX_CONCURRENT=4`), **must attach `--vpc-egress=all-traffic` with deny-all outbound internet firewall rule** to block untrusted user network egress cleanly.
 
 ## Endpoints
 

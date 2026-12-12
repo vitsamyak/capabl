@@ -17,12 +17,14 @@
 | `JUDGE0_AUTH_TOKEN` | Optional | — | Judge0 `X-Auth-Token` header for self-hosted authenticated instances |
 | `ALLOW_LOCAL_SANDBOX` | **Forbidden** (`"false"`) | `"false"` (dev-only `"true"`) | Enables local dev host compiler execution ONLY when `NODE_ENV !== "production"`; **always ignored in production** |
 | `ENCRYPTION_KEY` | **Yes** | 64-char hex (`openssl rand -hex 32`) | AES-256-GCM encryption for OAuth tokens and TOTP secrets |
-| `UPSTASH_REDIS_REST_URL` | Recommended | `https://...upstash.io` | Distributed rate limiter backend (`arenaExec`: 20 req / 300s) |
-| `UPSTASH_REDIS_REST_TOKEN` | Recommended | — | Upstash Redis token (`RATE_LIMIT_BACKEND=postgres` fallback if unset) |
-| `RATE_LIMIT_BACKEND` | Conditional | `"postgres"` | Explicit fallback if Upstash Redis is not used in production |
-| `DATABASE_URL` | **Yes** | `postgresql://...` | PostgreSQL 16+ primary persistence |
+| `UPSTASH_REDIS_REST_URL` | **Yes** (for `"upstash"`) | `https://...upstash.io` | Distributed sliding-window rate limiter REST endpoint (`@upstash/redis` + `@upstash/ratelimit`; `arenaExec`: 20 req / 300s) |
+| `UPSTASH_REDIS_REST_TOKEN` | **Yes** (for `"upstash"`) | — | Upstash Redis REST bearer token (fail-closed in production if unreachable/unset) |
+| `RATE_LIMIT_BACKEND` | **Yes** | `"upstash"` or `"postgres"` | Selects `"upstash"` (required Upstash credentials) or explicit `"postgres"` (`RateLimitBucket` fallback) |
+| `DATABASE_URL` | **Yes** | `postgresql://...-pooler...?sslmode=require&pgbouncer=true&connection_limit=1` | Pooled PostgreSQL 16+ runtime persistence (Neon PgBouncer) |
+| `DIRECT_URL` | **Yes** | `postgresql://...?sslmode=require` | Direct unpooled PostgreSQL connection for `prisma migrate deploy` |
 | `AUTH_SECRET` | **Yes** | `openssl rand -base64 32` | Auth.js v5 session signing |
 | `AUTH_URL` | **Yes** | `https://app.capabl.example.com` | Canonical origin URL |
+| `NEXT_PUBLIC_APP_URL` | **Yes** | `https://app.capabl.example.com` | Public OpenGraph/metadata origin URL |
 | `RESEND_API_KEY` | **Yes** | `re_...` | Password reset transactional delivery |
 | `EMAIL_FROM` | **Yes** | `CAPABL <no-reply@example.com>` | Verified sender address |
 

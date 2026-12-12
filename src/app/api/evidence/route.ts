@@ -4,6 +4,10 @@ import { db } from "@/lib/db";
 import { touchUserEvidenceTimestamp } from "@/lib/jobs/runner";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import { demoForbiddenResponse } from "@/lib/security/demo-guard";
+import {
+  invalidOriginResponse,
+  validateRequestOrigin,
+} from "@/lib/security/request-origin";
 import { evidenceCreateSchema } from "@/lib/validation";
 
 const ARTIFACT_SELECT = {
@@ -39,6 +43,11 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -90,6 +99,11 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const originCheck = validateRequestOrigin(req);
+  if (!originCheck.valid) {
+    return invalidOriginResponse();
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
