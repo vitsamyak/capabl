@@ -16,13 +16,13 @@ export function DemoModeBanner() {
       const res = await fetch("/api/demo/reset", { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setResetError(data.error || "Unable to reset your demo workspace.");
+        setResetError(data.error || "Could not reset your demo workspace right now.");
         setResetting(false);
         return;
       }
       window.location.assign(data.redirectTo || "/onboarding");
     } catch {
-      setResetError("Network error while resetting demo workspace.");
+      setResetError("Connection error while resetting demo workspace.");
       setResetting(false);
     }
   }
@@ -37,8 +37,7 @@ export function DemoModeBanner() {
               JUDGE DEMO MODE
             </span>
             <span className="text-[#999999]">
-              Your private demo workspace. Your progress is isolated from
-              other judges.
+              Private demo workspace—your work stays separate from other judges.
             </span>
             {resetError && <span className="text-[#C77D75]">{resetError}</span>}
           </div>
@@ -80,8 +79,8 @@ export function DemoModeBanner() {
             </div>
 
             <p className="text-xs leading-relaxed text-[#999999]">
-              This will permanently delete all progress, uploaded evidence,
-              submissions, and generated insights from this workspace.
+              This will permanently clear your progress, uploaded files,
+              submissions, and AI feedback from this demo.
             </p>
 
             {resetError && (

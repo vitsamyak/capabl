@@ -1,0 +1,40 @@
+{
+  "task_id": "phase-10-03",
+  "mode": "feature",
+  "objective": "Upgrade GitHub OAuth & Octokit sync into a rate-limited, paginated, ETag-cached incremental repository intelligence pipeline inspecting language breakdown, commit focus, README, manifests, and bounded non-secret source files to generate AI summaries and cited skill evidence.",
+  "acceptance_criteria": [
+    "Honors GitHub x-ratelimit headers, uses If-None-Match 304 conditional caching, paginates up to 30 repos cleanly, and skips unchanged repos incrementally",
+    "Enforces secret-file blocklists, size caps, metadata-only privacy option, and remote token revocation on disconnect",
+    "Never equates commit count directly to skill proficiency; links extracted skills strictly to repo/file evidence via Twin recalculation"
+  ],
+  "non_goals": [
+    "Do not expose OAuth tokens, upload full private repositories to Gemini, or enable external OAuth linking in Judge Demo mode"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    "src/lib/auth.ts",
+    "src/lib/github/",
+    "src/app/api/integrations/github/",
+    "src/components/onboarding/",
+    "src/components/settings/",
+    "src/components/twin/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

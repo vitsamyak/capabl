@@ -1,0 +1,42 @@
+{
+  "task_id": "phase-10-08",
+  "mode": "feature",
+  "objective": "Add durable PostgreSQL BackgroundJob orchestration, /api/jobs polling routes, adaptive client polling banner (zero WebSockets), TopBar live notifications integration, and User.evidenceUpdatedAt stale-Twin detection across GitHub/Resume/Twin/Roadmap flows.",
+  "acceptance_criteria": [
+    "BackgroundJob tracks queued/running/completed/failed states with progress percentages, step labels, deduplication, and 5m stalled recovery",
+    "Client adaptive polling runs only while active jobs exist (0 background polling when idle) and triggers router.refresh() on completion",
+    "Users see clear stale-Twin warnings whenever evidence changes after DigitalTwin.lastSyncedAt",
+    "Job queries enforce strict userId ownership and resetJudgeWorkspace cleans up demo BackgroundJob rows"
+  ],
+  "non_goals": [
+    "Do not introduce WebSocket servers or hide stale metrics behind fake current timestamps"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    "src/lib/jobs/",
+    "src/lib/demo/workspace.ts",
+    "src/app/api/jobs/",
+    "src/app/api/integrations/github/",
+    "src/app/api/evidence/",
+    "src/app/api/twin/",
+    "src/components/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

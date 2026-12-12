@@ -1,4 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextResponse } from "next/server";
+
+const mockRunStructuredGemini = vi.fn();
+vi.mock("@/lib/ai/client", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/ai/client")>(
+    "@/lib/ai/client"
+  );
+  return {
+    ...actual,
+    runStructuredGemini: (...args: unknown[]) => mockRunStructuredGemini(...args),
+  };
+});
+
 import {
   computeSkillGapAnalysis,
   deriveMilestoneStatus,
@@ -25,6 +38,14 @@ const mockTransaction = vi.fn();
 
 vi.mock("@/lib/auth", () => ({
   auth: () => mockAuth(),
+}));
+
+vi.mock("@/lib/security/rate-limit", () => ({
+  RATE_LIMIT_POLICIES: {
+    aiSynthesis: { id: "ai_synthesis", limit: 10, windowMs: 60_000 },
+  },
+  enforceRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
+  rateLimitResponse: () => NextResponse.json({ error: "Rate limited" }, { status: 429 }),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -381,5 +402,47 @@ describe("/api/roadmap/* routes & SYNC-01 continuous profile updates", () => {
       where: { id: "road_1" },
       data: { targetRole: "Staff Platform Engineer" },
     });
+  });
+
+  it("POST /api/roadmap returns 503 without wiping existing roadmap when Gemini is unavailable, and supports custom roles on success", async () => {
+    mockAuth.mockResolvedValue({ user: { id: "user_1" } });
+    mockUserFindUnique.mockResolvedValue({
+      id: "user_1",
+      targetRole: "Senior Full-Stack Engineer",
+      digitalTwins: [
+        {
+          overallScore: 65,
+          readinessScore: 70,
+          lastSyncedAt: new Date(),
+          skills: [],
+        },
+      ],
+      roadmaps: [],
+    });
+
+    mockRunStructuredGemini.mockResolvedValueOnce({
+      ok: false,
+      code: "AI_UNAVAILABLE",
+      status: 503,
+      aiStatus: "unavailable",
+      provider: "none",
+      model: "gemini-3.5-flash",
+      message: "Service unavailable",
+    });
+
+    const { POST } = await import("@/app/api/roadmap/route");
+    const unavailableRes = await POST(
+      new Request("http://localhost:3000/api/roadmap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetRole: "Security Infrastructure Engineer",
+          weeklyHours: 8,
+          regenerate: true,
+        }),
+      })
+    );
+    expect(unavailableRes.status).toBe(503);
+    expect(mockTransaction).not.toHaveBeenCalled();
   });
 });

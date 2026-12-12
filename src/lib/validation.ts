@@ -105,10 +105,14 @@ export const evidenceCreateSchema = z.object({
 });
 
 export const SUPPORTED_ARENA_LANGUAGES = [
-  "typescript",
-  "javascript",
+  "c",
+  "cpp",
+  "java",
   "python",
+  "javascript",
+  "typescript",
   "go",
+  "rust",
 ] as const;
 
 export type ArenaLanguage = (typeof SUPPORTED_ARENA_LANGUAGES)[number];
@@ -148,6 +152,8 @@ export const INTERVIEW_CATEGORIES = [
   "System Design",
   "Backend & APIs",
   "Frontend Architecture",
+  "Cloud & Infrastructure",
+  "AI & Data Systems",
   "Behavioral & Leadership",
 ] as const;
 export type InterviewCategory = (typeof INTERVIEW_CATEGORIES)[number];
@@ -189,6 +195,38 @@ export const milestoneTaskToggleSchema = z.object({
   taskId: z.string().trim().min(4).max(80),
   completed: z.boolean(),
 });
+
+export const problemListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(500).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  tab: z
+    .enum(["recommended", "all", "daily", "recent", "random"])
+    .default("all"),
+  search: z.string().trim().max(120).default(""),
+  difficulty: z.enum(["all", "Easy", "Medium"]).default("all"),
+  topic: z.string().trim().max(64).default("all"),
+  source: z.string().trim().max(80).default("all"),
+  status: z.enum(["all", "solved", "attempted", "unsolved"]).default("all"),
+  sort: z
+    .enum(["default", "title", "difficulty", "recent", "acceptance"])
+    .default("default"),
+  includeMetadataOnly: z.enum(["true", "false"]).default("false"),
+});
+
+export const problemExecuteSchema = z
+  .object({
+    problemId: z.string().trim().min(2).max(100).optional(),
+    slug: z.string().trim().min(2).max(120).optional(),
+    language: z.enum(SUPPORTED_ARENA_LANGUAGES),
+    code: z
+      .string()
+      .min(1, "Solution code cannot be empty")
+      .max(32000, "Submission exceeds 32,000 character limit"),
+    timeTakenSec: z.number().int().min(0).max(86400).optional(),
+  })
+  .refine((data) => Boolean(data.problemId || data.slug), {
+    message: "Provide problemId or slug.",
+  });
 
 export function buildDefaultHandle(name: string, suffix: string): string {
   const base = name

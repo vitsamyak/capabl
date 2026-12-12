@@ -13,6 +13,7 @@ export type BlurTextTrigger = 'view' | 'load' | 'hover' | 'click';
 
 type BlurTextProps = {
   text?: string;
+  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div';
   delay?: number;
   className?: string;
   animateBy?: 'words' | 'letters';
@@ -213,6 +214,7 @@ const startPhase = (trigger: BlurTextTrigger): Phase =>
 
 const BlurText = ({
   text = '',
+  as: Component = 'p',
   delay = 200,
   className = '',
   animateBy = 'words',
@@ -422,8 +424,8 @@ const BlurText = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <p
-        ref={ref}
+      <Component
+        ref={ref as React.RefObject<never>}
         className={`blur-text flex flex-wrap ${trigger === 'click' ? 'cursor-pointer' : ''} ${className}`}
         style={{ color }}
         onPointerEnter={trigger === 'hover' ? handleEnter : undefined}
@@ -441,7 +443,7 @@ const BlurText = ({
             {indices.map(renderPiece)}
           </span>
         ))}
-      </p>
+      </Component>
     </MotionConfig>
   );
 };

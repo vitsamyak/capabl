@@ -1,0 +1,15 @@
+{
+  "task_id": "redesign-phase-06",
+  "verdict": "PARTIAL",
+  "verified_at": "2026-12-07T15:54:00+05:30",
+  "checks": {
+    "prisma_validate": "PASS",
+    "typescript_check": "PASS (0 errors)",
+    "eslint": "PASS (0 errors, 1 pre-existing warning in LogoLoop.tsx)",
+    "vitest": "PASS (51/51 files, 236/236 tests)",
+    "next_build": "PASS (56/56 routes)",
+    "live_http_ssr_routes": "PASS (isolated next start :3099: /images/capabl-ambient-bg.jpg 200; /, /about-project, /auth, /auth/reset, /onboarding, /dashboard, /twin, /analytics, /roadmap, /arena, /assessments, /interview, /settings all return 200 with data-slot='global-background' and ZERO <pattern dot/grid overlays; /api/demo/reset 200)",
+    "browser_screenshot_capture": "BLOCKED_ON_HOST (Chrome absent / DevToolsActivePort ENOENT; Playwright absent; SafariDriver requires 'Allow remote automation'; pending user visual check)"
+  },
+  "notes": "Removed SubtleMeshBackground SVG dot and grid overlays from LandingHero, ProjectOverviewPresentation, AuthView, reset/page, OnboardingWizard, and PublicTwinProfileView while preserving GlobalBackground (capabl-ambient-bg.jpg + top champagne glow) and AmbientGradientBackground."
+}

@@ -1,0 +1,37 @@
+{
+  "task_id": "redesign-phase-05",
+  "title": "CAPABL Complete Visual Redesign — Phase 5: End-to-End Visual, Responsive, Accessibility, Security & Sign-Off Audit",
+  "status": "in_progress",
+  "created_at": "2026-12-07T01:48:00Z",
+  "allowed_write_scope": [
+    "src/app/globals.css",
+    "src/app/(auth)/auth/reset/page.tsx",
+    "src/components/brand/CapablLogo.tsx",
+    "src/components/layout/AppShell.tsx",
+    "src/components/arena/CodingArenaDiscovery.tsx",
+    "src/components/arena/CodingArenaWorkspace.tsx",
+    "src/components/onboarding/OnboardingWizard.tsx",
+    "tests/phase3-dashboards-charts.test.ts",
+    "tests/phase4-interactive-suites.test.ts",
+    "tests/phase5-end-to-end-audit.test.ts",
+    ".planning/**",
+    ".gravitas/sessions/redesign-phase-05/**"
+  ],
+  "forbidden_write_scope": [
+    "prisma/schema.prisma",
+    "src/app/api/**",
+    "src/lib/dsa/**",
+    "src/lib/sandbox/**",
+    "src/lib/auth.ts",
+    "public/monaco/**",
+    "design.zip",
+    "designImage.jpg"
+  ],
+  "acceptance_criteria": [
+    "Zero remaining #707070 UI classes across src/ (all lifted to #8E8C86 WCAG 2.2 AA)",
+    "AppShell Skip-to-main-content link, global :focus-visible styling, and CodingArenaWorkspace fallback editor focus ring verified",
+    "Complete link/route/security/env/responsiveness audit executed across all 14 routes and documented honestly",
+    "npx prisma validate, npx tsc --noEmit, npm run lint, npm run test, and npm run build pass cleanly",
+    "Accurate Phase 5 summary, updated ROADMAP/STATE/DESIGN docs, manual verification checklist, and final Gravitas verdict (distinguishing UI Redesign PASS vs Production Sandbox Infra BLOCKED if applicable)"
+  ]
+}

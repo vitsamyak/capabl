@@ -1,11 +1,39 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { resolveUserGitHubConnection } from "@/lib/github/connection";
 import { SessionProviderWrapper } from "@/components/providers/SessionProviderWrapper";
 import { DemoModeBanner } from "@/components/layout/DemoModeBanner";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 
-export default async function OnboardingPage() {
+export const metadata: Metadata = {
+  title: "Onboarding",
+  description:
+    "Set up your CAPABL Professional Digital Twin across skills, resume, GitHub, and evidence.",
+};
+
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const stepParamRaw = Array.isArray(resolvedSearchParams.step)
+    ? resolvedSearchParams.step[0]
+    : resolvedSearchParams.step;
+  const githubParamRaw = Array.isArray(resolvedSearchParams.github)
+    ? resolvedSearchParams.github[0]
+    : resolvedSearchParams.github;
+  const parsedStepParam = stepParamRaw ? Number.parseInt(stepParamRaw, 10) : NaN;
+  const initialStepOverride =
+    Number.isFinite(parsedStepParam) && parsedStepParam >= 1 && parsedStepParam <= 8
+      ? parsedStepParam
+      : githubParamRaw === "connected"
+        ? 6
+        : undefined;
+  const githubJustConnected = githubParamRaw === "connected";
+
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/auth?callbackUrl=/onboarding");
@@ -29,6 +57,7 @@ export default async function OnboardingPage() {
         onboardingCompleted: true,
         githubUsername: true,
         githubConnectedAt: true,
+        githubPrivateCodeConsent: true,
         resumeFileName: true,
         resumeParsedAt: true,
         isDemo: true,
@@ -64,6 +93,14 @@ export default async function OnboardingPage() {
   }));
 
   const isDemo = Boolean(user.isDemo || session.user.isDemo);
+  const githubConnection = isDemo
+    ? {
+        connected: false,
+        needsReconnect: false,
+        githubUsername: null,
+        githubConnectedAt: null,
+      }
+    : await resolveUserGitHubConnection(user.id);
 
   return (
     <SessionProviderWrapper>
@@ -71,10 +108,16 @@ export default async function OnboardingPage() {
       <OnboardingWizard
         initialUser={{
           ...user,
-          githubConnectedAt: user.githubConnectedAt?.toISOString() ?? null,
+          githubConnected: githubConnection.connected,
+          githubNeedsReconnect: githubConnection.needsReconnect,
+          githubUsername: githubConnection.githubUsername,
+          githubConnectedAt:
+            githubConnection.githubConnectedAt?.toISOString() ?? null,
           resumeParsedAt: user.resumeParsedAt?.toISOString() ?? null,
         }}
         initialArtifacts={serializedArtifacts}
+        initialStepOverride={initialStepOverride}
+        githubJustConnected={githubJustConnected}
         githubOAuthEnabled={
           !isDemo &&
           Boolean(

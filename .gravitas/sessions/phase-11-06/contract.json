@@ -1,0 +1,20 @@
+{
+  "taskId": "phase-11-06",
+  "title": "Wave 6: Exhaustive Integrity, Execution Verification, Documentation & Visual Sign-Off",
+  "phase": "Phase 11",
+  "wave": 6,
+  "status": "blocked_prod_env",
+  "allowed_write_scope": [
+    "tests/dsa-catalog-integrity.test.ts",
+    "tests/dsa-e2e-execution.test.ts",
+    ".planning/**",
+    ".gravitas/sessions/**",
+    ".gravitas/sessions/phase-11-06/**"
+  ],
+  "acceptanceCriteria": [
+    "Live database holds >= 600 Easy and >= 400 Medium (>= 1,000 total) genuinely runnable problems (complete statement + valid test data + supported harness + verified source attribution + verified redistribution license), cleanly separated from metadata-only items and excluding unclear/restricted/LeetCode content.",
+    "Production sandbox tests confirm NODE_ENV==='production' never executes local Node --permission runner and fails safely (503) without SANDBOX_API_URL while enforcing network, CPU/memory/time/PID/output limits.",
+    "Real sandbox execution succeeds cleanly across live ingested Easy & Medium problems, and tests prove GitHub activity never inflates DSA proficiency and TwinSkill scores never increase on problem open or failed attempts.",
+    "prisma validate, tsc --noEmit, eslint, vitest, next build, Gravitas verdicts, 11-VERIFICATION.md, GSD docs, and Human Visual Approval checklist are complete."
+  ]
+}

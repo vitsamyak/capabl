@@ -4,7 +4,12 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { AmbientGradientBackground } from "@/components/backgrounds/AmbientGradientBackground";
+import { CapablLoadingScreen } from "@/components/brand/CapablLoadingScreen";
+import { CapablLogo } from "@/components/brand/CapablLogo";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/Card";
+import { PageHeading } from "@/components/ui/Typography";
 
 function ResetPasswordView() {
   const searchParams = useSearchParams();
@@ -21,7 +26,7 @@ function ResetPasswordView() {
     setError(null);
 
     if (!token) {
-      setError("Reset token is missing from this URL.");
+      setError("This reset link is incomplete or invalid. Request a new one on the Sign In page.");
       return;
     }
 
@@ -39,39 +44,42 @@ function ResetPasswordView() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Unable to reset password.");
+        setError(data.error || "Could not update your password. Please try again.");
         setSubmitting(false);
         return;
       }
       setCompleted(true);
     } catch {
-      setError("Network error — unable to reset password right now.");
+      setError("Connection error—unable to update your password right now. Please try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B0B0B] px-6 py-12 text-[#F5F3EE]">
-      <div className="w-full max-w-md space-y-6">
-        <Link href="/" className="inline-flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#292929] bg-[#171717] font-display text-sm font-semibold text-[#C6B99F]">
-            C
-          </div>
-          <span className="font-display text-base font-semibold text-[#F5F3EE]">
-            CAPABL
-          </span>
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-transparent px-6 py-12 text-[#F5F3EE]">
+      <AmbientGradientBackground position="top" />
+      <div className="relative z-10 w-full max-w-md space-y-6">
+        <Link href="/" className="inline-flex items-center">
+          <CapablLogo variant="compact" size="md" wordmarkClassName="text-base" />
         </Link>
 
-        <div className="space-y-5 rounded-lg border border-[#292929] bg-[#171717] p-6">
+        <Card variant="featured" padding="lg" className="space-y-5">
           <div>
-            <h1 className="font-display text-2xl font-semibold text-[#F5F3EE]">
-              Set a new password
-            </h1>
-            <p className="mt-1 text-xs text-[#999999]">
-              This recovery link is single-use and expires after 30 minutes.
+            <PageHeading as="h1">Set a new password</PageHeading>
+            <p className="type-body-sm mt-1 text-[#999999]">
+              This reset link works once and expires after 30 minutes.
             </p>
           </div>
+
+          {!token && !completed && (
+            <div className="space-y-3 rounded-md border border-[#C77D75]/40 bg-[#C77D75]/10 px-3.5 py-3 text-xs text-[#C77D75]">
+              <p>This reset link is missing or incomplete.</p>
+              <Link href="/auth" className="inline-block underline text-[#F5F3EE]">
+                Request a new reset link
+              </Link>
+            </div>
+          )}
 
           {error && (
             <div
@@ -87,8 +95,8 @@ function ResetPasswordView() {
               <div className="flex items-start gap-2.5 rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-3.5 py-3 text-xs text-[#91A58C]">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  Your password has been updated and all prior sessions were
-                  invalidated.
+                  Your password has been updated, and you have been signed out
+                  of other devices.
                 </span>
               </div>
               <Link href="/auth" className="block">
@@ -115,7 +123,7 @@ function ResetPasswordView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
 
@@ -134,7 +142,7 @@ function ResetPasswordView() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
 
@@ -155,7 +163,7 @@ function ResetPasswordView() {
               </Button>
             </form>
           )}
-        </div>
+        </Card>
       </div>
     </div>
   );
@@ -164,11 +172,7 @@ function ResetPasswordView() {
 export default function ResetPasswordPage() {
   return (
     <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#0B0B0B] text-sm text-[#999999]">
-          Loading password reset...
-        </div>
-      }
+      fallback={<CapablLoadingScreen label="Loading password reset..." />}
     >
       <ResetPasswordView />
     </Suspense>

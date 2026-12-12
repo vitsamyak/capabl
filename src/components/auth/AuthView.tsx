@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   BrainCircuit,
@@ -12,12 +13,30 @@ import {
   Eye,
   EyeOff,
   FileText,
-  GitBranch,
   Loader2,
+  ShieldCheck,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import BlurText from "@/components/BlurText";
+import ShinyText from "@/components/ShinyText";
+import { AmbientGradientBackground } from "@/components/backgrounds/AmbientGradientBackground";
+import { BrandIcon } from "@/components/brand/BrandIcons";
+import { CapablLogo } from "@/components/brand/CapablLogo";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/Card";
+import { InteractiveCard } from "@/components/ui/InteractiveCard";
 import { ProgressBar } from "@/components/ui/progress";
+import {
+  EditorialText,
+  EyebrowLabel,
+  PageHeading,
+} from "@/components/ui/Typography";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  MOTION_SPRING,
+} from "@/lib/motion/tokens";
+import { cn } from "@/lib/utils";
 
 type AuthTab = "signin" | "register" | "forgot";
 
@@ -38,13 +57,18 @@ export function AuthView({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
   const [totpCode, setTotpCode] = useState("");
   const [useBackupCode, setUseBackupCode] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const oauthError = searchParams.get("error");
+  const [error, setError] = useState<string | null>(
+    oauthError
+      ? "Google sign-in could not be completed. Please sign in with email or try again."
+      : null
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   async function handleJudgeDemo() {
@@ -58,7 +82,7 @@ export function AuthView({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(
-          data.error || "Judge demo access is unavailable in this environment."
+          data.error || "Instant demo access is temporarily unavailable."
         );
         setDemoLoading(false);
         return;
@@ -66,7 +90,7 @@ export function AuthView({
       router.push(data.redirectTo || "/onboarding");
       router.refresh();
     } catch {
-      setError("Network error while initializing Judge Demo workspace.");
+      setError("Connection error while starting your demo workspace. Please try again.");
       setDemoLoading(false);
     }
   }
@@ -86,15 +110,15 @@ export function AuthView({
         });
         const data = await res.json();
         if (!res.ok) {
-          setError(data.error || "Unable to request password reset.");
+          setError(data.error || "Could not send password reset instructions.");
         } else {
           setNotice(
             data.message ||
-              "If an account exists for that email address, password reset instructions have been issued."
+              "If an account matches that email, we've sent password reset instructions."
           );
         }
       } catch {
-        setError("Network error — unable to submit password reset request.");
+        setError("Connection error—could not send the reset request. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -140,19 +164,21 @@ export function AuthView({
         }
         if (code === "TOTP_REPLAYED") {
           setError(
-            "That code was already used. Wait for the next 30-second authenticator code."
+            "That code was already used. Wait for the next code in your authenticator app."
           );
           setLoading(false);
           return;
         }
         if (code === "INVALID_2FA") {
-          setError("Invalid authenticator or recovery code.");
+          setError(
+            "That code didn't match. Check your authenticator app or recovery code and try again."
+          );
           setLoading(false);
           return;
         }
         if (signInResult.error === "Configuration") {
           setError(
-            "Authentication service encountered a configuration or runtime mismatch. Restart the server or verify environment configuration."
+            "Sign-in is temporarily unavailable right now. Please try again later."
           );
           setLoading(false);
           return;
@@ -167,75 +193,79 @@ export function AuthView({
       router.push(destination);
       router.refresh();
     } catch {
-      setError("Network error — unable to authenticate right now.");
+      setError("Connection error—unable to sign in right now. Please try again.");
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0B0B] text-[#F5F3EE] lg:flex-row">
-      {/* Left Column: Form */}
-      <div className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-12 lg:px-16">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#292929] bg-[#171717] font-display text-sm font-semibold text-[#C6B99F]">
-              C
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display text-base font-semibold leading-none text-[#F5F3EE]">
-                CAPABL
-              </span>
-              <span className="mt-1 text-[10px] uppercase tracking-[0.08em] text-[#707070]">
-                Digital Twin
-              </span>
-            </div>
+    <div className="flex min-h-screen flex-col bg-transparent text-[#F5F3EE] lg:flex-row">
+      {/* Left Column: Editorial Form Experience */}
+      <div className="relative flex flex-1 flex-col justify-between px-6 py-8 sm:px-12 lg:px-16">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="inline-flex items-center">
+            <CapablLogo
+              variant="primary"
+              size="md"
+              subtitle="Digital Twin"
+              wordmarkClassName="text-base"
+            />
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#292929] bg-[#171717] px-3 py-1 text-[11px] font-medium text-[#999999]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C6B99F]" />
+          <Badge variant="neutral" dot className="border-[#292929] bg-[#141414]">
             Turn Potential Into Proof
-          </span>
+          </Badge>
         </div>
 
-        <div className="mx-auto my-10 w-full max-w-md space-y-6">
-          <div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-[#F5F3EE]">
-              {tab === "signin" && "Welcome back"}
-              {tab === "register" && "Create your Capabl account"}
-              {tab === "forgot" && "Reset your password"}
-            </h1>
-            <p className="mt-1.5 text-sm text-[#999999]">
-              {tab === "signin" &&
-                "Access your AI-powered Professional Digital Twin."}
-              {tab === "register" &&
-                "Start transforming engineering artifacts into verified proof."}
-              {tab === "forgot" &&
-                "Enter your email to request a password reset link."}
-            </p>
-          </div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: MOTION_DURATION.normal, ease: MOTION_EASE.editorial }}
+          className="mx-auto my-10 w-full max-w-md space-y-6"
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.editorial }}
+            >
+              <PageHeading as="h1">
+                {tab === "signin" && "Welcome back"}
+                {tab === "register" && "Create your Capabl account"}
+                {tab === "forgot" && "Reset your password"}
+              </PageHeading>
+              <p className="type-body-sm mt-1.5 text-[#999999]">
+                {tab === "signin" && "Sign in to see your skills and progress."}
+                {tab === "register" &&
+                  "Start turning your real projects and code into verified proof."}
+                {tab === "forgot" &&
+                  "Enter your email to request a password reset link."}
+              </p>
+            </motion.div>
+          </AnimatePresence>
 
           {judgeDemoEnabled && (
-            <div className="space-y-2.5 rounded-lg border border-[#C6B99F]/35 bg-[#171717] p-4">
+            <Card variant="featured" padding="sm" className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-[#C6B99F]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C6B99F]">
                   <Compass className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  Hackathon Evaluation Access
+                  Instant Judge Access
                 </span>
-                <span className="rounded border border-[#292929] bg-[#111111] px-2 py-0.5 text-[10px] text-[#999999]">
-                  Zero Setup
-                </span>
+                <Badge variant="neutral">No Sign-Up Needed</Badge>
               </div>
               <Button
                 type="button"
                 variant="secondary"
                 size="lg"
-                disabled={demoLoading || loading}
+                disabled={demoLoading || loading || googleLoading}
                 onClick={handleJudgeDemo}
                 className="w-full border-[#C6B99F]/45 bg-[#1D1D1D] text-[#F5F3EE] hover:border-[#C6B99F] hover:bg-[#242424]"
               >
                 {demoLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin text-[#C6B99F]" />
-                    <span>Initializing Judge Workspace...</span>
+                    <span>Starting Demo Workspace...</span>
                   </>
                 ) : (
                   <>
@@ -248,67 +278,88 @@ export function AuthView({
                 )}
               </Button>
               <p className="text-xs text-[#999999]">
-                Instant access to the complete Capabl experience. No
-                registration required.
+                Try the full CAPABL experience right away in an isolated private
+                browser workspace.
               </p>
-              <p className="text-[11px] text-[#707070]">
-                Creates a private, empty Capabl sandbox in this browser starting
-                from onboarding — isolated from other judges.
-              </p>
-            </div>
+            </Card>
           )}
 
-          {/* Segmented Tabs */}
-          <div className="grid grid-cols-3 rounded-md border border-[#292929] bg-[#171717] p-1">
+          {/* Segmented Tabs with Shared Layout Pill */}
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            className="grid grid-cols-3 rounded-lg border border-[#292929] bg-[#141414] p-1"
+          >
             {(
               [
                 { id: "signin", label: "Sign In" },
                 { id: "register", label: "Create Account" },
                 { id: "forgot", label: "Forgot Password" },
               ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTab(item.id);
-                  setRequiresTwoFactor(false);
-                  setTotpCode("");
-                  setUseBackupCode(false);
-                  setError(null);
-                  setNotice(null);
-                }}
-                className={cn(
-                  "rounded py-2 text-xs font-medium transition-colors duration-150",
-                  tab === item.id
-                    ? "bg-[#C6B99F] text-[#0B0B0B]"
-                    : "text-[#999999] hover:text-[#F5F3EE]"
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
+            ).map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setTab(item.id);
+                    setRequiresTwoFactor(false);
+                    setTotpCode("");
+                    setUseBackupCode(false);
+                    setError(null);
+                    setNotice(null);
+                  }}
+                  className={cn(
+                    "relative rounded-md py-2 text-xs font-medium transition-colors duration-150",
+                    active ? "text-[#0B0B0B]" : "text-[#999999] hover:text-[#F5F3EE]"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="auth-mode-pill"
+                      transition={MOTION_SPRING.indicator}
+                      className="absolute inset-0 rounded-md bg-[#C6B99F]"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="space-y-5 rounded-lg border border-[#292929] bg-[#171717] p-6">
+          <Card variant="default" padding="lg" className="space-y-5">
             {tab !== "forgot" && (
               <>
                 <Button
                   type="button"
                   variant="secondary"
                   size="lg"
+                  disabled={googleLoading || loading || demoLoading}
                   className="w-full"
-                  onClick={() => signIn("google", { callbackUrl })}
+                  onClick={() => {
+                    setGoogleLoading(true);
+                    void signIn("google", { callbackUrl }).catch(() => {
+                      setGoogleLoading(false);
+                      setError("Google sign-in isn't available right now.");
+                    });
+                  }}
                 >
-                  <span className="font-display font-semibold text-[#C6B99F]">
-                    G
+                  {googleLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#C6B99F]" />
+                  ) : (
+                    <BrandIcon name="google" size={16} tone="monochrome" />
+                  )}
+                  <span>
+                    {googleLoading ? "Connecting to Google..." : "Continue with Google"}
                   </span>
-                  <span>Continue with Google</span>
                 </Button>
 
                 <div className="relative flex items-center justify-center">
                   <span className="h-px w-full bg-[#292929]" />
-                  <span className="whitespace-nowrap bg-[#171717] px-3 text-xs text-[#707070]">
+                  <span className="whitespace-nowrap bg-[#171717] px-3 text-xs text-[#8E8C86]">
                     or continue with email
                   </span>
                   <span className="h-px w-full bg-[#292929]" />
@@ -316,20 +367,31 @@ export function AuthView({
               </>
             )}
 
-            {error && (
-              <div
-                role="alert"
-                className="rounded-md border border-[#C77D75]/40 bg-[#C77D75]/10 px-3.5 py-2.5 text-xs text-[#C77D75]"
-              >
-                {error}
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  role="alert"
+                  className="rounded-md border border-[#C77D75]/40 bg-[#C77D75]/10 px-3.5 py-2.5 text-xs text-[#C77D75]"
+                >
+                  {error}
+                </motion.div>
+              )}
 
-            {notice && (
-              <div className="rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-3.5 py-2.5 text-xs text-[#91A58C]">
-                {notice}
-              </div>
-            )}
+              {notice && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  role="status"
+                  className="rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-3.5 py-2.5 text-xs text-[#91A58C]"
+                >
+                  {notice}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {tab === "register" && (
@@ -347,8 +409,8 @@ export function AuthView({
                     minLength={2}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Samyak"
-                    className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                    placeholder="Your full name"
+                    className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
                   />
                 </div>
               )}
@@ -373,7 +435,7 @@ export function AuthView({
                     }
                   }}
                   placeholder="name@company.com"
-                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
                 />
               </div>
 
@@ -400,7 +462,7 @@ export function AuthView({
                         }
                       }}
                       placeholder="••••••••"
-                      className="h-10 w-full rounded-md border border-[#292929] bg-[#111111] pl-3 pr-10 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                      className="h-10 w-full rounded-md border border-[#292929] bg-[#111111] pl-3 pr-10 text-sm text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -408,7 +470,7 @@ export function AuthView({
                         showPassword ? "Hide password" : "Show password"
                       }
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#707070] hover:text-[#F5F3EE]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E8C86] transition-colors hover:text-[#F5F3EE]"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" strokeWidth={1.6} />
@@ -421,7 +483,7 @@ export function AuthView({
               )}
 
               {tab === "signin" && requiresTwoFactor && (
-                <div className="space-y-2 rounded-md border border-[#C6B99F]/30 bg-[#111111] p-3.5">
+                <div className="space-y-2 rounded-md border border-[#C6B99F]/35 bg-[#111111] p-3.5">
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="totp-code"
@@ -452,27 +514,15 @@ export function AuthView({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value)}
                     placeholder={useBackupCode ? "ABCD-EFGH" : "123456"}
-                    className="h-10 w-full rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-sm tracking-widest text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                    className="h-10 w-full rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-sm tracking-widest text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
                   />
                 </div>
-              )}
-
-              {tab === "signin" && (
-                <label className="flex items-center gap-2 text-xs text-[#999999]">
-                  <input
-                    type="checkbox"
-                    checked={keepSignedIn}
-                    onChange={(e) => setKeepSignedIn(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#292929] bg-[#111111] accent-[#C6B99F]"
-                  />
-                  Keep me signed in
-                </label>
               )}
 
               <Button
                 type="submit"
                 size="lg"
-                disabled={loading || demoLoading}
+                disabled={loading || demoLoading || googleLoading}
                 className="w-full"
               >
                 {loading ? (
@@ -489,27 +539,35 @@ export function AuthView({
                 )}
               </Button>
             </form>
-          </div>
-        </div>
+          </Card>
+        </motion.div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#707070]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8E8C86]">
           <span>© {new Date().getFullYear()} CAPABL. All rights reserved.</span>
           <div className="flex gap-4">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Security</span>
+            <Link href="/about-project" className="hover:text-[#F5F3EE]">
+              Project Overview
+            </Link>
+            <Link href="/#preview" className="hover:text-[#F5F3EE]">
+              How It Works
+            </Link>
+            <Link href="/" className="hover:text-[#F5F3EE]">
+              Home
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Right Column: Quiet Showcase */}
-      <div className="hidden flex-1 flex-col justify-center border-l border-[#292929] bg-[#111111] px-12 py-16 lg:flex">
-        <div className="mx-auto w-full max-w-lg space-y-8">
-          <div className="rounded-lg border border-[#292929] bg-[#171717] p-6">
+      {/* Right Column: Cinematic Editorial Twin Showcase */}
+      <div className="relative hidden flex-1 flex-col justify-center overflow-hidden border-l border-[#292929] bg-[#111111]/55 px-12 py-16 backdrop-blur-sm lg:flex">
+        <AmbientGradientBackground position="split" intensity="medium" />
+
+        <div className="relative z-10 mx-auto w-full max-w-lg space-y-8">
+          <InteractiveCard featured padding="lg" className="shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
-                  <BrainCircuit className="h-5 w-5" strokeWidth={1.5} />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#C6B99F]/30 bg-[#1D1D1D] text-[#C6B99F]">
+                  <BrainCircuit className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 font-display font-semibold text-[#F5F3EE]">
@@ -524,42 +582,42 @@ export function AuthView({
                   </p>
                 </div>
               </div>
-              <span className="rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-xs font-medium tabular-nums text-[#91A58C]">
-                98% Synced
-              </span>
+              <Badge variant="verified" dot>
+                Sample Profile
+              </Badge>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-xs text-[#999999]">
-                <GitBranch
-                  className="h-3.5 w-3.5 text-[#C6B99F]"
-                  strokeWidth={1.5}
-                />
-                GitHub Verified
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-xs text-[#999999]">
-                <FileText
-                  className="h-3.5 w-3.5 text-[#C6B99F]"
-                  strokeWidth={1.5}
-                />
-                Resume Parsed
-              </span>
+              <Badge variant="neutral" className="bg-[#1D1D1D] text-[#F5F3EE]">
+                <BrandIcon name="github" size={13} tone="champagne" />
+                GitHub Connected
+              </Badge>
+              <Badge variant="neutral" className="bg-[#1D1D1D] text-[#F5F3EE]">
+                <FileText className="h-3.5 w-3.5 text-[#C6B99F]" strokeWidth={1.6} />
+                Resume Added
+              </Badge>
+              <Badge variant="champagne">
+                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
+                Sandbox Verified
+              </Badge>
             </div>
 
             <div className="mt-6 space-y-3 border-t border-[#292929] pt-4">
-              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.08em] text-[#707070]">
-                <span>Verified Competencies</span>
-                <span className="text-[#C6B99F]">Illustrative Profile</span>
+              <div className="flex items-center justify-between">
+                <EyebrowLabel tone="muted">Skills Supported by Work</EyebrowLabel>
+                <span className="font-mono text-[11px] text-[#C6B99F]">
+                  Sample Preview
+                </span>
               </div>
               {[
                 { label: "Distributed Systems", pct: 96 },
-                { label: "AI / ML Architecture", pct: 92 },
-                { label: "Cloud Native Infrastructure", pct: 89 },
+                { label: "AI & ML Systems", pct: 92 },
+                { label: "Cloud Infrastructure", pct: 89 },
               ].map((bar) => (
                 <div key={bar.label}>
                   <div className="flex justify-between text-xs text-[#F5F3EE]">
                     <span>{bar.label}</span>
-                    <span className="tabular-nums text-[#C6B99F]">
+                    <span className="font-mono tabular-nums text-[#C6B99F]">
                       {bar.pct}%
                     </span>
                   </div>
@@ -571,15 +629,38 @@ export function AuthView({
                 </div>
               ))}
             </div>
-          </div>
+          </InteractiveCard>
 
-          <div className="space-y-2">
-            <h2 className="font-display text-2xl font-semibold text-[#F5F3EE]">
-              Your Skills. Your Digital Twin. Your Future.
+          <div className="space-y-2.5">
+            <ShinyText
+              text="EVIDENCE-BACKED PROFESSIONAL IDENTITY"
+              color="#C6B99F"
+              shineColor="#F5F3EE"
+              speed={5}
+              trigger="loop"
+              delay={2.5}
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.12em]"
+            />
+            <h2 className="type-h1 text-[#F5F3EE]">
+              <BlurText
+                as="span"
+                text="Your Skills."
+                delay={30}
+                animateBy="words"
+                direction="top"
+                trigger="load"
+                className="inline-flex font-display"
+              />{" "}
+              Your{" "}
+              <EditorialText tone="champagne" className="inline-block">
+                Digital Twin.
+              </EditorialText>{" "}
+              Your Future.
             </h2>
-            <p className="text-sm leading-relaxed text-[#999999]">
-              Capture, synthesize, and prove your technical capabilities through
-              an evidence-backed Capabl Digital Twin.
+            <p className="type-body-sm leading-relaxed text-[#999999]">
+              Collect, verify, and share what you can actually build with a
+              proof-backed CAPABL Digital Twin—secured with TOTP 2FA and explicit
+              GitHub privacy consent controls.
             </p>
           </div>
         </div>

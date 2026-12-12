@@ -36,7 +36,7 @@ Validate configuration before startup via `validateEnvironment()` / `assertProdu
   npx prisma migrate deploy
   npx prisma migrate status
   ```
-- [ ] Verify Phase 7 hardening migrations applied: `20261205115043_add_rate_limit_buckets` (`RateLimitBucket`), `20261205115559_add_auth_hardening` (`PasswordResetToken`, 2FA & `passwordUpdatedAt` fields).
+- [ ] Verify Phase 7–10 migrations applied: `20261205115043_add_rate_limit_buckets`, `20261205115559_add_auth_hardening`, `20261205161000_add_individual_judge_workspace`, `20261206064434_add_phase10_ai_metadata`, `20261206065029_add_phase10_github_intelligence`, `20261206065437_add_phase10_interview_fields`, `20261206065745_add_phase10_arena_codeforces`, `20261206070139_add_phase10_workplace_simulations`, `20261206071214_add_phase10_background_jobs`.
 - [ ] Pre-release backup & restore verification procedure:
   ```bash
   # Backup prior to deploy

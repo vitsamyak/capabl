@@ -1,15 +1,24 @@
-# Hardened Reference Ephemeral Container Sandbox
+# Hardened Multi-Language Ephemeral Container Sandbox
+FROM node:22-bookworm-slim AS base
 
-FROM node:22-alpine AS base
-
-RUN apk add --no-cache python3 go \
-  && addgroup -S sandbox -g 10001 \
-  && adduser -S -G sandbox -u 10001 -H -s /sbin/nologin sandbox
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    openjdk-21-jdk-headless \
+    python3 \
+    golang-go \
+    rustc \
+    time \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm install -g typescript@5 \
+  && npm cache clean --force \
+  && groupadd -g 10001 sandbox \
+  && useradd -u 10001 -g 10001 -M -s /usr/sbin/nologin sandbox
 
 WORKDIR /app
 COPY server.mjs /app/server.mjs
 
-# Ensure code runs strictly unprivileged without shell/package write capability
+# Ensure code runs strictly unprivileged without package-write capability
 RUN chown -R 10001:10001 /app
 USER 10001:10001
 

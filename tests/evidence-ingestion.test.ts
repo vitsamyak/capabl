@@ -27,10 +27,17 @@ vi.mock("@/lib/db", () => ({
       deleteMany: (...args: unknown[]) => mockAccountDeleteMany(...args),
     },
     evidenceArtifact: {
+      findMany: vi.fn().mockResolvedValue([]),
       deleteMany: (...args: unknown[]) => mockArtifactDeleteMany(...args),
       create: (...args: unknown[]) => mockArtifactCreate(...args),
     },
     user: {
+      findUnique: vi.fn().mockResolvedValue({
+        isDemo: false,
+        targetRole: "Senior Full-Stack Engineer",
+        githubSyncEtag: null,
+        githubPrivateCodeConsent: false,
+      }),
       update: (...args: unknown[]) => mockUserUpdate(...args),
     },
     $transaction: (...args: unknown[]) => mockTransaction(...args),
@@ -38,7 +45,21 @@ vi.mock("@/lib/db", () => ({
 }));
 
 vi.mock("@/lib/github/sync", () => ({
+  GitHubRateLimitError: class GitHubRateLimitError extends Error {},
   syncGitHubRepositories: (...args: unknown[]) => mockSyncRepos(...args),
+  resolveGitHubLoginFromToken: vi.fn().mockResolvedValue("octocat"),
+}));
+
+vi.mock("@/lib/github/analyze", () => ({
+  analyzeGitHubRepositories: vi.fn().mockResolvedValue({
+    ok: false,
+    aiStatus: "unavailable",
+    provider: "none",
+    model: null,
+    message: "AI unavailable",
+    repositories: [],
+    skillEvidence: [],
+  }),
 }));
 
 describe("resume magic-byte & size validation", () => {
@@ -133,18 +154,31 @@ describe("/api/integrations/github route", () => {
       access_token: "gho_secret_token_never_expose",
     });
     mockSyncRepos.mockResolvedValueOnce({
-      githubUsername: "samyak-dev",
+      username: "samyak-dev",
+      notModified: false,
+      etag: 'W/"1"',
+      unchangedCount: 0,
+      rateLimitRemaining: 4990,
       repos: [
         {
+          repoId: 101,
           name: "capabl-core",
           fullName: "samyak-dev/capabl-core",
           description: "Digital twin engine",
-          language: "TypeScript",
+          primaryLanguage: "TypeScript",
+          languagesBreakdown: { TypeScript: 42000 },
           stars: 42,
-          forks: 4,
+          isPrivate: false,
           htmlUrl: "https://github.com/samyak-dev/capabl-core",
           topics: ["nextjs", "prisma"],
-          updatedAt: "2026-12-01T00:00:00Z",
+          pushedAt: "2026-12-01T00:00:00Z",
+          latestCommitSha: "sha1",
+          commitDates: { oldest: "2026-11-01T00:00:00Z", newest: "2026-12-01T00:00:00Z" },
+          commitFocusSamples: ["Add digital twin scoring"],
+          readmeExcerpt: "# Capabl",
+          manifests: [],
+          codeExcerpts: [],
+          skippedPrivateCode: false,
         },
       ],
     });
@@ -194,7 +228,10 @@ describe("/api/integrations/github route", () => {
     expect(mockUserUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "user_1" },
-        data: { githubUsername: null, githubConnectedAt: null },
+        data: expect.objectContaining({
+          githubUsername: null,
+          githubConnectedAt: null,
+        }),
       })
     );
   });

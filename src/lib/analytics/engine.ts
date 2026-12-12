@@ -1,7 +1,9 @@
+import "server-only";
 import { db } from "@/lib/db";
 import {
   CANONICAL_DOMAINS,
   computeDomainMetrics,
+  deriveRecommendedActions,
   type CanonicalDomain,
   type GrowthPoint,
   type TwinSkillInput,
@@ -10,10 +12,10 @@ import {
 export interface AssessmentModeMetric {
   id: "coding" | "workplace" | "interview" | "evidence";
   label: string;
-  weightPercent: number;
   runs: number;
   averageScore: number;
   hasData: boolean;
+  formulaNote: string;
   statusLabel: string;
   href: string;
 }
@@ -22,10 +24,8 @@ export interface DomainBenchmarkPoint {
   domain: CanonicalDomain;
   shortLabel: string;
   userScore: number;
-  p75Benchmark: number;
-  gap: number;
+  targetGoal: number;
   skillCount: number;
-  verifiedCount: number;
 }
 
 export interface AnalyticsSkillEntry {
@@ -40,11 +40,10 @@ export interface AnalyticsSkillEntry {
 
 export interface AnalyticsHistoryRow {
   id: string;
+  modality: "Coding" | "Workplace" | "AI Interview" | "Evidence" | "Roadmap";
   title: string;
-  modality: "Coding Arena" | "Workplace Task" | "AI Interview" | "Evidence";
-  status: string;
   scoreLabel: string;
-  scoreValue: number | null;
+  status: string;
   createdAt: string;
   href: string;
 }
@@ -57,8 +56,12 @@ export interface AnalyticsRecommendation {
   href: string;
 }
 
+export interface MethodologyNote {
+  metric: string;
+  formula: string;
+}
+
 export interface CareerAnalyticsSnapshot {
-  generatedAt: string;
   user: {
     id: string;
     name: string;
@@ -67,12 +70,15 @@ export interface CareerAnalyticsSnapshot {
   summary: {
     overallScore: number;
     readinessScore: number;
+    strongestDomain: string | null;
+    weakestDomain: string | null;
     totalCompletedAssessments: number;
     verifiedSkillsCount: number;
     totalSkillsCount: number;
-    strongestDomain: string | null;
-    weakestDomain: string | null;
+    completedRoadmapTasks: number;
+    totalRoadmapTasks: number;
   };
+  methodologyNotes: MethodologyNote[];
   weeklyGrowth: GrowthPoint[];
   monthlyGrowth: GrowthPoint[];
   assessmentModes: AssessmentModeMetric[];
@@ -84,107 +90,50 @@ export interface CareerAnalyticsSnapshot {
   recommendations: AnalyticsRecommendation[];
 }
 
-function clampScore(value: number): number {
-  return Math.max(0, Math.min(100, Math.round(value)));
-}
-
-function getRoleP75Baseline(targetRole: string, domain: CanonicalDomain): number {
-  const lower = targetRole.toLowerCase();
-  const isStaff = /\b(staff|principal|architect|lead)\b/.test(lower);
-  const isJunior = /\b(junior|entry|intern|associate)\b/.test(lower);
-  const offset = isStaff ? 6 : isJunior ? -8 : 0;
-
-  const baseByDomain: Record<CanonicalDomain, number> = {
-    Frontend: 78,
-    Backend: 82,
-    Systems: 80,
-    "Cloud & DevOps": 76,
-    "AI & Data": 74,
-    Architecture: 80,
-  };
-
-  return clampScore(baseByDomain[domain] + offset);
-}
-
 export function buildTrajectorySeries(
-  events: Array<{ createdAt: string; scoreDelta: number | null }>,
+  events: Array<{
+    kind: string;
+    scoreDelta: number | null;
+    createdAt: Date | string;
+  }>,
   currentScore: number,
   granularity: "weekly" | "monthly"
 ): GrowthPoint[] {
-  if (events.length === 0) {
-    return [{ label: "Current", score: clampScore(currentScore), delta: 0 }];
+  if (events.length < 2) {
+    return [];
   }
 
   const ordered = [...events].sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
   );
 
-  const buckets = new Map<
-    string,
-    { label: string; deltaSum: number; sortMs: number }
-  >();
+  // Back-calculate chronologically from actual persisted scoreDelta values (preserving negative deltas!).
+  const totalDelta = ordered.reduce((sum, evt) => sum + (evt.scoreDelta ?? 0), 0);
+  let running = Math.max(0, Math.min(100, currentScore - totalDelta));
 
-  for (const evt of ordered) {
+  const points: GrowthPoint[] = ordered.map((evt) => {
+    const delta = evt.scoreDelta ?? 0;
+    running = Math.max(0, Math.min(100, running + delta));
     const dt = new Date(evt.createdAt);
-    let key: string;
-    let label: string;
-
-    if (granularity === "monthly") {
-      key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
-      label = dt.toLocaleDateString("en-US", {
-        month: "short",
-        year: "2-digit",
-        timeZone: "UTC",
-      });
-    } else {
-      // Bucket by UTC day/week window cleanly
-      const dayOfWeek = dt.getUTCDay();
-      const weekStart = new Date(dt);
-      weekStart.setUTCDate(dt.getUTCDate() - dayOfWeek);
-      key = weekStart.toISOString().slice(0, 10);
-      label = weekStart.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      });
-    }
-
-    const existing = buckets.get(key);
-    const delta = typeof evt.scoreDelta === "number" ? evt.scoreDelta : 0;
-    if (existing) {
-      existing.deltaSum += delta;
-    } else {
-      buckets.set(key, {
-        label,
-        deltaSum: delta,
-        sortMs: dt.getTime(),
-      });
-    }
-  }
-
-  const seriesBuckets = Array.from(buckets.values())
-    .sort((a, b) => a.sortMs - b.sortMs)
-    .slice(-8);
-
-  const totalPositiveDelta = seriesBuckets.reduce(
-    (sum, item) => sum + (item.deltaSum > 0 ? item.deltaSum : 0),
-    0
-  );
-  let running = Math.max(0, clampScore(currentScore - totalPositiveDelta));
-
-  return seriesBuckets.map((bucket, idx) => {
-    const roundedDelta = Math.round(bucket.deltaSum);
-    if (idx === seriesBuckets.length - 1) {
-      running = clampScore(currentScore);
-    } else {
-      running = clampScore(running + (roundedDelta > 0 ? roundedDelta : 0));
-    }
+    const label =
+      granularity === "monthly"
+        ? dt.toLocaleDateString("en-US", { month: "short", year: "2-digit" })
+        : dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     return {
-      label: bucket.label,
+      label,
       score: running,
-      delta: roundedDelta,
+      delta,
     };
   });
+
+  if (points.length > 0) {
+    points[points.length - 1] = {
+      ...points[points.length - 1],
+      score: Math.max(0, Math.min(100, currentScore)),
+    };
+  }
+
+  return points.slice(-12);
 }
 
 export async function buildCareerAnalytics(
@@ -197,6 +146,7 @@ export async function buildCareerAnalytics(
       name: true,
       targetRole: true,
       digitalTwins: {
+        where: { status: "active" },
         orderBy: { updatedAt: "desc" },
         take: 1,
         select: {
@@ -233,7 +183,7 @@ export async function buildCareerAnalytics(
       },
       submissions: {
         orderBy: { createdAt: "desc" },
-        take: 40,
+        take: 30,
         select: {
           id: true,
           language: true,
@@ -249,7 +199,7 @@ export async function buildCareerAnalytics(
       },
       interviewSessions: {
         orderBy: { createdAt: "desc" },
-        take: 25,
+        take: 20,
         select: {
           id: true,
           category: true,
@@ -261,7 +211,7 @@ export async function buildCareerAnalytics(
       },
       evidenceArtifacts: {
         orderBy: { createdAt: "desc" },
-        take: 40,
+        take: 20,
         select: {
           id: true,
           type: true,
@@ -271,15 +221,29 @@ export async function buildCareerAnalytics(
         },
       },
       activityEvents: {
-        orderBy: { createdAt: "asc" },
-        take: 80,
+        orderBy: { createdAt: "desc" },
+        take: 24,
         select: {
           id: true,
           kind: true,
           title: true,
-          description: true,
           scoreDelta: true,
           createdAt: true,
+        },
+      },
+      roadmaps: {
+        orderBy: { updatedAt: "desc" },
+        take: 1,
+        select: {
+          milestones: {
+            select: {
+              id: true,
+              title: true,
+              tasks: {
+                select: { id: true, completed: true },
+              },
+            },
+          },
         },
       },
     },
@@ -287,39 +251,40 @@ export async function buildCareerAnalytics(
 
   if (!user) return null;
 
+  const dsaProblemSubs =
+    typeof db.problemSubmission?.findMany === "function"
+      ? await db.problemSubmission.findMany({
+          where: { userId },
+          orderBy: { createdAt: "desc" },
+          take: 30,
+          select: {
+            id: true,
+            language: true,
+            passedCount: true,
+            totalCount: true,
+            passRate: true,
+            codeQualityScore: true,
+            status: true,
+            createdAt: true,
+            problem: { select: { title: true, difficulty: true, slug: true } },
+          },
+        })
+      : [];
+
   const targetRole = user.targetRole || "Senior Full-Stack Engineer";
-  const activeTwin = user.digitalTwins[0];
-  const overallScore = activeTwin?.overallScore ?? 0;
-  const readinessScore = activeTwin?.readinessScore ?? 0;
+  const activeTwin = user.digitalTwins[0] ?? null;
 
-  const mappedSkills: TwinSkillInput[] = (activeTwin?.skills ?? []).map(
-    (ts) => ({
-      id: ts.id,
-      name: ts.skill.name,
-      slug: ts.skill.slug,
-      domain: ts.skill.domain,
-      score: ts.score,
-      targetBenchmark: ts.targetBenchmark,
-      verificationStatus: ts.verificationStatus,
-      confidence: ts.confidence,
-      artifacts: ts.evidenceLinks.map((l) => l.artifact),
-    })
-  );
-
-  const computedDomains = computeDomainMetrics(mappedSkills);
-  const domainBenchmarks: DomainBenchmarkPoint[] = computedDomains.map((d) => {
-    const p75 =
-      d.skillCount > 0 ? d.benchmark : getRoleP75Baseline(targetRole, d.domain);
-    return {
-      domain: d.domain,
-      shortLabel: d.shortLabel,
-      userScore: d.score,
-      p75Benchmark: p75,
-      gap: d.score - p75,
-      skillCount: d.skillCount,
-      verifiedCount: d.verifiedCount,
-    };
-  });
+  const twinSkills: TwinSkillInput[] = (activeTwin?.skills ?? []).map((ts) => ({
+    id: ts.id,
+    name: ts.skill.name,
+    slug: ts.skill.slug,
+    domain: ts.skill.domain,
+    score: ts.score,
+    targetBenchmark: ts.targetBenchmark,
+    verificationStatus: ts.verificationStatus,
+    confidence: ts.confidence,
+    artifacts: ts.evidenceLinks.map((l) => l.artifact),
+  }));
 
   const codingSubs = user.submissions.filter(
     (s) => s.challenge.kind === "coding"
@@ -330,243 +295,243 @@ export async function buildCareerAnalytics(
   const completedInterviews = user.interviewSessions.filter(
     (i) => i.status === "completed" && typeof i.overallScore === "number"
   );
-  const evidenceCount = user.evidenceArtifacts.length;
-  const verifiedEvidenceCount = user.evidenceArtifacts.filter(
-    (a) => a.verified
-  ).length;
 
-  const codingAvg = codingSubs.length
-    ? clampScore(
-        codingSubs.reduce(
-          (sum, s) =>
-            sum +
-            (typeof s.codeQualityScore === "number"
-              ? s.codeQualityScore
-              : s.totalCount > 0
-                ? (s.passedCount / s.totalCount) * 100
-                : 0),
-          0
-        ) / codingSubs.length
+  // Average Coding Arena score across legacy challenges and DSA ProblemSubmissions (real test ratios/AI scores).
+  const combinedCodingRuns = [
+    ...codingSubs.map((sub) =>
+      sub.codeQualityScore ??
+      (sub.totalCount > 0 ? Math.round((sub.passedCount / sub.totalCount) * 100) : 0)
+    ),
+    ...dsaProblemSubs.map((sub) =>
+      sub.codeQualityScore ?? Math.round(sub.passRate * 100)
+    ),
+  ];
+  const codingAvg = combinedCodingRuns.length
+    ? Math.round(
+        combinedCodingRuns.reduce((sum, score) => sum + score, 0) /
+          combinedCodingRuns.length
       )
     : 0;
 
-  const workplaceAvg = workplaceSubs.length
-    ? clampScore(
-        workplaceSubs.reduce(
-          (sum, s) => sum + (s.codeQualityScore ?? 0),
-          0
-        ) / workplaceSubs.length
+  const scoredWorkplace = workplaceSubs.filter(
+    (s) => typeof s.codeQualityScore === "number"
+  );
+  const workplaceAvg = scoredWorkplace.length
+    ? Math.round(
+        scoredWorkplace.reduce((sum, s) => sum + (s.codeQualityScore ?? 0), 0) /
+          scoredWorkplace.length
       )
     : 0;
 
   const interviewAvg = completedInterviews.length
-    ? clampScore(
-        completedInterviews.reduce(
-          (sum, i) => sum + (i.overallScore ?? 0),
-          0
-        ) / completedInterviews.length
+    ? Math.round(
+        completedInterviews.reduce((sum, s) => sum + (s.overallScore ?? 0), 0) /
+          completedInterviews.length
       )
     : 0;
 
-  const evidenceScore =
-    evidenceCount > 0
-      ? clampScore((verifiedEvidenceCount / evidenceCount) * 40 + 55)
+  // Evidence verification ratio: real fraction of uploaded items linked/verified (0-100, zero 55+ floor!).
+  const verifiedOrAiBackedCount = user.evidenceArtifacts.filter(
+    (a) => a.verified
+  ).length;
+  const linkedEvidenceSkillCount = twinSkills.filter(
+    (s) => s.artifacts.length > 0
+  ).length;
+  const evidenceAvg =
+    user.evidenceArtifacts.length > 0
+      ? Math.round(
+          (Math.max(verifiedOrAiBackedCount, Math.min(user.evidenceArtifacts.length, linkedEvidenceSkillCount)) /
+            user.evidenceArtifacts.length) *
+            100
+        )
       : 0;
+
+  const roadmapMilestones = user.roadmaps?.[0]?.milestones ?? [];
+  const totalRoadmapTasks = roadmapMilestones.reduce(
+    (sum, m) => sum + m.tasks.length,
+    0
+  );
+  const completedRoadmapTasks = roadmapMilestones.reduce(
+    (sum, m) => sum + m.tasks.filter((t) => t.completed).length,
+    0
+  );
 
   const assessmentModes: AssessmentModeMetric[] = [
     {
       id: "coding",
-      label: "Coding Arena",
-      weightPercent: 35,
-      runs: codingSubs.length,
+      label: "Coding Challenges",
+      runs: combinedCodingRuns.length,
       averageScore: codingAvg,
-      hasData: codingSubs.length > 0,
+      hasData: combinedCodingRuns.length > 0,
+      formulaNote: "Average of test pass rates and AI code-quality reviews.",
       statusLabel:
-        codingSubs.length > 0
-          ? `${codingSubs.length} benchmark${codingSubs.length === 1 ? "" : "s"}`
-          : "No runs yet",
+        combinedCodingRuns.length > 0
+          ? `${combinedCodingRuns.length} submission(s)`
+          : "No coding submissions yet",
       href: "/arena",
     },
     {
       id: "workplace",
-      label: "Workplace Tasks",
-      weightPercent: 25,
+      label: "Work Scenarios",
       runs: workplaceSubs.length,
       averageScore: workplaceAvg,
-      hasData: workplaceSubs.length > 0,
+      hasData: scoredWorkplace.length > 0,
+      formulaNote: "Average score across graded engineering scenario rubrics.",
       statusLabel:
         workplaceSubs.length > 0
-          ? `${workplaceSubs.length} simulation${workplaceSubs.length === 1 ? "" : "s"}`
-          : "No runs yet",
+          ? `${workplaceSubs.length} scenario(s)`
+          : "No scenarios completed yet",
       href: "/assessments",
     },
     {
       id: "interview",
-      label: "AI Interview",
-      weightPercent: 25,
+      label: "AI Interviews",
       runs: completedInterviews.length,
       averageScore: interviewAvg,
       hasData: completedInterviews.length > 0,
+      formulaNote: "Average overall rating across finished mock interviews.",
       statusLabel:
         completedInterviews.length > 0
-          ? `${completedInterviews.length} graded session${completedInterviews.length === 1 ? "" : "s"}`
-          : "No sessions yet",
+          ? `${completedInterviews.length} finished`
+          : "No interviews completed yet",
       href: "/interview",
     },
     {
       id: "evidence",
-      label: "Evidence Audits",
-      weightPercent: 15,
-      runs: evidenceCount,
-      averageScore: evidenceScore,
-      hasData: evidenceCount > 0,
+      label: "Verified Work Files",
+      runs: user.evidenceArtifacts.length,
+      averageScore: evidenceAvg,
+      hasData: user.evidenceArtifacts.length > 0,
+      formulaNote: "Share of your uploaded resumes, repos, or projects verified by skills or checks.",
       statusLabel:
-        evidenceCount > 0
-          ? `${verifiedEvidenceCount}/${evidenceCount} verified`
-          : "No artifacts yet",
+        user.evidenceArtifacts.length > 0
+          ? `${user.evidenceArtifacts.length} file(s)/repo(s)`
+          : "No work uploaded yet",
       href: "/onboarding",
     },
   ];
 
-  const skillCompetencies: AnalyticsSkillEntry[] = mappedSkills
-    .map((s) => ({
-      id: s.id,
-      name: s.name,
-      domain: s.domain,
-      score: s.score,
-      targetBenchmark: s.targetBenchmark,
-      gap: s.score - s.targetBenchmark,
-      verificationStatus: s.verificationStatus,
-    }))
-    .sort((a, b) => b.score - a.score);
+  const domainMetrics = computeDomainMetrics(twinSkills);
+  const domainBenchmarks: DomainBenchmarkPoint[] = CANONICAL_DOMAINS.map(
+    (domain) => {
+      const m = domainMetrics.find((d) => d.domain === domain);
+      return {
+        domain,
+        shortLabel: m?.shortLabel ?? domain,
+        userScore: m?.score ?? 0,
+        targetGoal: m?.benchmark ?? 80,
+        skillCount: m?.skillCount ?? 0,
+      };
+    }
+  );
+
+  const skillCompetencies: AnalyticsSkillEntry[] = twinSkills.map((ts) => ({
+    id: ts.id,
+    name: ts.name,
+    domain: ts.domain,
+    score: ts.score,
+    targetBenchmark: ts.targetBenchmark,
+    gap: Math.max(0, ts.targetBenchmark - ts.score),
+    verificationStatus: ts.verificationStatus,
+  }));
 
   const coreStrengths = skillCompetencies
     .filter((s) => s.score >= 60)
-    .slice(0, 4);
-
-  const growthAreas = [...skillCompetencies]
+    .slice(0, 6);
+  const growthAreas = skillCompetencies
     .filter((s) => s.score < s.targetBenchmark)
-    .sort((a, b) => a.gap - b.gap)
-    .slice(0, 4);
+    .sort((a, b) => b.gap - a.gap)
+    .slice(0, 6);
+
+  const populatedDomains = domainMetrics.filter((d) => d.skillCount > 0);
+  const strongestDomain =
+    populatedDomains.length > 0
+      ? [...populatedDomains].sort((a, b) => b.score - a.score)[0]?.domain ?? null
+      : null;
+  const weakestDomain =
+    populatedDomains.length > 0
+      ? [...populatedDomains].sort((a, b) => a.score - b.score)[0]?.domain ?? null
+      : null;
 
   const historicalLog: AnalyticsHistoryRow[] = [
-    ...user.submissions.map((sub) => {
-      const scoreValue =
+    ...user.submissions.map((sub) => ({
+      id: sub.id,
+      modality: (sub.challenge.kind === "coding"
+        ? "Coding"
+        : "Workplace") as AnalyticsHistoryRow["modality"],
+      title: sub.challenge.title,
+      scoreLabel:
         typeof sub.codeQualityScore === "number"
-          ? sub.codeQualityScore
-          : sub.totalCount > 0
-            ? clampScore((sub.passedCount / sub.totalCount) * 100)
-            : null;
-      const isWorkplace = sub.challenge.kind === "workplace";
-      return {
-        id: sub.id,
-        title: sub.challenge.title,
-        modality: isWorkplace
-          ? ("Workplace Task" as const)
-          : ("Coding Arena" as const),
-        status: sub.status === "passed" ? "Passed" : "Reviewed",
-        scoreLabel: scoreValue !== null ? `${scoreValue}/100` : "Recorded",
-        scoreValue,
-        createdAt: sub.createdAt.toISOString(),
-        href: isWorkplace ? "/assessments" : "/arena",
-      };
-    }),
+          ? `${sub.codeQualityScore}/100`
+          : `${sub.passedCount}/${sub.totalCount} tests`,
+      status: sub.status === "passed" ? "Passed" : "Submitted",
+      createdAt: sub.createdAt.toISOString(),
+      href: sub.challenge.kind === "coding" ? "/arena" : "/assessments",
+    })),
+    ...dsaProblemSubs.map((sub) => ({
+      id: sub.id,
+      modality: "Coding" as const,
+      title: `${sub.problem.title} (${sub.problem.difficulty})`,
+      scoreLabel:
+        typeof sub.codeQualityScore === "number"
+          ? `${sub.codeQualityScore}/100`
+          : `${sub.passedCount}/${sub.totalCount} tests`,
+      status: sub.status === "passed" ? "Passed" : "Submitted",
+      createdAt: sub.createdAt.toISOString(),
+      href: `/arena?problem=${sub.problem.slug}`,
+    })),
     ...user.interviewSessions.map((intv) => ({
       id: intv.id,
-      title: `${intv.category} (${intv.difficulty})`,
       modality: "AI Interview" as const,
-      status: intv.status === "completed" ? "Graded" : "In Progress",
+      title: `${intv.category} (${intv.difficulty})`,
       scoreLabel:
         typeof intv.overallScore === "number"
           ? `${intv.overallScore}/100`
-          : "Pending",
-      scoreValue: intv.overallScore,
+          : "In Progress",
+      status: intv.status === "completed" ? "Graded" : "Active",
       createdAt: intv.createdAt.toISOString(),
       href: "/interview",
     })),
-    ...user.evidenceArtifacts.slice(0, 10).map((art) => ({
+    ...user.evidenceArtifacts.map((art) => ({
       id: art.id,
-      title: art.title,
       modality: "Evidence" as const,
-      status: art.verified ? "Verified" : "Ingested",
-      scoreLabel: art.type.replace("_", " "),
-      scoreValue: null,
+      title: art.title,
+      scoreLabel: art.verified ? "Verified" : "Attached",
+      status: art.type.replace(/_/g, " "),
       createdAt: art.createdAt.toISOString(),
       href: "/twin",
     })),
   ]
     .sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     )
-    .slice(0, 15);
+    .slice(0, 24);
 
-  const recommendations: AnalyticsRecommendation[] = [];
-  if (codingSubs.length === 0) {
-    recommendations.push({
-      id: "rec-coding",
-      title: "Establish Sandboxed Coding Baseline",
-      rationale:
-        "Complete a Coding Arena challenge to contribute 35% weighted verified performance telemetry.",
-      impactLabel: "+35% Mode Weight",
-      href: "/arena",
-    });
-  }
-  if (workplaceSubs.length === 0) {
-    recommendations.push({
-      id: "rec-workplace",
-      title: "Complete a Workplace Incident Simulation",
-      rationale:
-        "Document architecture diagnosis and rollout trade-offs under production incident constraints.",
-      impactLabel: "+25% Mode Weight",
-      href: "/assessments",
-    });
-  }
-  if (completedInterviews.length === 0) {
-    recommendations.push({
-      id: "rec-interview",
-      title: "Run an Adaptive AI Technical Interview",
-      rationale:
-        "Complete a multi-turn Aria session to calibrate Technical Accuracy and Communication scores.",
-      impactLabel: "+25% Mode Weight",
-      href: "/interview",
-    });
-  }
-  if (growthAreas[0]) {
-    recommendations.push({
-      id: `rec-gap-${growthAreas[0].id}`,
-      title: `Close ${growthAreas[0].name} Benchmark Gap`,
-      rationale: `Currently ${growthAreas[0].score}/100 vs ${growthAreas[0].targetBenchmark}/100 target for ${targetRole}.`,
-      impactLabel: `${growthAreas[0].gap} pts vs P75`,
-      href: "/assessments",
-    });
-  }
-  if (recommendations.length === 0) {
-    recommendations.push({
-      id: "rec-roadmap",
-      title: "Advance Target Role Milestones",
-      rationale: `All assessment modalities have telemetry recorded; review your Digital Twin & Learning Roadmap to sustain P75+ readiness.`,
-      impactLabel: `${readinessScore}% Readiness`,
-      href: "/twin",
-    });
-  }
+  const twinActions = deriveRecommendedActions({
+    onboardingCompleted: twinSkills.length > 0,
+    artifactsCount: user.evidenceArtifacts.length,
+    skills: twinSkills,
+    submissionsCount: user.submissions.length,
+    interviewsCount: user.interviewSessions.length,
+  });
 
-  const populatedDomains = domainBenchmarks.filter((d) => d.skillCount > 0);
-  const strongestDomain =
-    [...populatedDomains].sort((a, b) => b.userScore - a.userScore)[0]
-      ?.domain ?? null;
-  const weakestDomain =
-    [...populatedDomains].sort((a, b) => a.gap - b.gap)[0]?.domain ?? null;
-
-  const eventInputs = user.activityEvents.map((e) => ({
-    createdAt: e.createdAt.toISOString(),
-    scoreDelta: e.scoreDelta,
+  const recommendations: AnalyticsRecommendation[] = twinActions.map((act) => ({
+    id: act.id,
+    title: act.title,
+    rationale: act.meta,
+    impactLabel:
+      act.kind === "arena"
+        ? "Adds tested coding proof"
+        : act.kind === "interview"
+          ? "Tests spoken explanations"
+          : "Updates skill profile",
+    href: act.href,
   }));
 
-  // Ensure CANONICAL_DOMAINS import stays grounded
-  void CANONICAL_DOMAINS;
+  const overallScore = activeTwin?.overallScore ?? 0;
 
   return {
-    generatedAt: new Date().toISOString(),
     user: {
       id: user.id,
       name: user.name?.trim() || "Capabl Member",
@@ -574,24 +539,51 @@ export async function buildCareerAnalytics(
     },
     summary: {
       overallScore,
-      readinessScore,
-      totalCompletedAssessments:
-        codingSubs.length + workplaceSubs.length + completedInterviews.length,
-      verifiedSkillsCount: mappedSkills.filter(
-        (s) => s.verificationStatus === "Verified"
-      ).length,
-      totalSkillsCount: mappedSkills.length,
+      readinessScore: activeTwin?.readinessScore ?? 0,
       strongestDomain,
       weakestDomain,
+      totalCompletedAssessments:
+        codingSubs.length + workplaceSubs.length + completedInterviews.length,
+      verifiedSkillsCount: twinSkills.filter(
+        (s) => s.verificationStatus === "Verified"
+      ).length,
+      totalSkillsCount: twinSkills.length,
+      completedRoadmapTasks,
+      totalRoadmapTasks,
     },
-    weeklyGrowth: buildTrajectorySeries(eventInputs, overallScore, "weekly"),
-    monthlyGrowth: buildTrajectorySeries(eventInputs, overallScore, "monthly"),
+    methodologyNotes: [
+      {
+        metric: "Overall Skill Score (0–100)",
+        formula:
+          "Average of your tracked skill scores plus up to +4 points based on the share of tested skills.",
+      },
+      {
+        metric: "Job Readiness (%)",
+        formula:
+          "Overall Skill Score plus up to +12 proof points from uploaded work files, completed tests, and mock interviews.",
+      },
+      {
+        metric: "Progress Timeline",
+        formula:
+          "Plots actual score changes saved from your submissions, interviews, and milestones—no estimates are added when activity is empty.",
+      },
+    ],
+    weeklyGrowth: buildTrajectorySeries(
+      user.activityEvents,
+      overallScore,
+      "weekly"
+    ),
+    monthlyGrowth: buildTrajectorySeries(
+      user.activityEvents,
+      overallScore,
+      "monthly"
+    ),
     assessmentModes,
     domainBenchmarks,
     skillCompetencies,
     coreStrengths,
     growthAreas,
     historicalLog,
-    recommendations: recommendations.slice(0, 4),
+    recommendations,
   };
 }

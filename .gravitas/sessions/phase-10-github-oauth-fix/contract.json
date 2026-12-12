@@ -1,0 +1,35 @@
+{
+  "taskId": "phase-10-github-oauth-fix",
+  "title": "Fix GitHub OAuth Integration State, Username Healing, and Auto-Sync",
+  "phase": "Phase 10",
+  "status": "in_progress",
+  "createdAt": "2026-12-06T08:50:00Z",
+  "rootCauseSummary": [
+    "Auth.js v5 events.linkAccount receives a normalized user object without raw GitHub profile.login, causing User.githubUsername to remain null while Account row and githubConnectedAt are saved.",
+    "OnboardingWizard and SettingsView gated Connected UI state strictly on Boolean(githubUsername) instead of verifying GitHub Account connection / githubConnected state, causing linked accounts with null githubUsername to show 'No GitHub account linked'.",
+    "encryptedAdapter wrapped linkAccount without updateAccount or username resolution, /api/integrations/github lacked a GET handler, and Connect GitHub callbackUrl returned to /onboarding without ?step=6&github=connected or automatic repository sync."
+  ],
+  "allowed_write_scope": [
+    "src/lib/auth.ts",
+    "src/lib/github/sync.ts",
+    "src/lib/github/connection.ts",
+    "src/app/api/integrations/github/route.ts",
+    "src/app/(onboarding)/onboarding/page.tsx",
+    "src/components/onboarding/OnboardingWizard.tsx",
+    "src/app/(workspace)/settings/page.tsx",
+    "src/components/settings/SettingsView.tsx",
+    "tests/github-intelligence.test.ts",
+    ".gravitas/sessions/phase-10-github-oauth-fix/contract.json",
+    ".gravitas/sessions/phase-10-github-oauth-fix/verdict.json",
+    ".planning/phases/10-real-intelligence-plain-english/10-VERIFICATION.md",
+    ".planning/STATE.md"
+  ],
+  "acceptanceCriteria": [
+    "Preserve Credentials sign-in, Google OAuth, and Judge Demo (isDemo) isolation.",
+    "Resolve and persist GitHub login (githubUsername) and githubConnectedAt reliably during Auth.js linkAccount/signIn via GitHub /user API fallback when profile.login is unavailable, without logging or exposing tokens.",
+    "Encrypt refreshed GitHub OAuth tokens if updateAccount is called on the adapter.",
+    "Add authenticated GET /api/integrations/github that checks Account (provider: 'github'), self-heals missing githubUsername via encrypted token + GitHub API when valid, returns sanitized status & repo artifacts with zero secret leakage.",
+    "Return users from Connect GitHub OAuth to /onboarding?step=6&github=connected (and /settings?github=connected), preserve Step 6 view, render Connected state accurately even before username display heals, and auto-sync GitHub repositories on OAuth return.",
+    "Verify live against existing linked real GitHub OAuth account (without resetting/deleting tokens) plus automated unit/integration tests, tsc, lint, test, and build."
+  ]
+}

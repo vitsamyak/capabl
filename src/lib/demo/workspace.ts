@@ -162,6 +162,9 @@ export async function clearUserSandboxRecords(
   await tx.twinSkill.deleteMany({ where: { twin: { userId } } });
   await tx.digitalTwin.deleteMany({ where: { userId } });
   await tx.submission.deleteMany({ where: { userId } });
+  if (typeof tx.assessmentChallenge?.deleteMany === "function") {
+    await tx.assessmentChallenge.deleteMany({ where: { ownerUserId: userId } });
+  }
   await tx.interviewTurn.deleteMany({ where: { session: { userId } } });
   await tx.interviewSession.deleteMany({ where: { userId } });
   await tx.milestoneTask.deleteMany({
@@ -171,6 +174,18 @@ export async function clearUserSandboxRecords(
   await tx.careerRoadmap.deleteMany({ where: { userId } });
   await tx.twinActivityEvent.deleteMany({ where: { userId } });
   await tx.passwordResetToken.deleteMany({ where: { userId } });
+  if (typeof tx.backgroundJob?.deleteMany === "function") {
+    await tx.backgroundJob.deleteMany({ where: { userId } });
+  }
+  if (typeof tx.problemRecommendation?.deleteMany === "function") {
+    await tx.problemRecommendation.deleteMany({ where: { userId } });
+  }
+  if (typeof tx.problemSubmission?.deleteMany === "function") {
+    await tx.problemSubmission.deleteMany({ where: { userId } });
+  }
+  if (typeof tx.userProblemProgress?.deleteMany === "function") {
+    await tx.userProblemProgress.deleteMany({ where: { userId } });
+  }
 }
 
 /**

@@ -1,0 +1,20 @@
+{
+  "taskId": "phase-11-01",
+  "title": "Wave 1: DSA Question Bank Schema, 25-Topic Taxonomy & Migration",
+  "phase": "Phase 11",
+  "wave": 1,
+  "status": "planned",
+  "allowed_write_scope": [
+    "prisma/schema.prisma",
+    "prisma/migrations/**",
+    "src/lib/dsa/topics.ts",
+    "src/lib/demo/workspace.ts",
+    "tests/dsa-topics.test.ts",
+    ".gravitas/sessions/phase-11-01/**"
+  ],
+  "acceptanceCriteria": [
+    "Prisma models ProblemSource (licenseName, licenseUrl, redistributionAllowed, attributionText, termsCheckedAt), Problem (isRunnable, metadataOnly, licenseVerified, harnessType), ProblemTopic, UserProblemProgress, ProblemSubmission, ProblemRecommendation, and ProblemSyncJob validate and migrate cleanly.",
+    "All 25 required DSA topics (Arrays through Intervals) are normalized cleanly with multi-tag and Digital Twin domain mappings.",
+    "resetJudgeWorkspace safely cleans DSA progress, submissions, and recommendations without affecting unrelated users."
+  ]
+}

@@ -180,3 +180,49 @@ Plans:
 - [ ] 09-03: Document `JUDGE_DEMO_TTL_HOURS`, verify multi-browser isolation/empty journey/security/TOTP regressions + live Postgres E2E, and complete human visual check *(Automated & live Postgres E2E verified; awaiting human visual verification)*
 
 | 9. Individual Judge Sandbox System | 2/3 | Awaiting Human Check | - |
+
+### Phase 10: Real Intelligence & Plain English Transformation
+**Goal:** Evolve Capabl from prototype seeded baselines and deterministic heuristic fallbacks into a real AI-powered Digital Twin platform powered by live GitHub repository intelligence, structured resume review, interactive adaptive AI interviews, multi-language sandbox + Codeforces coding assessments, custom AI workplace simulations, formula-transparent analytics/roadmaps, background polling sync, and a complete product-wide Plain English rewrite without altering the approved visual design or Judge Demo workspace isolation.
+**Mode:** transformation (Planning Complete — Awaiting Human Approval)
+**Depends on:** Phase 9
+**Requirements**: [COPY-01, COPY-02, UX-01, AI-01, AI-02, AI-03, AI-04, GH-01, GH-02, GH-03, GH-04, INTV-03, INTV-04, INTV-05, ARENA-04, ARENA-05, ARENA-06, WORK-02, WORK-03, ANLY-02, ANLY-03, ROAD-03, ROAD-04, SYNC-02, SYNC-03]
+**Plans**: 9 plans
+
+Plans:
+- [x] 10-01: Wave 1 — Centralized Plain English copy dictionary, ServiceStatusAlert, product-wide UI copy rewrite (18 components/pages), and dead UI control fixes (`COPY-01`, `COPY-02`, `UX-01`)
+- [x] 10-02: Wave 2 — Unified Gemini AI Gateway (`GEMINI_MODEL`, honest `503` unavailable handling), AI structured Resume review-before-save, real AI Skill Extraction, and transparent Digital Twin formulas (`AI-01`..`04`)
+- [x] 10-03: Wave 3 — Rate-limited, paginated, ETag-cached GitHub Repository Intelligence Pipeline with bounded inspection, AI project summaries, cited skill evidence, and OAuth revocation (`GH-01`..`04`)
+- [x] 10-04: Wave 4 — Adaptive live Gemini AI Interview (6-category grading, persisted transcripts, Web Audio mic visualization + text fallback, countdown & zero-answer safety) (`INTV-03`..`05`)
+- [x] 10-05: Wave 5 — Real Coding Arena (Easy/Medium/Hard TS/JS/Python/Go harnesses, remote isolated sandbox execution, rate-limited Codeforces API catalog cache, `stdout`/`stderr` console, live AI code review) (`ARENA-04`..`06`)
+- [x] 10-06: Wave 6 — Real AI Workplace Simulations (7 core scenario categories + user-scoped AI custom scenario generator, persisted full weighted rubric breakdown) (`WORK-02`, `WORK-03`)
+- [x] 10-07: Wave 7 — Real Activity-Derived Analytics & Custom-Role Career Roadmap (formula documentation, true empty states, role-change wipe confirmation) (`ANLY-02`..`03`, `ROAD-03`..`04`)
+- [x] 10-08: Wave 8 — PostgreSQL `BackgroundJob` Queue, `/api/jobs` adaptive polling UX, TopBar notifications feed, and stale-Twin freshness indicators (`SYNC-02`, `SYNC-03`)
+- [ ] 10-09: Wave 9 — Complete cross-wave integration tests, Judge Sandbox isolation checks, external service smoke checks, Plain English lint sweep, and final regression checkpoint (`Phase 10 Verification`)
+
+| 10. Real Intelligence & Plain English Transformation | 8/9 | Awaiting Human Visual Approval (`10-09`) | 2026-12-06 |
+
+### Phase 11: Intelligent DSA Question Bank & Personalized Coding Recommendations
+**Goal:** Transform CAPABL's Coding Arena into a persistent, searchable LeetCode-style algorithmic practice platform backed by >= 1,000 genuinely runnable, license-verified Easy (>= 600) and Medium (>= 400) problems from legitimate open sources (strictly separating metadata-only records, verifying per-source redistribution rights before import, and excluding unclear/restricted/LeetCode content), production fail-closed remote sandbox execution (no local Node runner in production), evidence-aware personalized recommendations (`Resume` + consented `GitHub` technology familiarity + `Digital Twin` + `Coding History`), strict Digital Twin score gating (only verified passing assessments update proficiency), and Luxury Editorial Discovery + Workspace UI.
+**Mode:** capability-expansion (Conditionally Approved — Plans & Contracts Amended Awaiting Final Sign-Off)
+**Depends on:** Phase 10
+**Requirements**: [DSA-01, DSA-02, DSA-03, DSA-04, REC-01, REC-02, REC-03, REC-04, ARENA-07, ARENA-08, ARENA-09, PROG-01, PROG-02, VERIFY-11]
+**Plans**: 6 plans
+
+Plans:
+- [x] 11-01: Wave 1 — Database Schema Extension (`ProblemSource`, `Problem`, `ProblemTopic`, `UserProblemProgress`, `ProblemSubmission`, `ProblemRecommendation`, `ProblemSyncJob`), Canonical 25-Topic Taxonomy (`src/lib/dsa/topics.ts`), Judge Demo cleanup hooks, and Prisma Migration (`20261206091314_add_phase11_dsa_question_bank`)
+- [x] 11-02: Wave 2 — Legitimate Multi-Source Question Ingestion Engine (`1,420` runnable problems: `968` Easy, `452` Medium across `MBPP` `917`, `Codeforces TACO-verified` `456`, `Exercism` `47`, plus `40` metadata-only AtCoder items) + Sandbox `stdio` & `function` Harnesses & Fail-Closed Production Sandbox Guard
+- [x] 11-03: Wave 3 — Evidence-Aware Personalized Recommendation Engine (`src/lib/dsa/recommendations.ts`) + DSA Progress/Streak/Weakness Aggregator (`src/lib/dsa/progress.ts`) with GitHub consent & non-inflation guards, Easy-to-Medium progression, deterministic plain-English explainability, and cache/invalidation persistence
+- [x] 11-04: Wave 4 — Paginated Discovery, Topic, Problem Detail, Run/Submit, Progress/Streak, Recommendations & Resumable Sync API Routes (`/api/problems/*`) with hidden-test masking, 15s duplicate protection, fail-closed `503` sandbox checks, Twin/Analytics integration, and verified pass-only Twin skill gating
+- [x] 11-05: Wave 5 — Luxury Editorial Coding Arena Discovery Hub (`Recommended For You`, `All Problems`, `Topic Explorer`, `Daily Challenge`, `Recently Added`, `Random`, search/difficulty/status filters, progress strip) + Detailed Problem-Solving Workspace (preserving Monaco Editor, Focus Mode, resizable 3-pane layout, submission history, and related recommendations)
+- [x] 11-06: Wave 6 — Comprehensive Vitest Suites, Live PostgreSQL >= 1,000 Problem Integrity Audit, Real Sandbox Code Execution Verification, Production Build, Gravitas Verdicts (`11-VERIFICATION.md` recorded; Production Readiness honestly classified `BLOCKED` pending `SANDBOX_API_URL` infra deployment)
+
+| 11. Intelligent DSA Question Bank & Personalized Coding Recommendations | 6/6 | Codebase Verified (Local PASS) / Prod Sandbox BLOCKED on External Infra | [11-VERIFICATION.md](file:///Users/samyakvikasgedam/My%20Files/COLLEGE/Hackathon%20Dev/HackSparks/.planning/phases/CAPABL-11-intelligent-dsa-question-bank/11-VERIFICATION.md) |
+
+### Visual Redesign Milestone (Editorial Intelligence & Precision Developer Craft)
+- [x] **Redesign Phase 0: Complete Application & Design Audit** — Inventoried all 14 UI routes, 33 components, typography/WCAG AA contrast (`#707070` -> `#8E8C86`), Coding Arena statement formatting artifacts, ReactBits (`@react-bits`), Motion, and performance/accessibility (`.planning/design-audit/*`, Completed 2026-12-07).
+- [x] **Redesign Phase 1: Unified Design Foundation** — Centralized color/surface/typography tokens (`src/lib/design/tokens.ts`), `MotionProvider` (`reducedMotion="user"`), UI primitives (`Typography`, `SectionHeading`, `Card`, `InteractiveCard`, `Button`, `Badge`, `EmptyState`, `LoadingState`, `Dialog`, `Tooltip`), pure-CSS/SVG background system, standardized Lucide `1.6` + `simple-icons` `BrandIcon`, updated `DESIGN.md` & `DESIGN-TOKENS.md` (`PHASE-01-SUMMARY.md`, Completed 2026-12-07).
+- [x] **Redesign Phase 2: Public-Facing Experience (5 Pages)** — Redesigned Landing (`/`), Project Overview (`/about-project`), Authentication (`/auth` & `/auth/reset`), Onboarding (`/onboarding`), and Public Digital Twin (`/twin/[handle]`) while preserving Auth.js, APIs, DB schema, and privacy controls (`PHASE-02-SUMMARY.md`, Completed 2026-12-07 — Awaiting human visual approval).
+- [x] **Redesign Phase 3: Core Intelligence Dashboards & Charts** (`/dashboard`, `/twin`, `/analytics`, `/roadmap`, shared `src/components/charts/*` Recharts suite, `Sidebar`/`TopBar` shell polish, and `/analytics` real DSA telemetry — `PHASE-03-SUMMARY.md`, Completed 2026-12-07 — Awaiting human visual approval).
+- [x] **Redesign Phase 4: Interactive Practice & AI Suites** (`/arena` CodingArenaWorkspace IDE polish, `/assessments`, `/interview`, `/settings`, shared `WorkspaceInteractions` dialogs/badges, and responsive editor switchers — `PHASE-04-SUMMARY.md`, Completed 2026-12-07 — Awaiting human visual approval).
+- [x] **Redesign Phase 5: End-to-End Visual & Accessibility Sign-Off** (Audited all `14` routes & `32` API groups, resolved `54/54` `#707070` -> `#8E8C86` WCAG AA contrast gaps, added `AppShell` skip-link & global `:focus-visible` focus rings, verified `47/47` Vitest files / `220/220` tests & `56/56` routes build — `PHASE-05-SUMMARY.md`, Gravitas `PARTIAL` pending browser visual sign-off + external prod sandbox infra).
+- [x] **Coding Arena Multi-Language Upgrade (`arena-multilanguage`)** — Upgraded Coding Arena execution infrastructure, harnesses (`stdio`, `function`, `operations`), Judge0 + 8-language `docker/sandbox-runner/`, dynamic capability gating, and language-selector UI for C, C++, Java, Python, JavaScript, TypeScript, Go, and Rust (`VERIFICATION.md`, `DEPLOYMENT.md`, Gravitas `PARTIAL`: local C/C++/Java/Python/JS/TS + live remote HMAC server verified; Go/Rust/prod container deploy pending external infra).

@@ -1,0 +1,37 @@
+{
+  "task_id": "phase-10-04",
+  "mode": "feature",
+  "objective": "Build a genuinely adaptive multi-turn Gemini AI Interview ('Aria') evaluating Technical Knowledge, Problem-Solving, Communication, Clarity, Accuracy, and Improvements with persistent transcripts, Web Audio mic visualization + text fallback, strict zero-answer guard, and HTTP 503 unavailability handling.",
+  "acceptance_criteria": [
+    "Opening questions, follow-up probes, and final evaluations use live Gemini AI referencing prior candidate answers rather than canned templates or word-count heuristics",
+    "Persists clarityScore, accuracyScore, focusArea, and true provider on InterviewSession/InterviewTurn",
+    "Zero fabricated scores on 0-answer completion or Gemini outage (returns HTTP 503 keeping draft intact); real mic Web Audio visualizer & clean session switching"
+  ],
+  "non_goals": [
+    "Do not present AI scores as human interviewer feedback or official certifications"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    "src/lib/ai/interview-engine.ts",
+    "src/app/api/interview/",
+    "src/components/interview/",
+    "tests/interview-engine.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

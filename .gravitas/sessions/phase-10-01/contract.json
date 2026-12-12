@@ -1,0 +1,39 @@
+{
+  "task_id": "phase-10-01",
+  "mode": "feature",
+  "objective": "Create centralized Plain English copy system and ServiceStatusAlert, rewrite user-facing copy across all 18 UI components/pages without changing visual design, and fix dead/misleading UI controls (TopBar search/notifications, Sidebar fake 12% bar, Settings un-awaited password & domain URL, Landing interactive states).",
+  "acceptance_criteria": [
+    "src/lib/copy/plain-english.ts defines standardized plain-English labels, jargon replacements, and secret-free friendly error formatting",
+    "All 18 audited components render clear, non-technical English while preserving DESIGN.md layout/colors/typography",
+    "Zero banned internal/jargon substrings appear in src/components/",
+    "Dead/broken controls in TopBar, Sidebar, AuthView, reset/page.tsx, and SettingsView are functional with loading/empty/error states"
+  ],
+  "non_goals": [
+    "Do not redesign layout/palette, alter Prisma schema, remove Judge Demo workspaces, or modify AI/sandbox engines in Wave 1"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/copy/",
+    "src/components/",
+    "src/app/(auth)/",
+    "src/app/(marketing)/",
+    "src/app/twin/",
+    "tests/plain-english-copy.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

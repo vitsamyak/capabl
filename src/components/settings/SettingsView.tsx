@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { signIn } from "next-auth/react";
 import {
   Bell,
   Check,
   Copy,
+  Download,
   FileText,
-  GitBranch,
   KeyRound,
   Lock,
   Moon,
@@ -17,8 +20,20 @@ import {
   Upload,
   User as UserIcon,
 } from "lucide-react";
+import { BrandIcon } from "@/components/brand/BrandIcons";
+import BlurText from "@/components/BlurText";
+import { Badge } from "@/components/ui/Badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/Card";
+import { IntegrationSyncBanner } from "@/components/ui/IntegrationSyncBanner";
+import { InteractiveCard } from "@/components/ui/InteractiveCard";
+import { PageHeading } from "@/components/ui/Typography";
+import { ConfirmActionDialog } from "@/components/ui/WorkspaceInteractions";
+import { useIntegrationSync } from "@/hooks/useIntegrationSync";
+import { MOTION_SPRING } from "@/lib/motion/tokens";
+import { staggerContainer, staggerItem } from "@/lib/motion/variants";
+import { getSyncStateLabel, isSyncInProgress } from "@/lib/sync/lifecycle";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
 export interface SettingsUser {
   id: string;
@@ -34,7 +49,10 @@ export interface SettingsUser {
   notifyTwinUpdates: boolean;
   notifyRecruiters: boolean;
   accentColor: string;
+  githubConnected?: boolean;
+  githubNeedsReconnect?: boolean;
   githubUsername: string | null;
+  githubPrivateCodeConsent?: boolean;
   resumeFileName: string | null;
   isDemo?: boolean;
 }
@@ -50,25 +68,82 @@ const ACCENT_OPTIONS = [
 export function SettingsView({
   initialUser,
   githubOAuthEnabled = false,
+  githubJustConnected = false,
 }: {
   initialUser: SettingsUser;
   githubOAuthEnabled?: boolean;
+  githubJustConnected?: boolean;
 }) {
+  const router = useRouter();
   const resumeInputRef = useRef<HTMLInputElement | null>(null);
+  const lastResumeFileRef = useRef<File | null>(null);
+  const githubReturnHandledRef = useRef(false);
   const [filter, setFilter] = useState<CategoryFilter>("all");
+  const [githubConnected, setGithubConnected] = useState<boolean>(
+    Boolean(initialUser.githubConnected || initialUser.githubUsername)
+  );
   const [githubUsername, setGithubUsername] = useState<string | null>(
     initialUser.githubUsername
   );
+  const [githubPrivateCodeConsent, setGithubPrivateCodeConsent] = useState(
+    Boolean(initialUser.githubPrivateCodeConsent)
+  );
+  const [savingConsent, setSavingConsent] = useState(false);
   const [resumeFileName, setResumeFileName] = useState<string | null>(
     initialUser.resumeFileName
   );
-  const [syncingGithub, setSyncingGithub] = useState(false);
-  const [uploadingResume, setUploadingResume] = useState(false);
+  const [disconnectingGithub, setDisconnectingGithub] = useState(false);
+  const [confirmDisconnectOpen, setConfirmDisconnectOpen] = useState(false);
+
+  const { records: syncRecords, runSync } = useIntegrationSync({
+    platforms: ["github", "resume"],
+    initialSeeds: {
+      github:
+        initialUser.githubConnected || initialUser.githubUsername
+          ? {
+              lastSyncedSummary: initialUser.githubUsername
+                ? `Connected to @${initialUser.githubUsername}`
+                : "GitHub account connected",
+            }
+          : undefined,
+      resume: initialUser.resumeFileName
+        ? {
+            lastSyncedSummary: `Resume on file: ${initialUser.resumeFileName}`,
+          }
+        : undefined,
+    },
+    onResumedJobComplete: async (platform) => {
+      if (platform === "github") {
+        const res = await fetch("/api/integrations/github", {
+          cache: "no-store",
+        });
+        const statusData = await res.json().catch(() => ({}));
+        if (res.ok && statusData.connected) {
+          setGithubConnected(true);
+          if (statusData.githubUsername) {
+            setGithubUsername(statusData.githubUsername);
+          }
+        }
+        router.refresh();
+      }
+    },
+  });
+
+  const syncingGithub =
+    isSyncInProgress(syncRecords.github.state) || disconnectingGithub;
+  const uploadingResume = isSyncInProgress(syncRecords.resume.state);
+
+  const [savedProfileBaseline, setSavedProfileBaseline] = useState({
+    name: initialUser.name || "",
+    targetRole: initialUser.targetRole || "Senior Full-Stack Engineer",
+    bio: initialUser.bio || "",
+  });
   const [name, setName] = useState(initialUser.name || "");
   const [targetRole, setTargetRole] = useState(
     initialUser.targetRole || "Senior Full-Stack Engineer"
   );
   const [bio, setBio] = useState(initialUser.bio || "");
+
   const [publicHandle, setPublicHandle] = useState(
     initialUser.publicHandle || ""
   );
@@ -111,8 +186,49 @@ export function SettingsView({
   const [copied, setCopied] = useState(false);
 
   const isDemo = Boolean(initialUser.isDemo);
+  const isGithubConnected = Boolean(githubConnected || githubUsername);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [resettingDemo, setResettingDemo] = useState(false);
+
+  const hasUnsavedProfile =
+    name !== savedProfileBaseline.name ||
+    targetRole !== savedProfileBaseline.targetRole ||
+    bio !== savedProfileBaseline.bio;
+
+  useEffect(() => {
+    if (!githubJustConnected || isDemo || githubReturnHandledRef.current) {
+      return;
+    }
+    githubReturnHandledRef.current = true;
+
+    void (async () => {
+      try {
+        const res = await fetch("/api/integrations/github", {
+          cache: "no-store",
+        });
+        const statusData = await res.json().catch(() => ({}));
+        if (res.ok && statusData.connected) {
+          setGithubConnected(true);
+          if (statusData.githubUsername) {
+            setGithubUsername(statusData.githubUsername);
+          }
+          await handleGithubSync();
+        } else {
+          setGithubConnected(false);
+          setErrorMessage(
+            "GitHub authorization wasn't completed or needs to be reconnected. Please click Connect GitHub again."
+          );
+        }
+      } catch {
+        setErrorMessage("Could not verify your GitHub connection right now.");
+      } finally {
+        router.replace("/settings", { scroll: false });
+        router.refresh();
+      }
+    })();
+    // Only run once when returning from GitHub OAuth callback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [githubJustConnected, isDemo]);
 
   async function handleDemoReset() {
     setResettingDemo(true);
@@ -149,12 +265,16 @@ export function SettingsView({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMessage(data.error || "Failed to save settings.");
-      } else {
-        setStatusMessage(successText);
+        setErrorMessage(data.error || "Could not save your settings.");
+        return false;
       }
+      setStatusMessage(successText);
+      return true;
     } catch {
-      setErrorMessage("Network error while saving settings.");
+      setErrorMessage(
+        "Connection error while saving settings. Please try again."
+      );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -164,38 +284,134 @@ export function SettingsView({
   const showIntegrations = filter === "all" || filter === "integrations";
   const showPreferences = filter === "all" || filter === "preferences";
 
-  const publicUrl = `capabl.ai/twin/${publicHandle || "member"}`;
+  const publicPath = `/twin/${publicHandle || "member"}`;
 
   async function handleCopyPublicUrl() {
-    navigator.clipboard?.writeText(`https://${publicUrl}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    const fullUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}${publicPath}`
+        : publicPath;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(fullUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+    } catch {
+      setErrorMessage(
+        "Could not copy link automatically. Please copy the path manually."
+      );
+    }
   }
 
   async function handleGithubSync() {
-    setSyncingGithub(true);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    await runSync(
+      "github",
+      async ({ signal, setStage, pollJob }) => {
+        setStage("connecting", "Connecting to GitHub API...");
+        const res = await fetch("/api/integrations/github?async=true", {
+          method: "POST",
+          signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Unable to sync GitHub repositories.");
+        }
+
+        if (res.status === 202 && data.job?.id) {
+          const completedJob = await pollJob(data.job.id as string);
+          const jobResult = (completedJob.result ?? {}) as {
+            githubUsername?: string;
+            importedCount?: number;
+            unchangedCount?: number;
+            unchanged?: boolean;
+          };
+          const statusRes = await fetch("/api/integrations/github", {
+            cache: "no-store",
+            signal,
+          });
+          const statusData = await statusRes.json().catch(() => ({}));
+          if (statusRes.ok && statusData.connected) {
+            setGithubConnected(true);
+            if (statusData.githubUsername || jobResult.githubUsername) {
+              setGithubUsername(
+                statusData.githubUsername || jobResult.githubUsername
+              );
+            }
+          }
+          router.refresh();
+          return {
+            importedCount:
+              typeof jobResult.importedCount === "number"
+                ? jobResult.importedCount
+                : Array.isArray(statusData.artifacts)
+                  ? statusData.artifacts.length
+                  : 0,
+            unchanged: Boolean(jobResult.unchanged),
+          };
+        }
+
+        setStage(
+          "processing",
+          "Processing repository evidence for your Digital Twin..."
+        );
+        setGithubConnected(true);
+        if (data.githubUsername) setGithubUsername(data.githubUsername);
+        router.refresh();
+        return {
+          importedCount: data.importedCount ?? data.syncedCount ?? 0,
+          unchanged: Boolean(data.unchanged),
+        };
+      },
+      {
+        timeoutMs: 60_000,
+        syncedCount: (d) =>
+          typeof d.importedCount === "number" ? d.importedCount : null,
+        completedMessage: (d) =>
+          d.unchanged
+            ? `GitHub is already up to date (${d.importedCount} repositories).`
+            : `Synced ${d.importedCount} GitHub ${
+                d.importedCount === 1 ? "repository" : "repositories"
+              } into your Digital Twin.`,
+      }
+    );
+  }
+
+  async function handleToggleGithubConsent(nextValue: boolean) {
+    setSavingConsent(true);
     setStatusMessage(null);
     setErrorMessage(null);
     try {
-      const res = await fetch("/api/integrations/github", { method: "POST" });
+      const res = await fetch("/api/integrations/github", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ githubPrivateCodeConsent: nextValue }),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMessage(data.error || "Unable to sync GitHub repositories.");
+        setErrorMessage(
+          data.error || "Unable to save repository privacy setting."
+        );
         return;
       }
-      if (data.githubUsername) setGithubUsername(data.githubUsername);
+      setGithubPrivateCodeConsent(nextValue);
       setStatusMessage(
-        `Synced ${data.syncedCount ?? 0} GitHub repositories into your Digital Twin.`
+        nextValue
+          ? "Private repository code snippets enabled for AI analysis."
+          : "Private repositories set to metadata-only sync."
       );
     } catch {
-      setErrorMessage("Network error while syncing GitHub.");
+      setErrorMessage("Network error while saving privacy preference.");
     } finally {
-      setSyncingGithub(false);
+      setSavingConsent(false);
     }
   }
 
   async function handleGithubDisconnect() {
-    setSyncingGithub(true);
+    setConfirmDisconnectOpen(false);
+    setDisconnectingGithub(true);
     setStatusMessage(null);
     setErrorMessage(null);
     try {
@@ -205,94 +421,153 @@ export function SettingsView({
         setErrorMessage(data.error || "Unable to disconnect GitHub.");
         return;
       }
+      setGithubConnected(false);
       setGithubUsername(null);
       setStatusMessage("GitHub account disconnected and repo artifacts removed.");
+      router.refresh();
     } catch {
       setErrorMessage("Network error while disconnecting GitHub.");
     } finally {
-      setSyncingGithub(false);
+      setDisconnectingGithub(false);
     }
   }
 
   async function handleResumeUpload(file: File | undefined) {
     if (!file) return;
-    setUploadingResume(true);
+    lastResumeFileRef.current = file;
     setStatusMessage(null);
     setErrorMessage(null);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/evidence/resume", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setErrorMessage(
-          data.error || "Upload a valid PDF or DOCX resume under 10MB."
-        );
-        return;
+    await runSync(
+      "resume",
+      async ({ signal, setStage }) => {
+        setStage("connecting", `Uploading "${file.name}"...`);
+        const formData = new FormData();
+        formData.append("file", file);
+
+        setStage("syncing", `Reading PDF or DOCX contents of "${file.name}"...`);
+        const res = await fetch("/api/evidence/resume", {
+          method: "POST",
+          body: formData,
+          signal,
+        });
+        setStage("processing", "Extracting structured skills and experience...");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(
+            data.error || "Upload a valid PDF or DOCX resume under 10MB."
+          );
+        }
+        const savedName = data.resumeFileName ?? file.name;
+        setResumeFileName(savedName);
+        router.refresh();
+        return {
+          resumeFileName: savedName,
+          charCount:
+            typeof data.artifact?.metadata?.charCount === "number"
+              ? (data.artifact.metadata.charCount as number)
+              : null,
+        };
+      },
+      {
+        timeoutMs: 60_000,
+        syncedCount: (d) => d.charCount,
+        completedMessage: (d) =>
+          d.charCount !== null
+            ? `Resume "${d.resumeFileName}" parsed (${d.charCount.toLocaleString()} characters read).`
+            : `Resume "${d.resumeFileName}" parsed and stored.`,
       }
-      setResumeFileName(data.resumeFileName ?? file.name);
-      setStatusMessage(
-        `Resume "${data.resumeFileName ?? file.name}" parsed and stored.`
-      );
-    } catch {
-      setErrorMessage("Upload a valid PDF or DOCX resume under 10MB.");
-    } finally {
-      setUploadingResume(false);
-    }
+    );
   }
 
   return (
-    <div className="animate-fade-slide-up space-y-6">
-      {/* Header & Filter Bar */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-[#F5F3EE]">
-            Settings
-          </h1>
-          <p className="mt-1 text-sm text-[#999999]">
-            Manage your personal profile, connected accounts, privacy, and
-            Capabl preferences.
-          </p>
-        </div>
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      className="space-y-6"
+    >
+      {/* Editorial Header & Section Filter Bar */}
+      <motion.section variants={staggerItem}>
+        <InteractiveCard padding="lg" featured>
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div>
+              <Badge variant="champagne" dot>
+                Account &amp; Integrations
+              </Badge>
+              <PageHeading as="h1" className="mt-2">
+                <BlurText
+                  as="span"
+                  text="Settings"
+                  delay={28}
+                  animateBy="words"
+                  direction="top"
+                  trigger="load"
+                  className="inline-flex font-display"
+                />
+              </PageHeading>
+              <p className="type-body-sm mt-1 text-[#999999]">
+                Manage your personal profile, security controls, connected
+                accounts, and privacy preferences.
+              </p>
+            </div>
 
-        <div className="inline-flex flex-wrap rounded-md border border-[#292929] bg-[#171717] p-1">
-          {(
-            [
-              { id: "all", label: "All" },
-              { id: "profile", label: "Profile & Account" },
-              { id: "integrations", label: "Integrations" },
-              { id: "preferences", label: "Preferences" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setFilter(item.id)}
-              className={cn(
-                "rounded px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
-                filter === item.id
-                  ? "bg-[#C6B99F] text-[#0B0B0B]"
-                  : "text-[#999999] hover:text-[#F5F3EE]"
-              )}
+            <div
+              role="tablist"
+              aria-label="Settings categories"
+              className="inline-flex flex-wrap rounded-lg border border-[#292929] bg-[#111111] p-1"
             >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "profile", label: "Profile & Security" },
+                  { id: "integrations", label: "Connected Accounts" },
+                  { id: "preferences", label: "Privacy & Workspace" },
+                ] as const
+              ).map((item) => {
+                const active = filter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(item.id)}
+                    className={cn(
+                      "relative rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
+                      active
+                        ? "text-[#0B0B0B]"
+                        : "text-[#999999] hover:text-[#F5F3EE]"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="settings-category-tab"
+                        transition={MOTION_SPRING.indicator}
+                        className="absolute inset-0 rounded-md bg-[#C6B99F]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </InteractiveCard>
+      </motion.section>
 
       {isDemo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C6B99F]/35 bg-[#171717] px-4 py-3 text-xs">
+        <motion.div
+          variants={staggerItem}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C6B99F]/35 bg-[#171717] px-5 py-3.5 text-xs"
+        >
           <div>
             <p className="font-semibold text-[#C6B99F]">
               Private Judge Demo Workspace
             </p>
-            <p className="text-[#999999]">
-              Your sandbox progress is isolated from other judges. Password, 2FA,
-              public handle, and external OAuth linking remain locked.
+            <p className="mt-0.5 text-[#999999]">
+              Your private demo progress stays separate from other judges.
+              Password, 2FA, public URL handle, and external account linking
+              are locked in demo mode.
             </p>
           </div>
           <Button
@@ -304,53 +579,18 @@ export function SettingsView({
             <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span>Reset Demo</span>
           </Button>
-        </div>
-      )}
-
-      {confirmResetOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="rounded-lg border border-[#C6B99F]/40 bg-[#171717] p-4 text-xs"
-        >
-          <p className="font-semibold text-[#F5F3EE]">
-            Reset your demo workspace?
-          </p>
-          <p className="mt-1 text-[#999999]">
-            This will permanently delete all progress, uploaded evidence,
-            submissions, and generated insights from this workspace.
-          </p>
-          <div className="mt-3 flex gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={resettingDemo}
-              onClick={() => setConfirmResetOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={resettingDemo}
-              onClick={handleDemoReset}
-            >
-              {resettingDemo ? "Resetting..." : "Reset Everything"}
-            </Button>
-          </div>
-        </div>
+        </motion.div>
       )}
 
       {statusMessage && (
-        <div className="rounded-md border border-[#91A58C]/40 bg-[#91A58C]/10 px-4 py-3 text-xs font-medium text-[#91A58C]">
+        <div className="rounded-lg border border-[#91A58C]/40 bg-[#91A58C]/10 px-4 py-3 text-xs font-medium text-[#91A58C]">
           {statusMessage}
         </div>
       )}
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-md border border-[#C77D75]/40 bg-[#C77D75]/10 px-4 py-3 text-xs font-medium text-[#C77D75]"
+          className="rounded-lg border border-[#C77D75]/40 bg-[#C77D75]/10 px-4 py-3 text-xs font-medium text-[#C77D75]"
         >
           {errorMessage}
         </div>
@@ -358,37 +598,65 @@ export function SettingsView({
 
       {/* Profile & Account Row */}
       {showProfile && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <motion.div
+          variants={staggerItem}
+          className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12"
+        >
           {/* Personal Profile */}
-          <section className="space-y-5 rounded-lg border border-[#292929] bg-[#171717] p-6 lg:col-span-7">
+          <Card padding="lg" className="space-y-5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111] text-[#C6B99F]">
                   <UserIcon className="h-4 w-4" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
-                    Personal Profile
-                  </h2>
-                  <p className="text-xs text-[#999999]">
-                    Your Capabl identity and target career trajectory
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
+                      Personal Profile
+                    </h2>
+                    {hasUnsavedProfile && (
+                      <Badge variant="warning">Unsaved changes</Badge>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#8E8C86]">
+                    Your Capabl identity and target career role
                   </p>
                 </div>
               </div>
 
-              <Button
-                type="button"
-                size="sm"
-                disabled={saving}
-                onClick={() =>
-                  patchSettings(
-                    { name, targetRole, bio },
-                    "Personal profile saved."
-                  )
-                }
-              >
-                Save Profile
-              </Button>
+              <div className="flex items-center gap-2">
+                {hasUnsavedProfile && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={saving}
+                    onClick={() => {
+                      setName(savedProfileBaseline.name);
+                      setTargetRole(savedProfileBaseline.targetRole);
+                      setBio(savedProfileBaseline.bio);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={saving}
+                  onClick={async () => {
+                    const ok = await patchSettings(
+                      { name, targetRole, bio },
+                      "Personal profile saved."
+                    );
+                    if (ok) {
+                      setSavedProfileBaseline({ name, targetRole, bio });
+                    }
+                  }}
+                >
+                  Save Profile
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -425,23 +693,23 @@ export function SettingsView({
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Describe your engineering focus, systems experience, and target impact..."
-                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#707070] focus:border-[#C6B99F] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#292929] bg-[#111111] p-3 text-sm text-[#F5F3EE] placeholder:text-[#8E8C86] focus:border-[#C6B99F] focus:outline-none"
               />
             </div>
-          </section>
+          </Card>
 
-          {/* Account Settings */}
-          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6 lg:col-span-5">
+          {/* Account & Security Settings */}
+          <Card padding="lg" className="space-y-4 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111] text-[#C6B99F]">
                 <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
-                  Account Settings
+                  Account &amp; Security
                 </h2>
-                <p className="text-xs text-[#999999]">
-                  Credentials &amp; security
+                <p className="text-xs text-[#8E8C86]">
+                  Credentials &amp; two-factor authentication
                 </p>
               </div>
             </div>
@@ -454,11 +722,11 @@ export function SettingsView({
                 type="email"
                 readOnly
                 value={initialUser.email}
-                className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#707070]"
+                className="mt-1.5 h-10 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-sm text-[#8E8C86]"
               />
             </div>
 
-            <div className="rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
+            <div className="rounded-lg border border-[#292929] bg-[#111111] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <KeyRound
@@ -469,7 +737,7 @@ export function SettingsView({
                     <p className="text-sm font-medium text-[#F5F3EE]">
                       Password
                     </p>
-                    <p className="text-xs text-[#999999]">
+                    <p className="text-xs text-[#8E8C86]">
                       Update account credentials
                     </p>
                   </div>
@@ -492,45 +760,52 @@ export function SettingsView({
                     placeholder="Current password"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="h-9 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                    className="h-9 w-full rounded-md border border-[#292929] bg-[#171717] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                   />
                   <input
                     type="password"
                     placeholder="New password (min 8 chars)"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="h-9 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                    className="h-9 w-full rounded-md border border-[#292929] bg-[#171717] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                   />
                   <Button
                     type="button"
                     size="sm"
-                    disabled={saving}
-                    onClick={() => {
-                      patchSettings(
+                    disabled={saving || newPassword.length < 8}
+                    onClick={async () => {
+                      const ok = await patchSettings(
                         { currentPassword, newPassword },
                         "Password updated."
                       );
-                      setCurrentPassword("");
-                      setNewPassword("");
-                      setShowPasswordForm(false);
+                      if (ok) {
+                        setCurrentPassword("");
+                        setNewPassword("");
+                        setShowPasswordForm(false);
+                      }
                     }}
                   >
-                    Save Password
+                    {saving ? "Saving..." : "Save Password"}
                   </Button>
                 </div>
               )}
             </div>
 
-            <div className="space-y-3 rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
-              <div className="flex items-center justify-between">
+            <div className="space-y-3 rounded-lg border border-[#292929] bg-[#111111] p-4">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-[#F5F3EE]">
-                    Two-Factor Auth (2FA)
-                  </p>
-                  <p className="text-xs text-[#999999]">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-[#F5F3EE]">
+                      Two-Factor Auth (2FA)
+                    </p>
+                    <Badge variant={twoFactorEnabled ? "verified" : "neutral"}>
+                      {twoFactorEnabled ? "Active" : "Off"}
+                    </Badge>
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#8E8C86]">
                     {twoFactorEnabled
                       ? "Verified TOTP active on account"
-                      : "Not enabled — authenticator verification required"}
+                      : "Authenticator verification recommended"}
                   </p>
                 </div>
                 <ToggleSwitch
@@ -577,7 +852,7 @@ export function SettingsView({
               </div>
 
               {twoFactorSetupData && !twoFactorEnabled && (
-                <div className="space-y-3 rounded-md border border-[#292929] bg-[#111111] p-4">
+                <div className="space-y-3 rounded-md border border-[#292929] bg-[#171717] p-4">
                   <p className="text-xs font-medium text-[#F5F3EE]">
                     1. Scan QR code with your authenticator app, or enter the
                     setup key manually:
@@ -592,10 +867,10 @@ export function SettingsView({
                       className="rounded border border-[#292929] bg-[#F5F3EE] p-1"
                     />
                     <div className="min-w-0 flex-1 space-y-2">
-                      <p className="text-[11px] uppercase tracking-wider text-[#707070]">
+                      <p className="text-[11px] uppercase tracking-wider text-[#8E8C86]">
                         Manual Setup Key
                       </p>
-                      <code className="block break-all rounded border border-[#292929] bg-[#171717] px-2.5 py-2 font-mono text-xs text-[#C6B99F]">
+                      <code className="block break-all rounded border border-[#292929] bg-[#111111] px-2.5 py-2 font-mono text-xs text-[#C6B99F]">
                         {twoFactorSetupData.secret}
                       </code>
                     </div>
@@ -606,12 +881,14 @@ export function SettingsView({
                       value={twoFactorVerifyCode}
                       onChange={(e) => setTwoFactorVerifyCode(e.target.value)}
                       placeholder="Enter 6-digit verification code"
-                      className="h-9 flex-1 rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-sm tracking-widest text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                      className="h-9 flex-1 rounded-md border border-[#292929] bg-[#111111] px-3 font-mono text-sm tracking-widest text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                     />
                     <Button
                       type="button"
                       size="sm"
-                      disabled={twoFactorBusy || twoFactorVerifyCode.trim().length < 6}
+                      disabled={
+                        twoFactorBusy || twoFactorVerifyCode.trim().length < 6
+                      }
                       onClick={async () => {
                         setTwoFactorBusy(true);
                         setErrorMessage(null);
@@ -650,7 +927,7 @@ export function SettingsView({
               )}
 
               {recoveryCodes && recoveryCodes.length > 0 && (
-                <div className="space-y-2 rounded-md border border-[#C6B99F]/40 bg-[#111111] p-4">
+                <div className="space-y-2 rounded-md border border-[#C6B99F]/40 bg-[#171717] p-4">
                   <p className="text-xs font-semibold text-[#C6B99F]">
                     Save your one-time recovery codes now (shown only once):
                   </p>
@@ -658,7 +935,7 @@ export function SettingsView({
                     {recoveryCodes.map((code) => (
                       <div
                         key={code}
-                        className="rounded border border-[#292929] bg-[#171717] px-2 py-1.5 text-center"
+                        className="rounded border border-[#292929] bg-[#111111] px-2 py-1.5 text-center"
                       >
                         {code}
                       </div>
@@ -668,7 +945,7 @@ export function SettingsView({
               )}
 
               {showDisable2faForm && twoFactorEnabled && (
-                <div className="space-y-3 rounded-md border border-[#292929] bg-[#111111] p-4">
+                <div className="space-y-3 rounded-md border border-[#292929] bg-[#171717] p-4">
                   <p className="text-xs text-[#999999]">
                     Confirm your password and a valid authenticator or recovery
                     code to disable 2FA:
@@ -678,7 +955,7 @@ export function SettingsView({
                     value={disable2faPassword}
                     onChange={(e) => setDisable2faPassword(e.target.value)}
                     placeholder="Current password"
-                    className="h-9 w-full rounded-md border border-[#292929] bg-[#171717] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                    className="h-9 w-full rounded-md border border-[#292929] bg-[#111111] px-3 text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                   />
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <input
@@ -686,7 +963,7 @@ export function SettingsView({
                       value={disable2faCode}
                       onChange={(e) => setDisable2faCode(e.target.value)}
                       placeholder="6-digit TOTP or recovery code"
-                      className="h-9 flex-1 rounded-md border border-[#292929] bg-[#171717] px-3 font-mono text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
+                      className="h-9 flex-1 rounded-md border border-[#292929] bg-[#111111] px-3 font-mono text-xs text-[#F5F3EE] focus:border-[#C6B99F] focus:outline-none"
                     />
                     <Button
                       type="button"
@@ -733,57 +1010,58 @@ export function SettingsView({
                 </div>
               )}
             </div>
-          </section>
-        </div>
+          </Card>
+        </motion.div>
       )}
 
-      {/* Integrations Row */}
+      {/* Connected Accounts Row */}
       {showIntegrations && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
+        <motion.div
+          variants={staggerItem}
+          className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"
+        >
+          <Card padding="lg" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
-                  <GitBranch className="h-4 w-4" strokeWidth={1.6} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111]">
+                  <BrandIcon name="github" size={18} tone="champagne" />
                 </div>
                 <div>
                   <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                     Connected GitHub Account
                   </h2>
-                  <p className="text-xs text-[#999999]">
-                    Sync repositories &amp; commit telemetry to your Digital
-                    Twin
+                  <p className="text-xs text-[#8E8C86]">
+                    Import repositories and languages into your Digital Twin
                   </p>
                 </div>
               </div>
-              <span
-                className={cn(
-                  "rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-[11px] font-medium",
-                  githubUsername ? "text-[#91A58C]" : "text-[#999999]"
-                )}
-              >
-                {githubUsername ? "Synced" : "Not Connected"}
-              </span>
+              <Badge variant={isGithubConnected ? "verified" : "neutral"} dot>
+                {isGithubConnected ? "Connected" : "Not Connected"}
+              </Badge>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#292929] bg-[#111111] p-4">
               <div>
                 <p className="text-sm font-medium text-[#F5F3EE]">
                   {githubUsername
                     ? `@${githubUsername}`
-                    : "No GitHub account connected"}
+                    : isGithubConnected
+                      ? "GitHub account connected"
+                      : "No GitHub account connected"}
                 </p>
-                <p className="text-xs text-[#999999]">
-                  {githubUsername
-                    ? "Read-only public repository & language sync enabled"
-                    : githubOAuthEnabled
-                      ? "Connect via GitHub OAuth to index repositories"
-                      : "Set GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET in .env to enable OAuth"}
+                <p className="text-xs text-[#8E8C86]">
+                  {isGithubConnected
+                    ? "Read-only access to your repositories and languages"
+                    : initialUser.githubNeedsReconnect
+                      ? "Your previous GitHub authorization needs to be reconnected."
+                      : githubOAuthEnabled
+                        ? "Connect with GitHub to analyze your projects automatically"
+                        : "GitHub auto-import isn't enabled here yet — add project links in Onboarding"}
                 </p>
               </div>
 
-              {githubUsername ? (
-                <div className="flex items-center gap-2">
+              {isGithubConnected ? (
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
                     variant="secondary"
@@ -800,10 +1078,10 @@ export function SettingsView({
                     />
                     <span>
                       {isDemo
-                        ? "Sample Synced"
-                        : syncingGithub
-                          ? "Syncing..."
-                          : "Resync Now"}
+                        ? "Locked in Demo"
+                        : isSyncInProgress(syncRecords.github.state)
+                          ? getSyncStateLabel(syncRecords.github.state)
+                          : "Sync Now"}
                     </span>
                   </Button>
                   <Button
@@ -811,7 +1089,7 @@ export function SettingsView({
                     variant="destructive"
                     size="sm"
                     disabled={syncingGithub || isDemo}
-                    onClick={handleGithubDisconnect}
+                    onClick={() => setConfirmDisconnectOpen(true)}
                   >
                     {isDemo ? "Locked" : "Disconnect"}
                   </Button>
@@ -822,44 +1100,60 @@ export function SettingsView({
                   variant="secondary"
                   size="sm"
                   disabled={syncingGithub || isDemo}
-                  onClick={() => signIn("github", { callbackUrl: "/settings" })}
+                  onClick={() =>
+                    signIn("github", {
+                      callbackUrl: "/settings?github=connected",
+                    })
+                  }
                 >
-                  <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <BrandIcon name="github" size={14} />
                   <span>Connect GitHub</span>
                 </Button>
               ) : (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={syncingGithub}
-                  onClick={handleGithubSync}
-                >
-                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Check Sync</span>
-                </Button>
+                <Badge variant="neutral">Unavailable</Badge>
               )}
             </div>
-          </section>
 
-          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
+            {!isDemo && githubOAuthEnabled && (
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#292929] bg-[#111111] px-4 py-3 text-xs text-[#999999]">
+                <input
+                  type="checkbox"
+                  checked={githubPrivateCodeConsent}
+                  disabled={savingConsent}
+                  onChange={(e) => handleToggleGithubConsent(e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-[#292929] bg-[#171717] accent-[#C6B99F]"
+                />
+                <span>
+                  Allow AI to inspect short code snippets from private
+                  repositories (excluding `.env` and secret files). Keep
+                  unchecked for metadata-only sync.
+                </span>
+              </label>
+            )}
+
+            <IntegrationSyncBanner
+              record={syncRecords.github}
+              onRetry={handleGithubSync}
+              retryDisabled={isDemo}
+            />
+          </Card>
+
+          <Card padding="lg" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111] text-[#C6B99F]">
                   <FileText className="h-4 w-4" strokeWidth={1.6} />
                 </div>
                 <div>
                   <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
-                    Resume Management
+                    Resume
                   </h2>
-                  <p className="text-xs text-[#999999]">
-                    Keep your experience graph calibrated with your latest CV
+                  <p className="text-xs text-[#8E8C86]">
+                    Keep your Digital Twin updated with your latest resume
                   </p>
                 </div>
               </div>
-              <span className="rounded border border-[#292929] bg-[#1D1D1D] px-2.5 py-1 text-[11px] font-medium text-[#999999]">
-                PDF / DOCX
-              </span>
+              <Badge variant="code">PDF / DOCX</Badge>
             </div>
 
             <input
@@ -867,16 +1161,20 @@ export function SettingsView({
               type="file"
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="hidden"
-              onChange={(e) => handleResumeUpload(e.target.files?.[0])}
+              onChange={(e) => {
+                const chosen = e.target.files?.[0];
+                e.target.value = "";
+                void handleResumeUpload(chosen);
+              }}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#292929] bg-[#1D1D1D] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#292929] bg-[#111111] p-4">
               <div>
                 <p className="text-sm font-medium text-[#F5F3EE]">
                   {resumeFileName || "No resume uploaded yet"}
                 </p>
-                <p className="text-xs text-[#999999]">
-                  Max file size 10MB (PDF or DOCX) • Magic-byte validated
+                <p className="text-xs text-[#8E8C86]">
+                  PDF or DOCX format, up to 10MB
                 </p>
               </div>
               <Button
@@ -889,39 +1187,53 @@ export function SettingsView({
                 <Upload className="h-3.5 w-3.5" strokeWidth={1.6} />
                 <span>
                   {uploadingResume
-                    ? "Parsing..."
+                    ? getSyncStateLabel(syncRecords.resume.state)
                     : resumeFileName
                       ? "Replace Resume"
                       : "Upload Resume"}
                 </span>
               </Button>
             </div>
-          </section>
-        </div>
+
+            <IntegrationSyncBanner
+              record={syncRecords.resume}
+              onRetry={() => {
+                if (lastResumeFileRef.current) {
+                  void handleResumeUpload(lastResumeFileRef.current);
+                } else {
+                  resumeInputRef.current?.click();
+                }
+              }}
+            />
+          </Card>
+        </motion.div>
       )}
 
-      {/* Preferences Row */}
+      {/* Privacy, Notifications, Appearance & Data Controls */}
       {showPreferences && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <motion.div
+          variants={staggerItem}
+          className="grid grid-cols-1 gap-6 lg:grid-cols-3"
+        >
           {/* Notifications */}
-          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
+          <Card padding="lg" className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111] text-[#C6B99F]">
                 <Bell className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                   Notifications
                 </h2>
-                <p className="text-xs text-[#999999]">Alerts &amp; digests</p>
+                <p className="text-xs text-[#8E8C86]">Alerts &amp; digests</p>
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-[#F5F3EE]">Assessment Reminders</p>
-                  <p className="text-xs text-[#707070]">
+                  <p className="text-xs text-[#8E8C86]">
                     Weekly calibration nudges
                   </p>
                 </div>
@@ -941,7 +1253,7 @@ export function SettingsView({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-[#F5F3EE]">Twin Updates</p>
-                  <p className="text-xs text-[#707070]">
+                  <p className="text-xs text-[#8E8C86]">
                     Score &amp; benchmark shifts
                   </p>
                 </div>
@@ -961,7 +1273,7 @@ export function SettingsView({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-[#F5F3EE]">Recruiter Inquiries</p>
-                  <p className="text-xs text-[#707070]">
+                  <p className="text-xs text-[#8E8C86]">
                     Direct Twin match requests
                   </p>
                 </div>
@@ -978,30 +1290,30 @@ export function SettingsView({
                 />
               </div>
             </div>
-          </section>
+          </Card>
 
           {/* Privacy Settings */}
-          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
+          <Card padding="lg" className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111] text-[#C6B99F]">
                 <Lock className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
                   Privacy Settings
                 </h2>
-                <p className="text-xs text-[#999999]">
+                <p className="text-xs text-[#8E8C86]">
                   Twin visibility &amp; sharing
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-3.5">
+            <div className="flex items-center justify-between rounded-lg border border-[#292929] bg-[#111111] p-3.5">
               <div>
                 <p className="text-sm font-medium text-[#F5F3EE]">
                   Public Twin Profile
                 </p>
-                <p className="text-xs text-[#999999]">
+                <p className="text-xs text-[#8E8C86]">
                   Allow peers &amp; recruiters to view verified Twin
                 </p>
               </div>
@@ -1050,7 +1362,7 @@ export function SettingsView({
               </div>
 
               <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#111111] px-3 py-2 text-xs text-[#999999]">
-                <span className="truncate">{publicUrl}</span>
+                <span className="truncate">{publicPath}</span>
                 <button
                   type="button"
                   onClick={handleCopyPublicUrl}
@@ -1070,43 +1382,43 @@ export function SettingsView({
                 </button>
               </div>
             </div>
-          </section>
+          </Card>
 
-          {/* Appearance */}
-          <section className="space-y-4 rounded-lg border border-[#292929] bg-[#171717] p-6">
+          {/* Appearance & Data */}
+          <Card padding="lg" className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#1D1D1D] text-[#C6B99F]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#292929] bg-[#111111] text-[#C6B99F]">
                 <Palette className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-[#F5F3EE]">
-                  Appearance
+                  Appearance &amp; Data
                 </h2>
-                <p className="text-xs text-[#999999]">
-                  Theme &amp; accent color
+                <p className="text-xs text-[#8E8C86]">
+                  Theme &amp; analytics export
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-md border border-[#292929] bg-[#1D1D1D] p-3.5">
+            <div className="flex items-center justify-between rounded-lg border border-[#292929] bg-[#111111] p-3.5">
               <div className="flex items-center gap-2.5">
                 <Moon className="h-4 w-4 text-[#C6B99F]" strokeWidth={1.6} />
                 <div>
                   <p className="text-sm font-medium text-[#F5F3EE]">
-                    Dark Mode
+                    Editorial Dark Theme
                   </p>
-                  <p className="text-xs text-[#999999]">
-                    Monochrome enterprise canvas
+                  <p className="text-xs text-[#8E8C86]">
+                    High-contrast charcoal workspace
                   </p>
                 </div>
               </div>
-              <span className="rounded border border-[#292929] bg-[#171717] px-2.5 py-0.5 text-[11px] font-medium text-[#C6B99F]">
-                Active
-              </span>
+              <Badge variant="champagne">Default</Badge>
             </div>
 
             <div>
-              <p className="text-xs font-medium text-[#999999]">Accent Color</p>
+              <p className="text-xs font-medium text-[#999999]">
+                Saved Highlight Preference
+              </p>
               <div className="mt-2.5 flex items-center gap-3">
                 {ACCENT_OPTIONS.map((opt) => (
                   <button
@@ -1117,7 +1429,7 @@ export function SettingsView({
                       setAccentColor(opt.hex);
                       patchSettings(
                         { accentColor: opt.hex },
-                        `Accent color set to ${opt.label}.`
+                        `Highlight preference saved (${opt.label}).`
                       );
                     }}
                     className={cn(
@@ -1132,14 +1444,51 @@ export function SettingsView({
               </div>
             </div>
 
-            <p className="border-t border-[#292929] pt-3 text-[11px] text-[#707070]">
-              Capabl evaluations are AI-assisted, evidence-backed assessments —
-              not formally accredited certifications.
+            <div className="border-t border-[#292929] pt-3">
+              <Link
+                href="/analytics"
+                className={cn(
+                  buttonVariants({ variant: "secondary", size: "sm" }),
+                  "w-full"
+                )}
+              >
+                <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>Export Analytics JSON</span>
+              </Link>
+            </div>
+
+            <p className="text-[11px] text-[#8E8C86]">
+              Capabl scores are AI-assisted evaluations based on your work — not
+              formal degrees or official certifications.
             </p>
-          </section>
-        </div>
+          </Card>
+        </motion.div>
       )}
-    </div>
+
+      <ConfirmActionDialog
+        open={confirmDisconnectOpen}
+        onOpenChange={setConfirmDisconnectOpen}
+        tone="destructive"
+        title="Disconnect GitHub account?"
+        description="This removes your GitHub OAuth connection and clears synced repository artifacts from your Digital Twin profile."
+        confirmLabel="Disconnect & Revoke"
+        busy={disconnectingGithub}
+        busyLabel="Disconnecting..."
+        onConfirm={handleGithubDisconnect}
+      />
+
+      <ConfirmActionDialog
+        open={confirmResetOpen}
+        onOpenChange={setConfirmResetOpen}
+        tone="warning"
+        title="Reset your demo workspace?"
+        description="This will permanently clear all progress, uploaded files, submissions, and AI feedback from this private demo workspace."
+        confirmLabel="Reset Everything"
+        busy={resettingDemo}
+        busyLabel="Resetting..."
+        onConfirm={handleDemoReset}
+      />
+    </motion.div>
   );
 }
 

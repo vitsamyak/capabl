@@ -494,13 +494,17 @@ describe("Individual Judge Sandbox System (Phase 9)", () => {
       ).status
     ).toBe(403);
 
-    // Deterministic AI fallbacks remain functional without GEMINI_API_KEY
+    // Phase 10: Unavailable AI returns explicit 503 unavailability instead of fabricated fallback
     const opening = await generateInterviewOpening({
       targetRole: "Senior Full-Stack Engineer",
       category: "System Design",
       difficulty: "Hard",
     });
-    expect(opening.provider).toBe("deterministic-fallback");
+    expect(opening.ok).toBe(false);
+    expect(opening.provider).toBe("none");
+    if (!opening.ok) {
+      expect(opening.status).toBe(503);
+    }
 
     const workplaceEval = await evaluateWorkplaceSubmission({
       title: "API Gateway Latency Triage",
@@ -515,6 +519,10 @@ describe("Individual Judge Sandbox System (Phase 9)", () => {
       tradeoffs: "Shed overload",
       executionPlan: "Canary rollout",
     });
-    expect(workplaceEval.provider).toBe("deterministic-fallback");
+    expect(workplaceEval.ok).toBe(false);
+    expect(workplaceEval.provider).toBe("none");
+    if (!workplaceEval.ok) {
+      expect(workplaceEval.status).toBe(503);
+    }
   });
 });

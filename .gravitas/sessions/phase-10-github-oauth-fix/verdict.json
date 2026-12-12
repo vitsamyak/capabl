@@ -1,0 +1,26 @@
+{
+  "taskId": "phase-10-github-oauth-fix",
+  "verdict": "PASS",
+  "verifiedAt": "2026-12-06T08:57:00Z",
+  "summary": "Fixed Auth.js GitHub OAuth account linking username resolution, token refresh persistence, GET /api/integrations/github status + healing endpoint, SSR connection resolution on /onboarding and /settings, and automatic Step 6 / Settings return sync without modifying existing credentials/Google OAuth or Judge Demo locks.",
+  "checks": {
+    "prismaValidate": "PASS",
+    "tsc": "PASS",
+    "eslint": "PASS",
+    "vitest": "PASS (29 test files, 133 tests, 0 failed, 0 skipped)",
+    "nextBuild": "PASS (44/44 routes built)",
+    "liveGitHubConnectionCheck": "PASS (verified existing encrypted Account row for @vitsamyak resolves connected:true, hasToken:true, needsReconnect:false without exposing tokens)"
+  },
+  "modifiedFiles": [
+    "src/lib/github/sync.ts",
+    "src/lib/github/connection.ts",
+    "src/lib/auth.ts",
+    "src/app/api/integrations/github/route.ts",
+    "src/app/(onboarding)/onboarding/page.tsx",
+    "src/components/onboarding/OnboardingWizard.tsx",
+    "src/app/(workspace)/settings/page.tsx",
+    "src/components/settings/SettingsView.tsx",
+    "tests/github-intelligence.test.ts",
+    "tests/evidence-ingestion.test.ts"
+  ]
+}

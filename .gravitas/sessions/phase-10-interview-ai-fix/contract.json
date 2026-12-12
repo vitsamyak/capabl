@@ -1,0 +1,20 @@
+{
+  "task_id": "phase-10-interview-ai-fix",
+  "title": "Diagnose & Fix Live AI Interview Unavailable Error",
+  "mode": "debug-and-fix",
+  "allowed_write_scope": [
+    "src/lib/ai/client.ts",
+    "src/lib/ai/interview-engine.ts",
+    "tests/ai-gateway.test.ts",
+    "tests/interview-engine.test.ts",
+    ".gravitas/sessions/phase-10-interview-ai-fix/**",
+    ".planning/**"
+  ],
+  "acceptance_criteria": [
+    "Identify exact root cause of AI analysis temporarily unavailable error via live Gemini reproduction",
+    "Pass strict responseJsonSchema via z.toJSONSchema in runStructuredGemini so Gemini conforms to nested schemas",
+    "Add safe diagnostic server logging (no keys, tokens, or private candidate answers)",
+    "Verify start, turn, and complete against live Gemini 3.5 Flash API without mocked shortcuts",
+    "Pass prisma validate, tsc, eslint, full vitest suite, and next build"
+  ]
+}

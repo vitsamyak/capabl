@@ -64,14 +64,14 @@ describe("Digital Twin deterministic core calculations", () => {
   });
 
   it("returns 0 scores when user has no skills and bounds readiness 0..100", () => {
-    expect(
-      computeOverallAndReadiness({
-        skills: [],
-        artifactsCount: 3,
-        submissionsCount: 0,
-        interviewsCount: 0,
-      })
-    ).toEqual({ overallScore: 0, readinessScore: 0 });
+    const emptyResult = computeOverallAndReadiness({
+      skills: [],
+      artifactsCount: 3,
+      submissionsCount: 0,
+      interviewsCount: 0,
+    });
+    expect(emptyResult).toMatchObject({ overallScore: 0, readinessScore: 0 });
+    expect(emptyResult.breakdown.steps).toHaveLength(1);
 
     const populated = computeOverallAndReadiness({
       skills: [{ score: 75, verificationStatus: "Verified" }],
@@ -81,6 +81,7 @@ describe("Digital Twin deterministic core calculations", () => {
     });
     expect(populated.overallScore).toBeGreaterThanOrEqual(75);
     expect(populated.readinessScore).toBeLessThanOrEqual(100);
+    expect(populated.breakdown.steps).toHaveLength(3);
   });
 
   it("derives real recommended actions when onboarding or evidence is missing", () => {

@@ -1,0 +1,48 @@
+{
+  "taskId": "phase-11-02",
+  "verdict": "PASS",
+  "verifiedAt": "2026-12-06T09:30:00Z",
+  "summary": "Implemented audited per-source license/redistribution gating (src/lib/dsa/licensing.ts), resilient resumable deduplicating multi-source DSA ingestion (MBPP, Exercism, Codeforces/Aizu via TACO-verified MIT enriched by Codeforces API, and kenkoooo AtCoder MIT metadata-only records), stdio + function sandbox execution harnesses in src/lib/sandbox/runner.ts and docker/sandbox-runner/server.mjs, and strict production fail-closed sandbox checks.",
+  "checks": {
+    "prismaValidate": "PASS",
+    "tsc": "PASS",
+    "eslint": "PASS",
+    "vitest": "PASS (32 test files, 143 tests, 0 failed, 0 skipped)",
+    "nextBuild": "PASS (44/44 routes built)",
+    "liveIngestion": {
+      "syncJobId": "cmxbmwgjc000aupovmpljrz57",
+      "status": "completed",
+      "totalRunnable": 1420,
+      "easyCount": 968,
+      "mediumCount": 452,
+      "metadataOnlyCount": 40,
+      "excludedByLicense": 808,
+      "skippedDuplicates": 2,
+      "leetcodeLeakCount": 0,
+      "coveredTopicCount": 22,
+      "bySource": {
+        "Google Research MBPP": 917,
+        "Codeforces (TACO-verified MIT)": 456,
+        "Exercism": 47
+      }
+    },
+    "liveSandboxExecution": {
+      "mbppReverseWords": "PASS (3/3 pass, 0/3 buggy fail)",
+      "cf1492BCardDeckStdio": "PASS (1/1 sample stdio pass under node-permission-sandbox)"
+    }
+  },
+  "modifiedFiles": [
+    "src/lib/sandbox/runner.ts",
+    "docker/sandbox-runner/server.mjs",
+    "src/lib/dsa/licensing.ts",
+    "src/lib/dsa/sources/codeforces.ts",
+    "src/lib/dsa/sources/atcoder.ts",
+    "src/lib/dsa/sources/mbpp.ts",
+    "src/lib/dsa/sources/exercism.ts",
+    "src/lib/dsa/sources/taco.ts",
+    "src/lib/dsa/ingest.ts",
+    "scripts/ingest-dsa-problems.ts",
+    "tests/dsa-sandbox-stdio.test.ts",
+    "tests/dsa-ingestion.test.ts"
+  ]
+}

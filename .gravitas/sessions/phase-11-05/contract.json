@@ -1,0 +1,24 @@
+{
+  "taskId": "phase-11-05",
+  "title": "Wave 5: Coding Arena Discovery Hub & Upgraded Monaco Problem-Solving Workspace UI",
+  "phase": "Phase 11",
+  "wave": 5,
+  "status": "completed",
+  "allowed_write_scope": [
+    "src/app/(workspace)/arena/page.tsx",
+    "src/components/arena/CodingArenaDiscovery.tsx",
+    "src/components/arena/CodingArenaWorkspace.tsx",
+    "src/lib/copy/plain-english.ts",
+    "src/lib/db.ts",
+    "tests/arena-layout.test.ts",
+    "tests/plain-english-copy.test.ts",
+    "tests/dsa-arena-ui.test.ts",
+    "tests/db-prisma-hmr.test.ts",
+    ".gravitas/sessions/phase-11-05/**"
+  ],
+  "acceptanceCriteria": [
+    "Discovery UI preserves Luxury Editorial Enterprise tokens and supports Recommended For You, All Problems, Topic Explorer (25 topics), Daily Challenge, Recently Added, Random Problem, search, difficulty/status filters, and pagination.",
+    "Acceptance rate displays only when real source telemetry exists.",
+    "Workspace preserves Monaco Editor, Focus Mode, resizable 3-pane layout, language switching, Console Output, Submission History, and Related Recommendations."
+  ]
+}

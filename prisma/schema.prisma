@@ -40,11 +40,15 @@ model User {
   accentColor         String    @default("#C6B99F")
   onboardingStep      Int       @default(1)
   onboardingCompleted Boolean   @default(false)
-  githubUsername      String?
-  githubConnectedAt   DateTime?
-  resumeFileName      String?
-  resumeParsedAt      DateTime?
-  createdAt           DateTime  @default(now())
+  githubUsername           String?
+  githubConnectedAt        DateTime?
+  githubSyncEtag           String?
+  githubPrivateCodeConsent Boolean   @default(false)
+  githubPrivateConsentAt   DateTime?
+  resumeFileName           String?
+  resumeParsedAt           DateTime?
+  evidenceUpdatedAt        DateTime?
+  createdAt                DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
   accounts          Account[]
@@ -56,6 +60,11 @@ model User {
   roadmaps            CareerRoadmap[]
   activityEvents      TwinActivityEvent[]
   passwordResetTokens PasswordResetToken[]
+  customChallenges    AssessmentChallenge[]
+  backgroundJobs      BackgroundJob[]
+  problemProgress     UserProblemProgress[]
+  problemSubmissions  ProblemSubmission[]
+  problemRecommendations ProblemRecommendation[]
 }
 
 model Account {
@@ -104,7 +113,11 @@ model DigitalTwin {
   overallScore   Int      @default(0)
   readinessScore Int      @default(0)
   status         String   @default("active")
-  lastSyncedAt   DateTime @default(now())
+  aiStatus       String?
+  aiProvider     String?
+  aiModel        String?
+  scoreBreakdown Json?
+  lastSyncedAt   DateTime? @default(now())
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -131,6 +144,10 @@ model TwinSkill {
   targetBenchmark    Int      @default(80)
   verificationStatus String   @default("Unverified")
   confidence         Float    @default(0)
+  rationale          String?
+  sourceKind         String?
+  aiProvider         String?
+  aiModel            String?
   updatedAt          DateTime @updatedAt
 
   twin          DigitalTwin         @relation(fields: [twinId], references: [id], onDelete: Cascade)
@@ -149,6 +166,9 @@ model EvidenceArtifact {
   sourceUrl   String?
   metadata    Json?
   verified    Boolean  @default(false)
+  aiStatus    String?
+  aiProvider  String?
+  aiModel     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -171,6 +191,7 @@ model SkillEvidenceLink {
 model AssessmentChallenge {
   id          String   @id @default(cuid())
   slug        String   @unique
+  ownerUserId String?
   title       String
   kind        String   @default("coding")
   difficulty  String
@@ -180,7 +201,10 @@ model AssessmentChallenge {
   starterCode Json?
   createdAt   DateTime @default(now())
 
+  owner       User?        @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
   submissions Submission[]
+
+  @@index([kind, ownerUserId])
 }
 
 model Submission {
@@ -195,11 +219,33 @@ model Submission {
   timeComplexity   String?
   spaceComplexity  String?
   aiFeedback       String?
+  aiReviewStatus   String?
+  aiProvider       String?
+  aiModel          String?
+  rubricBreakdown  Json?
+  provider         String?
   status           String   @default("pending")
   createdAt        DateTime @default(now())
 
   user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   challenge AssessmentChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+}
+
+model ExternalProblemCatalog {
+  id           String   @id @default(cuid())
+  source       String   @default("codeforces")
+  externalId   String   @unique
+  contestId    Int
+  problemIndex String
+  title        String
+  rating       Int?
+  difficulty   String
+  tags         String[]
+  url          String
+  syncedAt     DateTime @default(now())
+
+  @@index([source, difficulty])
+  @@index([syncedAt])
 }
 
 model InterviewSession {
@@ -210,15 +256,19 @@ model InterviewSession {
   durationMinutes    Int      @default(30)
   category           String
   status             String   @default("active")
-  overallScore       Int?
-  technicalAccuracy  Int?
-  communicationScore Int?
+  overallScore        Int?
+  technicalAccuracy   Int?
+  communicationScore  Int?
   problemSolvingScore Int?
-  strengths          Json?
-  improvements       Json?
-  recommendedSteps   String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  clarityScore        Int?
+  accuracyScore       Int?
+  provider            String?
+  model               String?
+  strengths           Json?
+  improvements        Json?
+  recommendedSteps    String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   turns InterviewTurn[]
@@ -229,6 +279,7 @@ model InterviewTurn {
   sessionId String
   speaker   String
   content   String
+  focusArea String?
   createdAt DateTime @default(now())
 
   session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -300,4 +351,199 @@ model PasswordResetToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model BackgroundJob {
+  id         String    @id @default(cuid())
+  userId     String
+  kind       String
+  status     String    @default("queued")
+  progress   Int       @default(0)
+  stepLabel  String?
+  error      String?
+  result     Json?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  finishedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+model ProblemSource {
+  id                    String    @id @default(cuid())
+  key                   String    @unique
+  name                  String
+  licenseName           String
+  licenseUrl            String?
+  redistributionAllowed Boolean   @default(false)
+  attributionText       String    @db.Text
+  termsCheckedAt        DateTime?
+  baseUrl               String?
+  isMetadataOnly        Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  problems Problem[]
+
+  @@index([redistributionAllowed, isMetadataOnly])
+}
+
+model Problem {
+  id                  String    @id @default(cuid())
+  sourceId            String
+  externalId          String
+  slug                String    @unique
+  title               String
+  description         String    @db.Text
+  difficulty          String
+  constraintsText     String?   @db.Text
+  inputFormat         String?   @db.Text
+  outputFormat        String?   @db.Text
+  examples            Json?
+  sampleTestCases     Json?
+  hiddenTestCases     Json?
+  harnessType         String    @default("stdio")
+  starterCode         Json?
+  supportedLanguages  String[]  @default(["typescript", "javascript", "python", "go"])
+  sourcePlatform      String
+  originalUrl         String
+  externalRating      Int?
+  acceptanceRate      Float?
+  solvedCountExternal Int?
+  timeComplexity      String?
+  spaceComplexity     String?
+  estimatedMinutes    Int?
+  isRunnable          Boolean   @default(false)
+  metadataOnly        Boolean   @default(true)
+  licenseVerified     Boolean   @default(false)
+  contentHash         String
+  dailyFeaturedDate   DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  source          ProblemSource           @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  topics          ProblemTopic[]
+  progressRecords UserProblemProgress[]
+  submissions     ProblemSubmission[]
+  recommendations ProblemRecommendation[]
+
+  @@unique([sourceId, externalId])
+  @@index([difficulty, isRunnable, metadataOnly, licenseVerified])
+  @@index([isRunnable, metadataOnly, createdAt])
+  @@index([sourcePlatform, difficulty])
+  @@index([dailyFeaturedDate])
+}
+
+model ProblemTopic {
+  id        String @id @default(cuid())
+  problemId String
+  topicSlug String
+  topicName String
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([problemId, topicSlug])
+  @@index([topicSlug])
+  @@index([topicName])
+}
+
+model UserProblemProgress {
+  id               String    @id @default(cuid())
+  userId           String
+  problemId        String
+  status           String    @default("unsolved")
+  attemptsCount    Int       @default(0)
+  bestPassRate     Float     @default(0)
+  bestScore        Int?
+  lastLanguage     String?
+  lastCode         String?   @db.Text
+  bestTimeTakenSec Int?
+  firstSolvedAt    DateTime?
+  lastAttemptAt    DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+  @@index([userId, status])
+  @@index([userId, firstSolvedAt])
+  @@index([userId, lastAttemptAt])
+}
+
+model ProblemSubmission {
+  id               String   @id @default(cuid())
+  userId           String
+  problemId        String
+  language         String
+  code             String   @db.Text
+  passedCount      Int      @default(0)
+  totalCount       Int      @default(0)
+  passRate         Float    @default(0)
+  status           String   @default("pending")
+  durationMs       Int?
+  timeTakenSec     Int?
+  codeQualityScore Int?
+  timeComplexity   String?
+  spaceComplexity  String?
+  aiFeedback       String?  @db.Text
+  aiReviewStatus   String?
+  aiProvider       String?
+  aiModel          String?
+  sandboxMode      String?
+  createdAt        DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, problemId, createdAt])
+  @@index([userId, status, createdAt])
+}
+
+model ProblemRecommendation {
+  id                 String   @id @default(cuid())
+  userId             String
+  problemId          String
+  rank               Int
+  priorityScore      Float
+  whyRecommended     String   @db.Text
+  targetSkill        String
+  currentProficiency Int
+  expectedDifficulty String
+  learningObjective  String   @db.Text
+  evidenceSignals    Json
+  aiStatus           String   @default("deterministic")
+  aiProvider         String?
+  aiModel            String?
+  generatedAt        DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+  @@index([userId, rank])
+}
+
+model ProblemSyncJob {
+  id                String    @id @default(cuid())
+  sourceKey         String
+  status            String    @default("pending")
+  cursorOffset      Int       @default(0)
+  fetchedCount      Int       @default(0)
+  insertedCount     Int       @default(0)
+  updatedCount      Int       @default(0)
+  skippedDuplicates Int       @default(0)
+  errorCount        Int       @default(0)
+  lastError         String?   @db.Text
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([sourceKey, status])
+  @@index([createdAt])
 }

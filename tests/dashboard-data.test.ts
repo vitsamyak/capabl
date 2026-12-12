@@ -44,7 +44,7 @@ describe("Dashboard data aggregation & growth telemetry", () => {
 
   it("maps activity events into bounded chronological growth series", () => {
     const emptySeries = buildGrowthSeries([], 0);
-    expect(emptySeries).toEqual([{ label: "Current", score: 0, delta: 0 }]);
+    expect(emptySeries).toEqual([]);
 
     const series = buildGrowthSeries(
       [

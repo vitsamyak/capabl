@@ -1,0 +1,28 @@
+{
+  "taskId": "phase-11-02",
+  "title": "Wave 2: Multi-Source Legitimate Question Ingestion (>= 1,000 Problems) & Stdio Sandbox Harness",
+  "phase": "Phase 11",
+  "wave": 2,
+  "status": "planned",
+  "allowed_write_scope": [
+    "src/lib/sandbox/runner.ts",
+    "docker/sandbox-runner/server.mjs",
+    "src/lib/dsa/licensing.ts",
+    "src/lib/dsa/sources/taco.ts",
+    "src/lib/dsa/sources/codeforces.ts",
+    "src/lib/dsa/sources/atcoder.ts",
+    "src/lib/dsa/sources/mbpp.ts",
+    "src/lib/dsa/sources/exercism.ts",
+    "src/lib/dsa/ingest.ts",
+    "scripts/ingest-dsa-problems.ts",
+    "tests/dsa-ingestion.test.ts",
+    "tests/dsa-sandbox-stdio.test.ts",
+    ".gravitas/sessions/phase-11-02/**"
+  ],
+  "acceptanceCriteria": [
+    "Production (NODE_ENV === 'production') strictly forbids local Node --permission execution, requires isolated remote execution (SANDBOX_API_URL + SANDBOX_API_SECRET) with network isolation, CPU/memory/time/PID/output limits, and per-job isolation, and fails closed (503 / sandbox_unavailable) when unavailable.",
+    "Explicit per-source license and redistribution audit runs before ingestion; unclear/restricted sources or LeetCode rows are strictly excluded while verified attribution and license metadata are preserved.",
+    "Metadata-only items remain flagged metadataOnly=true and isRunnable=false; never fabricate missing statements or test cases.",
+    "Problems count toward the >= 600 Easy and >= 400 Medium (>= 1,000 total) target only when passing all completeness checks (complete statement + valid parsed test cases + supported stdio/function/expression harness + verified source attribution + verified redistribution license)."
+  ]
+}

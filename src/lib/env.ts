@@ -10,8 +10,6 @@ const REQUIRED_PROD_VARS = [
   "AUTH_SECRET",
   "AUTH_URL",
   "ENCRYPTION_KEY",
-  "SANDBOX_API_URL",
-  "SANDBOX_API_SECRET",
   "RESEND_API_KEY",
   "EMAIL_FROM",
 ] as const;
@@ -40,6 +38,16 @@ export function validateEnvironment(
       if (!env[key]?.trim()) {
         errors.push(`Missing required production variable: ${key}`);
       }
+    }
+
+    const hasCapablSandbox = Boolean(
+      env.SANDBOX_API_URL?.trim() && env.SANDBOX_API_SECRET?.trim()
+    );
+    const hasJudge0Sandbox = Boolean(env.JUDGE0_API_URL?.trim());
+    if (!hasCapablSandbox && !hasJudge0Sandbox) {
+      errors.push(
+        "Missing required production sandbox configuration: set SANDBOX_API_URL + SANDBOX_API_SECRET (or JUDGE0_API_URL)."
+      );
     }
 
     if (env.ALLOW_LOCAL_SANDBOX === "true") {

@@ -1,0 +1,38 @@
+{
+  "task_id": "phase-10-06",
+  "mode": "feature",
+  "objective": "Expand Workplace Task Simulations across 7 realistic engineering scenarios plus user-scoped AI custom scenario generation tailored to target role & Twin gaps, persist full weighted rubric breakdowns without word-count/keyword fallbacks, and improve AssessmentsHub validation/history UI.",
+  "acceptance_criteria": [
+    "All 7 realistic task types exist in seed catalog plus POST /api/assessments/workplace/generate creating user-scoped (ownerUserId) AI tasks isolated per account/Judge workspace",
+    "Gemini rubric grading persists full criteriaScores, strengths, improvements, and provider on Submission; AI outage returns HTTP 503 cleanly without saving fabricated scores",
+    "AssessmentsHub shows inline character counters (>=20 chars), full scenario titles, and persisted rubric details in History"
+  ],
+  "non_goals": [
+    "Do not leak custom scenarios across users/Judge sandboxes or emit word-count keyword heuristic fallback scores"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    "src/lib/assessments/",
+    "src/lib/ai/",
+    "src/app/api/assessments/",
+    "src/components/assessments/",
+    "tests/workplace-assessments.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

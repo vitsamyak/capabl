@@ -1,0 +1,18 @@
+{
+  "taskId": "phase-11-03",
+  "title": "Wave 3: Evidence-Aware Personalized Recommendation Engine & DSA Progress Aggregator",
+  "phase": "Phase 11",
+  "wave": 3,
+  "status": "planned",
+  "allowed_write_scope": [
+    "src/lib/dsa/recommendations.ts",
+    "src/lib/dsa/progress.ts",
+    "tests/dsa-recommendations.test.ts",
+    ".gravitas/sessions/phase-11-03/**"
+  ],
+  "acceptanceCriteria": [
+    "Recommendation engine synthesizes Resume, connected+consented GitHub, Digital Twin skills, and Coding History per user.",
+    "GitHub activity and repository languages inform technology familiarity only and MUST NOT independently establish or inflate DSA algorithmic proficiency; verified coding submissions and CAPABL assessments serve as stronger proficiency evidence.",
+    "Deterministic scoring & structured explanations (whyRecommended, targetSkill, currentProficiency, expectedDifficulty, learningObjective) work without Gemini; Gemini enhances coaching text only when configured."
+  ]
+}

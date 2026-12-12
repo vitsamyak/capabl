@@ -1,0 +1,35 @@
+{
+  "task_id": "redesign-phase-02",
+  "mode": "implement",
+  "objective": "Execute Phase 2 of CAPABL Visual Redesign: Transform CAPABL's 5 public-facing and onboarding experiences (Landing /, Project Overview /about-project, Authentication /auth & /auth/reset, Onboarding /onboarding, and Public Digital Twin /twin/[handle]) using Phase 1 Editorial Intelligence & Precision Developer Craft tokens, ReactBits (BlurText, ShinyText, SpotlightCard, LogoLoop, CountUp), Motion scroll storytelling, official Google/GitHub/tech Simple Icons (BrandIcon), and accessible Dialog/Tooltip primitives — while strictly preserving auth, APIs, DB schema, privacy, and existing tests.",
+  "acceptance_criteria": [
+    "Landing Page (/) redesigned with expressive typography + BlurText/ShinyText reveals, layered AmbientGradient + SubtleMesh backgrounds, interactive Digital Twin preview, and all 9 requested narrative sections with Motion scroll-triggered reveals and SpotlightCards while preserving the centered desktop & collapsible tablet/mobile navbar + test assertions",
+    "Project Overview (/about-project) redesigned as a judge-facing editorial presentation with scroll storytelling, architecture & verification diagrams, LogoLoop ecosystem strip with BrandIcons, responsive navigation (fixing 1024-1279px gap), truthful implementation status, and all existing route links/tests intact",
+    "Authentication (/auth & /auth/reset) redesigned with editorial split layout, official Google & GitHub Simple Icons (BrandIcon), Judge Demo access, animated form tabs/feedback, loading states, and responsive mobile layout preserving Auth.js & reset flows",
+    "Onboarding (/onboarding) redesigned with animated step transitions, clear step hierarchy, tactile skill selection, elevated resume PDF/DOCX dropzone, GitHub consent connection experience, Save & Exit, and full API preservation",
+    "Public Digital Twin (/twin/[handle]) redesigned as a premium verifiable public profile displaying readiness/overall gauges, domain breakdown, verified skills ledger, evidence sources & projects, BrandIcons, and strict non-accreditation & PII-exclusion privacy guarantees",
+    "npx prisma validate, npx tsc --noEmit, npm run lint, npm run test (including route-level regression tests), and npm run build all pass with zero errors",
+    "PHASE-02-SUMMARY.md, updated DESIGN.md, ROADMAP.md, STATE.md, and Gravitas verdict.json published; visual verification previews provided for review"
+  ],
+  "non_goals": [
+    "Do not redesign authenticated workspace pages (/dashboard, /twin, /assessments, /interview, /arena, /roadmap, /analytics, /settings) — those belong to Phases 3 & 4",
+    "Do not modify database schema, Prisma migrations, API routes, Auth.js logic, or Twin privacy rules"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/components/marketing/",
+    "src/components/auth/",
+    "src/components/onboarding/",
+    "src/components/twin/PublicTwinProfileView.tsx",
+    "src/components/LogoLoop.tsx",
+    "src/app/(marketing)/",
+    "src/app/(auth)/",
+    "src/app/(onboarding)/",
+    "src/app/twin/[handle]/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full"
+}

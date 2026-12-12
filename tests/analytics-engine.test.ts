@@ -49,9 +49,8 @@ describe("Career Analytics engine & /api/analytics route", () => {
     expect(snapshot?.summary.totalCompletedAssessments).toBe(0);
     expect(snapshot?.assessmentModes.every((m) => m.runs === 0 && m.averageScore === 0 && !m.hasData)).toBe(true);
     expect(snapshot?.historicalLog).toHaveLength(0);
-    expect(snapshot?.weeklyGrowth).toEqual([
-      { label: "Current", score: 0, delta: 0 },
-    ]);
+    expect(snapshot?.weeklyGrowth).toEqual([]);
+    expect(snapshot?.methodologyNotes.length).toBeGreaterThanOrEqual(3);
   });
 
   it("computes real cross-modal breakdowns, P75 gaps, strengths, and Weekly/Monthly curves", async () => {
@@ -163,20 +162,21 @@ describe("Career Analytics engine & /api/analytics route", () => {
     expect(snapshot?.assessmentModes.find((m) => m.id === "interview")?.averageScore).toBe(74);
     expect(snapshot?.coreStrengths[0]?.name).toBe("Distributed Systems");
     expect(snapshot?.growthAreas[0]?.name).toBe("Kubernetes");
-    expect(snapshot?.growthAreas[0]?.gap).toBe(-28);
+    expect(snapshot?.growthAreas[0]?.gap).toBe(28);
     expect(snapshot?.historicalLog.length).toBe(4);
     expect(snapshot?.weeklyGrowth.at(-1)?.score).toBe(76);
     expect(snapshot?.monthlyGrowth.at(-1)?.score).toBe(76);
 
-    const series = buildTrajectorySeries(
+    const seriesWithDrop = buildTrajectorySeries(
       [
-        { createdAt: "2026-11-10T00:00:00Z", scoreDelta: 5 },
-        { createdAt: "2026-12-01T00:00:00Z", scoreDelta: 3 },
+        { kind: "twin", createdAt: "2026-11-10T00:00:00Z", scoreDelta: 10 },
+        { kind: "twin", createdAt: "2026-12-01T00:00:00Z", scoreDelta: -4 },
       ],
-      80,
+      76,
       "monthly"
     );
-    expect(series).toHaveLength(2);
-    expect(series[1]?.score).toBe(80);
+    expect(seriesWithDrop).toHaveLength(2);
+    expect(seriesWithDrop[1]?.delta).toBe(-4);
+    expect(seriesWithDrop[1]?.score).toBe(76);
   });
 });

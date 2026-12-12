@@ -1,0 +1,40 @@
+{
+  "task_id": "phase-10-05",
+  "mode": "feature",
+  "objective": "Deliver multi-language original Easy/Medium/Hard coding challenges across TS/JS/Python/Go in the isolated remote sandbox, add rate-limited official Codeforces API catalog caching (zero unauthorized scraping), surface stdout/stderr console output, and use genuine Gemini code review without regex complexity guesses.",
+  "acceptance_criteria": [
+    "Structured I/O test harnesses work across TS/JS/Python/Go inside isolated remote container sandbox; production remains fail-closed if SANDBOX_API_URL unavailable",
+    "Official Codeforces API respects 1 req / 2s throttling + PostgreSQL caching with clear External Practice labeling and zero HTML scraping",
+    "If Gemini AI review is unavailable after sandbox tests run, real pass/fail + stdout/stderr render with aiReviewStatus='unavailable' and zero fake scores"
+  ],
+  "non_goals": [
+    "Do not execute untrusted code inside Next.js server, do not scrape LeetCode HTML, and do not re-introduce cdn.jsdelivr.net for Monaco"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    "src/lib/assessments/",
+    "src/lib/sandbox/",
+    "src/lib/ai/evaluate-submission.ts",
+    "src/app/api/arena/",
+    "src/components/arena/",
+    "docker/sandbox-runner/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

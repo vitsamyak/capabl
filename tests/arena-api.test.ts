@@ -56,7 +56,7 @@ describe("AI/heuristic code review safety & fallback", () => {
     expect(closingCount).toBe(1);
   });
 
-  it("caps fallback codeQualityScore fairly when tests fail (0 passed)", async () => {
+  it("returns aiReviewStatus='unavailable' and null scores when Gemini is unavailable (no fake heuristic)", async () => {
     delete process.env.GEMINI_API_KEY;
     const evalRes = await evaluateCodeSubmission({
       challengeTitle: "LRU Cache",
@@ -68,8 +68,11 @@ describe("AI/heuristic code review safety & fallback", () => {
       results: [{ id: "1", name: "Case 1", passed: false, durationMs: 2 }],
     });
 
-    expect(evalRes.provider).toBe("deterministic-fallback");
-    expect(evalRes.codeQualityScore).toBeLessThanOrEqual(35);
+    expect(evalRes.aiReviewStatus).toBe("unavailable");
+    expect(evalRes.provider).toBe("none");
+    expect(evalRes.codeQualityScore).toBeNull();
+    expect(evalRes.timeComplexity).toBeNull();
+    expect(evalRes.feedback).toBeNull();
   });
 });
 
@@ -259,6 +262,7 @@ function hasCircularDependency(edges) {
     expect(res.status).toBe(201);
     expect(body.execution.status).toBe("passed");
     expect(body.execution.passedCount).toBe(2);
+    expect(body.evaluation.aiReviewStatus).toBe("unavailable");
     expect(mockSubmissionCreate).toHaveBeenCalledTimes(1);
     expect(mockTwinSkillUpsert).toHaveBeenCalledWith(
       expect.objectContaining({

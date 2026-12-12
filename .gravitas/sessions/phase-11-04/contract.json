@@ -1,0 +1,25 @@
+{
+  "taskId": "phase-11-04",
+  "title": "Wave 4: Paginated Problem Bank, Run/Submit, Recommendations, Progress & Sync APIs",
+  "phase": "Phase 11",
+  "wave": 4,
+  "status": "planned",
+  "allowed_write_scope": [
+    "src/lib/validation.ts",
+    "src/lib/twin/engine.ts",
+    "src/lib/analytics/engine.ts",
+    "src/lib/dsa/problems.ts",
+    "src/app/api/problems/**",
+    "tests/dsa-api.test.ts",
+    ".gravitas/sessions/phase-11-04/**"
+  ],
+  "acceptanceCriteria": [
+    "Paginated GET /api/problems supports search (title/description), difficulty, topic, source, solved/unsolved status, tabs (recommended, all, daily, recent, random), and stable sorting, strictly separating metadata-only items.",
+    "GET /api/problems/[id] (by id or slug), GET /api/problems/topics, GET /api/problems/stats, GET /api/problems/recommendations, and POST /api/problems/recommendations/refresh work with strict user ownership.",
+    "POST /api/problems/run executes sample cases only; POST /api/problems/submit executes sample + hidden cases, masks hidden case details, prevents duplicate rapid submissions, persists progress, and invalidates stale recommendations.",
+    "Hidden test cases are strictly excluded from list, detail, run, and submit browser payloads.",
+    "POST /run and /submit enforce production fail-closed remote sandbox checks (503 when unavailable, never running local Node sandbox in production).",
+    "Digital Twin Integrity: opening/viewing a problem, running sample tests, or failing attempts never increase proficiency; only meaningful verified submission passes update DSA-related TwinSkill records and activity telemetry.",
+    "Legacy AssessmentChallenge and Submission workflows plus Judge Demo isolation and reset remain intact."
+  ]
+}

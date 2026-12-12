@@ -13,10 +13,14 @@ export async function GET() {
 
   const [challenges, submissions] = await Promise.all([
     db.assessmentChallenge.findMany({
+      where: {
+        OR: [{ ownerUserId: null }, { ownerUserId: session.user.id }],
+      },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
         slug: true,
+        ownerUserId: true,
         title: true,
         kind: true,
         difficulty: true,
@@ -38,6 +42,10 @@ export async function GET() {
         timeComplexity: true,
         spaceComplexity: true,
         aiFeedback: true,
+        rubricBreakdown: true,
+        provider: true,
+        aiProvider: true,
+        aiModel: true,
         status: true,
         createdAt: true,
         challenge: {

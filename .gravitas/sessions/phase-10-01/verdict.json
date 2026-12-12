@@ -1,0 +1,13 @@
+{
+  "task_id": "phase-10-01",
+  "verdict": "PASS",
+  "summary": "Created centralized Plain English copy system (src/lib/copy/plain-english.ts) and ServiceStatusAlert, rewrote all 18 audited user-facing components/pages in clear non-jargon English without altering the dark editorial visual design, and fixed dead/misleading UI controls (TopBar search/notifications, Sidebar fake 12% readiness bar, Settings un-awaited password form & hardcoded capabl.ai URL, reset page missing-token banner, Landing sample preview labels & clickable bento/footer links).",
+  "verification": {
+    "typescript": "npx tsc --noEmit -> exit 0",
+    "eslint": "npm run lint -> exit 0",
+    "vitest": "npm run test -> 23/23 files, 99/99 tests passed (including tests/plain-english-copy.test.ts)"
+  },
+  "integrations": {
+    "plain_english_system": "implemented + locally_verified"
+  }
+}

@@ -122,15 +122,16 @@ function attemptEscape() {
     expect(res.passedCount).toBe(0);
   }, 6000);
 
-  it("returns explicit sandbox_unavailable when Python/Go executed without SANDBOX_API_URL", async () => {
+  it("returns explicit sandbox_unavailable when an unverified/missing local runtime (e.g. Go without host binary) is executed without SANDBOX_API_URL", async () => {
     delete process.env.SANDBOX_API_URL;
     const res = await runCodeInSandbox({
-      language: "python",
-      code: "print(1)",
+      language: "go",
+      code: "package main\nfunc main() {}",
       testCases: lruChallenge.testCases,
     });
 
     expect(res.status).toBe("sandbox_unavailable");
+    expect(res.verdict).toBe("Internal Execution Error");
     expect(res.passedCount).toBe(0);
     expect(WORKPLACE_SCENARIOS_SEED.length).toBeGreaterThanOrEqual(3);
   });

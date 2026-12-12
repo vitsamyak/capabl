@@ -1,0 +1,40 @@
+{
+  "task_id": "phase-10-07",
+  "mode": "feature",
+  "objective": "Replace sample benchmarks, ungrounded 35/25/25/15 weights, and 4-role hardcoded roadmap templates with activity-derived Analytics (including explicit formula documentation & true empty states) and dynamic AI Career Roadmaps supporting any target role with wipe confirmation.",
+  "acceptance_criteria": [
+    "analytics/engine.ts computes every metric strictly from persisted DB records, preserves negative deltas, removes minimum 55 floors & fake P75 tables, and exposes methodologyNotes rendered in UI",
+    "Empty workspaces display genuine empty states across all charts and Growth Areas instead of misleading placeholders",
+    "roadmap/engine.ts generates AI learning milestones for any target role, syncs progress from completed activities, fails honestly on 503, and requires confirmation before replacing checked tasks"
+  ],
+  "non_goals": [
+    "Do not retain fabricated static P75 role tables or overwrite active user roadmaps without explicit confirmation"
+  ],
+  "risk": "medium",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/lib/analytics/",
+    "src/lib/roadmap/",
+    "src/app/api/analytics/",
+    "src/app/api/roadmap/",
+    "src/components/analytics/",
+    "src/components/charts/",
+    "src/components/roadmap/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

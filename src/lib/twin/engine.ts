@@ -1,3 +1,4 @@
+import "server-only";
 import { db } from "@/lib/db";
 
 export const CANONICAL_DOMAINS = [
@@ -29,6 +30,10 @@ export interface TwinSkillInput {
   targetBenchmark: number;
   verificationStatus: string;
   confidence: number;
+  rationale?: string | null;
+  sourceKind?: string | null;
+  aiProvider?: string | null;
+  aiModel?: string | null;
   artifacts: Array<{
     id: string;
     type: string;
@@ -37,6 +42,15 @@ export interface TwinSkillInput {
     sourceUrl: string | null;
     verified: boolean;
   }>;
+}
+
+export interface ScoreCalculationBreakdown {
+  baseSkillAverage: number;
+  verifiedShareBonus: number;
+  proofEvidenceBonus: number;
+  totalSkills: number;
+  verifiedSkills: number;
+  steps: string[];
 }
 
 export interface DomainMetric {
@@ -88,6 +102,7 @@ export interface TwinArtifactSummary {
   sourceUrl: string | null;
   verified: boolean;
   techStack: string[];
+  summary?: string | null;
   createdAt: string;
 }
 
@@ -110,7 +125,11 @@ export interface TwinDashboardSnapshot {
     overallScore: number;
     readinessScore: number;
     status: string;
-    lastSyncedAt: string;
+    aiStatus?: string | null;
+    aiProvider?: string | null;
+    aiModel?: string | null;
+    scoreBreakdown?: ScoreCalculationBreakdown | null;
+    lastSyncedAt: string | null;
   };
   counts: {
     skillsCount: number;
@@ -199,26 +218,61 @@ export function computeOverallAndReadiness(params: {
   artifactsCount: number;
   submissionsCount: number;
   interviewsCount: number;
-}): { overallScore: number; readinessScore: number } {
+}): {
+  overallScore: number;
+  readinessScore: number;
+  breakdown: ScoreCalculationBreakdown;
+} {
   const { skills, artifactsCount, submissionsCount, interviewsCount } = params;
   if (skills.length === 0) {
-    return { overallScore: 0, readinessScore: 0 };
+    return {
+      overallScore: 0,
+      readinessScore: 0,
+      breakdown: {
+        baseSkillAverage: 0,
+        verifiedShareBonus: 0,
+        proofEvidenceBonus: 0,
+        totalSkills: 0,
+        verifiedSkills: 0,
+        steps: [
+          "No skills tracked yet. Add your work or take a test to compute your score.",
+        ],
+      },
+    };
   }
 
   const baseAvg =
     skills.reduce((sum, item) => sum + item.score, 0) / skills.length;
-  const verifiedRatio =
-    skills.filter((s) => s.verificationStatus === "Verified").length /
-    skills.length;
+  const verifiedSkills = skills.filter(
+    (s) => s.verificationStatus === "Verified"
+  ).length;
+  const verifiedRatio = verifiedSkills / skills.length;
+  const verifiedShareBonus = Number((verifiedRatio * 4).toFixed(1));
 
-  const overallScore = clampScore(baseAvg + verifiedRatio * 4);
-  const proofBonus = Math.min(
+  const overallScore = clampScore(baseAvg + verifiedShareBonus);
+  const proofBonusRaw = Math.min(
     12,
     artifactsCount * 1.5 + submissionsCount * 3 + interviewsCount * 3
   );
-  const readinessScore = clampScore(overallScore + proofBonus);
+  const proofEvidenceBonus = Number(proofBonusRaw.toFixed(1));
+  const readinessScore = clampScore(overallScore + proofEvidenceBonus);
 
-  return { overallScore, readinessScore };
+  return {
+    overallScore,
+    readinessScore,
+    breakdown: {
+      baseSkillAverage: Math.round(baseAvg),
+      verifiedShareBonus,
+      proofEvidenceBonus,
+      totalSkills: skills.length,
+      verifiedSkills,
+      steps: [
+        `Average across ${skills.length} tracked skill(s): ${Math.round(baseAvg)}/100.`,
+        `Tested skill verification bonus (${verifiedSkills}/${skills.length} tested): +${verifiedShareBonus} pts.`,
+        `Supporting proof bonus (${artifactsCount} files/repos, ${submissionsCount} assessments, ${interviewsCount} interviews, capped at +12): +${proofEvidenceBonus} pts.`,
+      ],
+    },
+  };
 }
 
 export function deriveRecommendedActions(params: {
@@ -282,25 +336,22 @@ export function buildGrowthSeries(
   currentScore: number
 ): GrowthPoint[] {
   if (events.length === 0) {
-    return [{ label: "Current", score: currentScore, delta: 0 }];
+    return [];
   }
 
   const chronological = [...events].reverse().slice(-6);
-  let running = Math.max(
-    0,
-    currentScore -
-      chronological.reduce(
-        (sum, e) => sum + (typeof e.scoreDelta === "number" ? e.scoreDelta : 0),
-        0
-      )
+  const totalDelta = chronological.reduce(
+    (sum, e) => sum + (typeof e.scoreDelta === "number" ? e.scoreDelta : 0),
+    0
   );
+  let running = Math.max(0, currentScore - totalDelta);
 
   return chronological.map((evt, idx) => {
     const delta = typeof evt.scoreDelta === "number" ? Math.round(evt.scoreDelta) : 0;
     if (idx === chronological.length - 1) {
       running = currentScore;
     } else {
-      running = clampScore(running + (delta > 0 && delta <= 25 ? delta : 2));
+      running = clampScore(running + delta);
     }
     return {
       label: new Date(evt.createdAt).toLocaleDateString("en-US", {
@@ -325,6 +376,18 @@ function extractTechStackFromMeta(meta: unknown): string[] {
     tags.push(...obj.topics.filter((t): t is string => typeof t === "string"));
   }
   return Array.from(new Set(tags)).slice(0, 5);
+}
+
+function extractSummaryFromMeta(meta: unknown): string | null {
+  if (!meta || typeof meta !== "object") return null;
+  const obj = meta as Record<string, unknown>;
+  if (typeof obj.summary === "string" && obj.summary.trim()) {
+    return obj.summary.trim().slice(0, 300);
+  }
+  if (typeof obj.description === "string" && obj.description.trim()) {
+    return obj.description.trim().slice(0, 300);
+  }
+  return null;
 }
 
 export async function buildTwinDashboardData(
@@ -353,6 +416,10 @@ export async function buildTwinDashboardData(
           overallScore: true,
           readinessScore: true,
           status: true,
+          aiStatus: true,
+          aiProvider: true,
+          aiModel: true,
+          scoreBreakdown: true,
           lastSyncedAt: true,
           skills: {
             orderBy: { score: "desc" },
@@ -362,6 +429,10 @@ export async function buildTwinDashboardData(
               targetBenchmark: true,
               verificationStatus: true,
               confidence: true,
+              rationale: true,
+              sourceKind: true,
+              aiProvider: true,
+              aiModel: true,
               skill: {
                 select: { id: true, name: true, slug: true, domain: true },
               },
@@ -448,6 +519,24 @@ export async function buildTwinDashboardData(
 
   if (!user) return null;
 
+  const dsaProblemSubmissions =
+    typeof db.problemSubmission?.findMany === "function"
+      ? await db.problemSubmission.findMany({
+          where: { userId, status: "passed" },
+          orderBy: { createdAt: "desc" },
+          take: 10,
+          select: {
+            id: true,
+            passedCount: true,
+            totalCount: true,
+            codeQualityScore: true,
+            status: true,
+            createdAt: true,
+            problem: { select: { title: true, difficulty: true } },
+          },
+        })
+      : [];
+
   const activeTwin = user.digitalTwins[0] ?? null;
 
   const mappedSkills: TwinSkillInput[] = (activeTwin?.skills ?? []).map((ts) => ({
@@ -459,6 +548,10 @@ export async function buildTwinDashboardData(
     targetBenchmark: ts.targetBenchmark,
     verificationStatus: ts.verificationStatus,
     confidence: ts.confidence,
+    rationale: ts.rationale,
+    sourceKind: ts.sourceKind,
+    aiProvider: ts.aiProvider,
+    aiModel: ts.aiModel,
     artifacts: ts.evidenceLinks.map((link) => link.artifact),
   }));
 
@@ -471,6 +564,7 @@ export async function buildTwinDashboardData(
       sourceUrl: art.sourceUrl,
       verified: art.verified,
       techStack: extractTechStackFromMeta(art.metadata),
+      summary: extractSummaryFromMeta(art.metadata),
       createdAt: art.createdAt.toISOString(),
     })
   );
@@ -492,6 +586,17 @@ export async function buildTwinDashboardData(
       title: sub.challenge.title,
       category: "Technical" as const,
       status: sub.status === "passed" ? "Verified" : "Submitted",
+      scoreLabel:
+        typeof sub.codeQualityScore === "number"
+          ? `${sub.codeQualityScore}/100`
+          : `${sub.passedCount}/${sub.totalCount} tests`,
+      createdAt: sub.createdAt.toISOString(),
+    })),
+    ...dsaProblemSubmissions.map((sub) => ({
+      id: sub.id,
+      title: `${sub.problem.title} (${sub.problem.difficulty})`,
+      category: "Technical" as const,
+      status: "Verified",
       scoreLabel:
         typeof sub.codeQualityScore === "number"
           ? `${sub.codeQualityScore}/100`
@@ -561,7 +666,22 @@ export async function buildTwinDashboardData(
       overallScore,
       readinessScore,
       status: activeTwin?.status ?? "pending",
-      lastSyncedAt: (activeTwin?.lastSyncedAt ?? new Date()).toISOString(),
+      aiStatus: activeTwin?.aiStatus ?? null,
+      aiProvider: activeTwin?.aiProvider ?? null,
+      aiModel: activeTwin?.aiModel ?? null,
+      scoreBreakdown:
+        activeTwin?.scoreBreakdown &&
+        typeof activeTwin.scoreBreakdown === "object"
+          ? (activeTwin.scoreBreakdown as unknown as ScoreCalculationBreakdown)
+          : computeOverallAndReadiness({
+              skills: mappedSkills,
+              artifactsCount: mappedArtifacts.length,
+              submissionsCount: user.submissions.length,
+              interviewsCount: user.interviewSessions.length,
+            }).breakdown,
+      lastSyncedAt: activeTwin?.lastSyncedAt
+        ? activeTwin.lastSyncedAt.toISOString()
+        : null,
     },
     counts: {
       skillsCount: mappedSkills.length,
@@ -573,7 +693,7 @@ export async function buildTwinDashboardData(
       certificatesCount: mappedArtifacts.filter((a) => a.type === "certificate")
         .length,
       reposCount: mappedArtifacts.filter((a) => a.type === "github_repo").length,
-      assessmentsCount: user.submissions.length,
+      assessmentsCount: user.submissions.length + dsaProblemSubmissions.length,
       interviewsCount: user.interviewSessions.length,
       milestoneTotal: milestones.length,
       milestoneCompleted,
@@ -585,7 +705,7 @@ export async function buildTwinDashboardData(
       onboardingCompleted: user.onboardingCompleted,
       artifactsCount: mappedArtifacts.length,
       skills: mappedSkills,
-      submissionsCount: user.submissions.length,
+      submissionsCount: user.submissions.length + dsaProblemSubmissions.length,
       interviewsCount: user.interviewSessions.length,
     }),
     recentEvaluations,
@@ -634,11 +754,17 @@ export async function recalculateDigitalTwin(userId: string) {
 
   const activeTwin = user.digitalTwins[0];
   const targetRole = user.targetRole || "Senior Full-Stack Engineer";
+  const passedDsaSubmissionsCount =
+    typeof db.problemSubmission?.count === "function"
+      ? await db.problemSubmission.count({
+          where: { userId, status: "passed" },
+        })
+      : 0;
 
   const { overallScore, readinessScore } = computeOverallAndReadiness({
     skills: activeTwin?.skills ?? [],
     artifactsCount: user._count.evidenceArtifacts,
-    submissionsCount: user._count.submissions,
+    submissionsCount: user._count.submissions + passedDsaSubmissionsCount,
     interviewsCount: user._count.interviewSessions,
   });
 
@@ -692,8 +818,8 @@ export async function recalculateDigitalTwin(userId: string) {
       data: {
         userId,
         kind: "twin_recalculated",
-        title: "Digital Twin recalculated",
-        description: `Deterministic score updated to ${overallScore}/100 (Readiness ${readinessScore}%) across ${user._count.evidenceArtifacts} artifact(s).`,
+        title: "Digital Twin updated",
+        description: `Overall score updated to ${overallScore}/100 (Job readiness ${readinessScore}%) across ${user._count.evidenceArtifacts} item(s).`,
         scoreDelta: delta,
       },
     });

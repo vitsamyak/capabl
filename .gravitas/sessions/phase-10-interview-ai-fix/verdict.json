@@ -1,0 +1,25 @@
+{
+  "task_id": "phase-10-interview-ai-fix",
+  "verdict": "PASS",
+  "verifiedAt": "2026-12-06T08:37:00Z",
+  "rootCause": "runStructuredGemini (src/lib/ai/client.ts) passed responseMimeType: 'application/json' without passing responseJsonSchema, causing gemini-3.5-flash to emit recommendedSteps and skillSignals as string[] arrays on evaluateCompletedInterview, failing Zod validation with AI_INVALID_RESPONSE (HTTP 503). Tight max string caps and 20-24s timeouts also increased risk of schema rejections on multi-turn transcripts.",
+  "fix": [
+    "Pass z.toJSONSchema(schema, { unrepresentable: 'any' }) as responseJsonSchema in runStructuredGemini()",
+    "Attach AbortController signal + raise default timeout to 30s (35s evaluation, 25s interview open/turn)",
+    "Add safe diagnostic logging (ai.not_configured, ai.empty_response, ai.invalid_json, ai.schema_validation_failed with issuePaths, ai.request_failed) without exposing keys, tokens, or user answers",
+    "Widen interview schema string length bounds safely in src/lib/ai/interview-engine.ts"
+  ],
+  "liveGeminiVerification": {
+    "model": "gemini-3.5-flash",
+    "generateInterviewOpening": "LIVE_OPEN: true (Technical Leadership & Alignment)",
+    "generateNextInterviewTurn": "LIVE_TURN: true (PostgreSQL Optimization & Database Performance Trade-offs)",
+    "evaluateCompletedInterview": "LIVE_EVAL: true (overall=58, tech=72, problemSolving=65, comm=50, clarity=55, accuracy=78, recommendedStepsLen=269, skillSignalsCount=2)"
+  },
+  "checks": {
+    "prismaValidate": "PASS",
+    "tsc": "PASS",
+    "eslint": "PASS",
+    "vitest": "29 passed (29 files), 130 passed (130 tests)",
+    "nextBuild": "PASS"
+  }
+}

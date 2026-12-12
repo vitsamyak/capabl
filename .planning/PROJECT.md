@@ -56,7 +56,8 @@ Transform unverified potential into measurable, artifact-linked proof of enginee
 - [x] AI assessment engines via Gemini API & deterministic fallbacks (skill extraction, technical interview simulation, workplace task evaluation, roadmap milestone generation)
 - [x] Sandboxed practical coding arena with Monaco Editor (`04-04` Focus Mode & Resizable 3-Panel layout) and deterministic test execution
 - [x] Continuous Digital Twin recalculation, skill gap analysis, career readiness scoring, and analytics visualizations (Recharts)
-- [ ] Pending final sign-off & external infra: human visual verification of `04-03` (`/assessments`) & Phase 7 Wave 6 CSP/Auth checks + live hosted deployment of `SANDBOX_API_URL` and production SaaS credentials
+- [x] **Phase 10 Waves 1–8 Implemented (`10-VERIFICATION.md`):** Real Intelligence & Plain English Transformation (`10-01`..`10-08` complete, `10-09` awaiting human visual approval — zero silent deterministic AI fallbacks, Gemini AI gateway with `503` honesty, structured resume review, deep ETag/rate-limited GitHub intelligence, adaptive 6-category AI interview, Easy/Medium/Hard Coding Arena + Codeforces metadata cache + remote sandbox guards, custom AI workplace scenarios, formula-transparent Analytics, open-role Roadmaps, PostgreSQL `BackgroundJob` adaptive polling queue, and Plain English UI copy)
+- [ ] Pending final sign-off & external infra: human visual walkthrough of Phase 10 (`10-09`) & `04-03` + hosted deployment of `SANDBOX_API_URL`, `GITHUB_CLIENT_ID`, `GOOGLE_CLIENT_ID`, `UPSTASH_REDIS_*`, `RESEND_API_KEY`, and `ENCRYPTION_KEY`
 
 ### Out of Scope
 

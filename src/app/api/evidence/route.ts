@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { touchUserEvidenceTimestamp } from "@/lib/jobs/runner";
 import { triggerContinuousProfileSync } from "@/lib/roadmap/engine";
 import { demoForbiddenResponse } from "@/lib/security/demo-guard";
 import { evidenceCreateSchema } from "@/lib/validation";
@@ -71,6 +72,7 @@ export async function POST(req: Request) {
       select: ARTIFACT_SELECT,
     });
 
+    await touchUserEvidenceTimestamp(session.user.id);
     await triggerContinuousProfileSync(session.user.id, {
       kind: "evidence_added",
       title: `Evidence Added: ${title}`,
@@ -129,6 +131,7 @@ export async function DELETE(req: Request) {
     where: { id: existing.id },
   });
 
+  await touchUserEvidenceTimestamp(session.user.id);
   await triggerContinuousProfileSync(session.user.id, {
     kind: "evidence_removed",
     title: "Evidence Artifact Removed",

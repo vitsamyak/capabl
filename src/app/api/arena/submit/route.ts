@@ -78,9 +78,15 @@ export async function POST(req: Request) {
           error: execution.error || "Sandbox unavailable for this language.",
           execution,
         },
-        { status: 422 }
+        { status: 503 }
       );
     }
+
+    const isAccepted =
+      execution.status === "passed" &&
+      execution.verdict === "Accepted" &&
+      execution.totalCount > 0 &&
+      execution.passedCount === execution.totalCount;
 
     const evaluation = await evaluateCodeSubmission({
       challengeTitle: challenge.title,
@@ -107,7 +113,13 @@ export async function POST(req: Request) {
         ? constraints.skillName
         : "Data Structures & Systems";
 
-    const status = execution.status === "passed" ? "passed" : "failed";
+    const status = isAccepted
+      ? "passed"
+      : execution.status === "timeout"
+        ? "timeout"
+        : execution.status === "error"
+          ? "error"
+          : "failed";
 
     const submission = await db.$transaction(async (tx) => {
       const created = await tx.submission.create({
@@ -122,6 +134,9 @@ export async function POST(req: Request) {
           timeComplexity: evaluation.timeComplexity,
           spaceComplexity: evaluation.spaceComplexity,
           aiFeedback: evaluation.feedback,
+          aiReviewStatus: evaluation.aiReviewStatus,
+          aiProvider: evaluation.provider,
+          aiModel: evaluation.model,
           status,
         },
         select: {
@@ -134,78 +149,82 @@ export async function POST(req: Request) {
           timeComplexity: true,
           spaceComplexity: true,
           aiFeedback: true,
+          aiReviewStatus: true,
+          aiProvider: true,
+          aiModel: true,
           status: true,
           createdAt: true,
         },
       });
 
-      const activeTwin = await tx.digitalTwin.findFirst({
-        where: { userId, status: "active" },
-        orderBy: { updatedAt: "desc" },
-        select: { id: true },
-      });
+      if (isAccepted) {
+        const activeTwin = await tx.digitalTwin.findFirst({
+          where: { userId, status: "active" },
+          orderBy: { updatedAt: "desc" },
+          select: { id: true },
+        });
 
-      const twinId =
-        activeTwin?.id ??
-        (
-          await tx.digitalTwin.create({
-            data: { userId, version: "v1.0", status: "active" },
-            select: { id: true },
-          })
-        ).id;
+        const twinId =
+          activeTwin?.id ??
+          (
+            await tx.digitalTwin.create({
+              data: { userId, version: "v1.0", status: "active" },
+              select: { id: true },
+            })
+          ).id;
 
-      const skill = await tx.skill.upsert({
-        where: { slug: skillSlug },
-        update: { name: skillName, domain },
-        create: { slug: skillSlug, name: skillName, domain },
-      });
+        const skill = await tx.skill.upsert({
+          where: { slug: skillSlug },
+          update: { name: skillName, domain },
+          create: { slug: skillSlug, name: skillName, domain },
+        });
 
-      const targetScore =
-        status === "passed"
-          ? Math.max(75, evaluation.codeQualityScore)
-          : Math.max(40, Math.round(evaluation.codeQualityScore * 0.7));
+        const targetScore =
+          typeof evaluation.codeQualityScore === "number"
+            ? Math.max(75, Math.round(85 * 0.4 + evaluation.codeQualityScore * 0.6))
+            : 85;
 
-      const existingTwinSkill = await tx.twinSkill.findUnique({
-        where: { twinId_skillId: { twinId, skillId: skill.id } },
-        select: { score: true, verificationStatus: true },
-      });
+        const existingTwinSkill = await tx.twinSkill.findUnique({
+          where: { twinId_skillId: { twinId, skillId: skill.id } },
+          select: { score: true },
+        });
 
-      await tx.twinSkill.upsert({
-        where: { twinId_skillId: { twinId, skillId: skill.id } },
-        update: {
-          score: existingTwinSkill
-            ? Math.max(existingTwinSkill.score, targetScore)
-            : targetScore,
-          verificationStatus:
-            status === "passed"
-              ? "Verified"
-              : existingTwinSkill?.verificationStatus ?? "Inferred",
-          confidence: status === "passed" ? 0.92 : 0.65,
-        },
-        create: {
-          twinId,
-          skillId: skill.id,
-          score: targetScore,
-          targetBenchmark: 80,
-          verificationStatus: status === "passed" ? "Verified" : "Inferred",
-          confidence: status === "passed" ? 0.92 : 0.65,
-        },
-      });
+        await tx.twinSkill.upsert({
+          where: { twinId_skillId: { twinId, skillId: skill.id } },
+          update: {
+            score: existingTwinSkill
+              ? Math.max(existingTwinSkill.score, targetScore)
+              : targetScore,
+            verificationStatus: "Verified",
+            confidence: 0.92,
+          },
+          create: {
+            twinId,
+            skillId: skill.id,
+            score: targetScore,
+            targetBenchmark: 80,
+            verificationStatus: "Verified",
+            confidence: 0.92,
+          },
+        });
 
-      await tx.twinActivityEvent.create({
-        data: {
-          userId,
-          kind: "coding_assessment",
-          title: `Coding Arena: ${challenge.title}`,
-          description: `${execution.passedCount}/${execution.totalCount} tests passed • Quality ${evaluation.codeQualityScore}/100 (${evaluation.provider})`,
-          scoreDelta: status === "passed" ? 4 : 1,
-        },
-      });
+        await tx.twinActivityEvent.create({
+          data: {
+            userId,
+            kind: "coding_assessment",
+            title: `Coding Arena: ${challenge.title}`,
+            description: `${execution.passedCount}/${execution.totalCount} tests passed (${parsed.data.language}) • Quality ${evaluation.codeQualityScore ?? "pending"}/100 (${evaluation.provider})`,
+            scoreDelta: 4,
+          },
+        });
+      }
 
       return created;
     });
 
-    await recalculateDigitalTwin(userId);
+    if (isAccepted) {
+      await recalculateDigitalTwin(userId);
+    }
 
     return NextResponse.json(
       {

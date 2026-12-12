@@ -1,0 +1,41 @@
+{
+  "task_id": "redesign-phase-01",
+  "mode": "implement",
+  "objective": "Execute Phase 1 of CAPABL Visual Redesign (Editorial Intelligence & Precision Developer Craft): Typography system, centralized WCAG AA color tokens, layered surface architecture, reusable UI primitives (Card, InteractiveCard, Button, Badge, SectionHeading, EmptyState, LoadingState, Tooltip, Dialog), reusable Background system, global MotionConfig reducedMotion=user & variants, standardized Lucide + Simple Icons BrandIcons, and Phase 1 docs/tests — without modifying individual pages or business/auth/API/DB logic.",
+  "acceptance_criteria": [
+    "src/lib/design/tokens.ts and src/app/globals.css define centralized semantic color, surface, border, typography, radius, and ambient tokens including WCAG AA muted text (#8E8C86 >= 5.01:1 on #1D1D1D)",
+    "src/app/layout.tsx loads Manrope (500-800), Inter (400-700), JetBrains Mono (400-600) and mounts global MotionProvider (MotionConfig reducedMotion='user')",
+    "Reusable UI primitives implemented cleanly in src/components/ui/: Card/InteractiveCard, Button, Badge, SectionHeading, Typography, EmptyState, LoadingState, Tooltip (@base-ui/react), Dialog (@base-ui/react)",
+    "Reusable Background components implemented cleanly in src/components/backgrounds/: AmbientGradientBackground, SubtleMeshBackground, SectionTransition",
+    "Unified motion foundation in src/lib/motion/tokens.ts and src/lib/motion/variants.ts with @media (prefers-reduced-motion: reduce) CSS fallback in globals.css",
+    "Consistent Lucide wrapper/tokens (strokeWidth=1.6) and official Simple Icons BrandIcons component in src/components/brand/BrandIcons.tsx",
+    "Zero individual pages redesigned and zero changes to API routes, auth, Prisma schema, or business logic",
+    "PHASE-01-SUMMARY.md, updated .planning/research/DESIGN.md, .planning/design-audit/DESIGN-TOKENS.md, updated .planning/STATE.md, and Gravitas verdict.json complete",
+    "npx prisma validate, npx tsc --noEmit, npm run lint, npm run test, and npm run build all pass with zero errors"
+  ],
+  "non_goals": [
+    "Do not redesign individual application pages yet (Pages are Phases 2-4)",
+    "Do not alter authentication, API routes, Prisma schema, or business logic",
+    "Do not add heavy animation dependencies or animate inside Monaco Editor"
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "src/app/globals.css",
+    "src/app/layout.tsx",
+    "src/lib/design/",
+    "src/lib/motion/",
+    "src/components/ui/",
+    "src/components/backgrounds/",
+    "src/components/brand/",
+    "src/components/providers/",
+    "src/components/SpotlightCard.tsx",
+    "src/components/ShinyText.tsx",
+    "tests/",
+    ".planning/",
+    ".gravitas/",
+    "package.json",
+    "package-lock.json"
+  ],
+  "verification": "full"
+}

@@ -1,3 +1,4 @@
+import "server-only";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import GitHub from "next-auth/providers/github";
@@ -5,29 +6,33 @@ import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { db } from "@/lib/db";
 import { authorizeJudgeDemoProof } from "@/lib/demo/judge-auth";
+import { syncGitHubUserIdentity } from "@/lib/github/connection";
 import { encryptSecret } from "@/lib/security/crypto";
 import {
   authorizeCredentials,
   isSessionInvalidatedByPasswordReset,
 } from "@/lib/security/credentials-auth";
 
+function secureAccountTokens<T extends Record<string, unknown>>(account: T): T {
+  return {
+    ...account,
+    ...(typeof account.access_token === "string"
+      ? { access_token: encryptSecret(account.access_token) }
+      : {}),
+    ...(typeof account.refresh_token === "string"
+      ? { refresh_token: encryptSecret(account.refresh_token) }
+      : {}),
+    ...(typeof account.id_token === "string"
+      ? { id_token: encryptSecret(account.id_token) }
+      : {}),
+  };
+}
+
 const baseAdapter = PrismaAdapter(db);
 const encryptedAdapter: typeof baseAdapter = {
   ...baseAdapter,
   linkAccount(account) {
-    const securedAccount = {
-      ...account,
-      ...(typeof account.access_token === "string"
-        ? { access_token: encryptSecret(account.access_token) }
-        : {}),
-      ...(typeof account.refresh_token === "string"
-        ? { refresh_token: encryptSecret(account.refresh_token) }
-        : {}),
-      ...(typeof account.id_token === "string"
-        ? { id_token: encryptSecret(account.id_token) }
-        : {}),
-    };
-    return baseAdapter.linkAccount!(securedAccount);
+    return baseAdapter.linkAccount!(secureAccountTokens(account));
   },
 };
 
@@ -177,17 +182,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   events: {
     async linkAccount({ user, account, profile }) {
       if (account.provider === "github" && user.id) {
-        const login =
-          profile && typeof (profile as { login?: unknown }).login === "string"
-            ? (profile as { login: string }).login
-            : null;
-        await db.user.update({
-          where: { id: user.id },
-          data: {
-            githubUsername: login,
-            githubConnectedAt: new Date(),
-          },
-        });
+        await syncGitHubUserIdentity({ userId: user.id, account, profile });
+      }
+    },
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "github" && user.id) {
+        await syncGitHubUserIdentity({ userId: user.id, account, profile });
       }
     },
   },

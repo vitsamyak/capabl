@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import {
   BarChart3,
   BrainCircuit,
@@ -16,9 +17,12 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import { CapablLogo } from "@/components/brand/CapablLogo";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
+import { CAPABL_TYPOGRAPHY } from "@/lib/design/tokens";
+import { MOTION_SPRING } from "@/lib/motion/tokens";
 
 export interface SidebarUser {
   name?: string | null;
@@ -39,14 +43,14 @@ interface SidebarProps {
 const WORKSPACE_ITEMS = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "My Digital Twin", href: "/twin", icon: BrainCircuit },
-  { label: "Skill Assessment", href: "/assessments", icon: ClipboardCheck },
+  { label: "Skill Assessments", href: "/assessments", icon: ClipboardCheck },
   { label: "AI Interview", href: "/interview", icon: Mic },
   { label: "Coding Arena", href: "/arena", icon: Code2 },
 ];
 
 const INSIGHTS_ITEMS = [
-  { label: "Career Analytics", href: "/analytics", icon: BarChart3 },
-  { label: "Learning Roadmap", href: "/roadmap", icon: MapIcon },
+  { label: "Progress & Analytics", href: "/analytics", icon: BarChart3 },
+  { label: "Learning Plan", href: "/roadmap", icon: MapIcon },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -74,7 +78,7 @@ export function Sidebar({
       <aside
         id="sidebar"
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-screen flex-col justify-between border-r border-[#292929] bg-[#111111] p-4 transition-all duration-150",
+          "fixed left-0 top-0 z-50 flex h-screen flex-col justify-between border-r border-[#292929] bg-[#111111]/88 p-4 backdrop-blur-md transition-all duration-150",
           collapsed ? "w-[72px]" : "w-60",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
@@ -84,20 +88,17 @@ export function Sidebar({
           <div className="flex items-center justify-between px-1">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 overflow-hidden"
+              className="flex items-center overflow-hidden"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#292929] bg-[#171717] font-display text-sm font-semibold text-[#C6B99F]">
-                C
-              </div>
-              {!collapsed && (
-                <div className="flex flex-col">
-                  <span className="font-display text-base font-semibold tracking-tight text-[#F5F3EE] leading-none">
-                    CAPABL
-                  </span>
-                  <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#707070]">
-                    Digital Twin
-                  </span>
-                </div>
+              {collapsed ? (
+                <CapablLogo variant="icon" size="md" />
+              ) : (
+                <CapablLogo
+                  variant="primary"
+                  size="md"
+                  subtitle="Digital Twin"
+                  wordmarkClassName="text-base"
+                />
               )}
             </Link>
 
@@ -114,7 +115,7 @@ export function Sidebar({
               type="button"
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               onClick={onToggleCollapse}
-              className="hidden rounded-md p-1 text-[#707070] hover:bg-[#1D1D1D] hover:text-[#F5F3EE] lg:inline-flex"
+              className="hidden rounded-md p-1 text-[#8E8C86] hover:bg-[#1D1D1D] hover:text-[#F5F3EE] lg:inline-flex"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} />
@@ -140,103 +141,97 @@ export function Sidebar({
 
           {/* Navigation Groups */}
           <nav aria-label="Main Navigation" className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1">
-              {!collapsed && (
-                <span className="mb-1 px-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#707070]">
-                  Workspace
-                </span>
-              )}
-              {WORKSPACE_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.href ||
-                  pathname?.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onCloseMobile}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors duration-150",
-                      active
-                        ? "bg-[#1D1D1D] font-medium text-[#F5F3EE]"
-                        : "text-[#999999] hover:bg-[#171717] hover:text-[#F5F3EE]",
-                      collapsed && "justify-center px-0"
-                    )}
-                  >
-                    <Icon
-                      strokeWidth={1.6}
+            {(
+              [
+                { title: "Workspace", items: WORKSPACE_ITEMS },
+                { title: "Insights", items: INSIGHTS_ITEMS },
+              ] as const
+            ).map((group) => (
+              <div key={group.title} className="flex flex-col gap-1">
+                {!collapsed && (
+                  <span className={cn(CAPABL_TYPOGRAPHY.eyebrowMuted, "mb-1 px-2 text-[10px]")}>
+                    {group.title}
+                  </span>
+                )}
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    pathname === item.href ||
+                    pathname?.startsWith(`${item.href}/`);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onCloseMobile}
+                      title={collapsed ? item.label : undefined}
                       className={cn(
-                        "h-4 w-4 shrink-0",
-                        active ? "text-[#C6B99F]" : "text-current"
+                        "relative flex items-center gap-3 rounded-md px-2.5 py-2 font-display text-sm transition-colors duration-150",
+                        active
+                          ? "font-semibold text-[#F5F3EE]"
+                          : "font-medium text-[#999999] hover:bg-[#171717] hover:text-[#F5F3EE]",
+                        collapsed && "justify-center px-0"
                       )}
-                    />
-                    {!collapsed && <span>{item.label}</span>}
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col gap-1">
-              {!collapsed && (
-                <span className="mb-1 px-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#707070]">
-                  Insights
-                </span>
-              )}
-              {INSIGHTS_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.href ||
-                  pathname?.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onCloseMobile}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors duration-150",
-                      active
-                        ? "bg-[#1D1D1D] font-medium text-[#F5F3EE]"
-                        : "text-[#999999] hover:bg-[#171717] hover:text-[#F5F3EE]",
-                      collapsed && "justify-center px-0"
-                    )}
-                  >
-                    <Icon
-                      strokeWidth={1.6}
-                      className={cn(
-                        "h-4 w-4 shrink-0",
-                        active ? "text-[#C6B99F]" : "text-current"
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="sidebar-active-pill"
+                          transition={MOTION_SPRING.indicator}
+                          className="absolute inset-0 rounded-md border border-[#343434] bg-[#1D1D1D]"
+                        />
                       )}
-                    />
-                    {!collapsed && <span>{item.label}</span>}
-                  </Link>
-                );
-              })}
-            </div>
+                      {active && !collapsed && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 z-10 w-[2.5px] rounded-full bg-[#C6B99F]"
+                        />
+                      )}
+                      <Icon
+                        strokeWidth={1.6}
+                        className={cn(
+                          "relative z-10 h-4 w-4 shrink-0",
+                          active ? "text-[#C6B99F]" : "text-current"
+                        )}
+                      />
+                      {!collapsed && (
+                        <span className="relative z-10">{item.label}</span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </div>
 
         {/* Bottom Twin Status Card */}
         {!collapsed && (
-          <div className="rounded-lg border border-[#292929] bg-[#171717] p-3">
+          <div className="capabl-surface-card rounded-lg border border-[#292929] bg-[#171717] p-3">
             <div className="flex items-center justify-between text-xs">
               <span className="max-w-[118px] truncate font-medium text-[#F5F3EE]">
                 {displayName}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#91A58C]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#91A58C]" />
-                Active
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 text-[10px] font-medium tabular-nums",
+                  readiness > 0 ? "text-[#91A58C]" : "text-[#8E8C86]"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    readiness > 0 ? "bg-[#91A58C]" : "bg-[#8E8C86]"
+                  )}
+                />
+                {readiness > 0 ? `${readiness}% Ready` : "Not started"}
               </span>
             </div>
             <ProgressBar
-              value={Math.max(12, readiness)}
+              value={readiness}
               tone="champagne"
               className="mt-2.5"
             />
-            <p className="mt-2 truncate text-[11px] text-[#707070]">
-              {user?.targetRole || "Senior Full-Stack Engineer"}
+            <p className="mt-2 truncate text-[11px] text-[#8E8C86]">
+              {user?.targetRole?.trim() || "No target role set"}
             </p>
           </div>
         )}

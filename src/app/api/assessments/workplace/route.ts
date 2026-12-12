@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { aiUnavailableNextResponse } from "@/lib/ai/client";
 import { evaluateWorkplaceSubmission } from "@/lib/ai/evaluate-submission";
 import { ensureChallengesSeeded } from "@/lib/assessments/catalog";
 import {
@@ -46,6 +48,7 @@ export async function POST(req: Request) {
       select: {
         id: true,
         slug: true,
+        ownerUserId: true,
         title: true,
         kind: true,
         prompt: true,
@@ -54,7 +57,11 @@ export async function POST(req: Request) {
       },
     });
 
-    if (!challenge || challenge.kind !== "workplace") {
+    if (
+      !challenge ||
+      challenge.kind !== "workplace" ||
+      (challenge.ownerUserId && challenge.ownerUserId !== userId)
+    ) {
       return NextResponse.json(
         { error: "Workplace simulation scenario not found" },
         { status: 404 }
@@ -93,7 +100,7 @@ export async function POST(req: Request) {
         }>)
       : [];
 
-    const evaluation = await evaluateWorkplaceSubmission({
+    const evalResult = await evaluateWorkplaceSubmission({
       title: challenge.title,
       prompt: challenge.prompt,
       criteria,
@@ -102,6 +109,17 @@ export async function POST(req: Request) {
       tradeoffs: parsed.data.tradeoffs,
       executionPlan: parsed.data.executionPlan,
     });
+
+    if (!evalResult.ok) {
+      return aiUnavailableNextResponse(evalResult);
+    }
+
+    const evaluation = evalResult.data;
+    const rubricBreakdown = {
+      criteriaScores: evaluation.criteriaScores,
+      strengths: evaluation.strengths,
+      improvements: evaluation.improvements,
+    };
 
     const passedCriteriaCount = evaluation.criteriaScores.filter(
       (c) => c.score >= 65
@@ -139,6 +157,11 @@ export async function POST(req: Request) {
           totalCount: totalCriteriaCount,
           codeQualityScore: evaluation.overallScore,
           aiFeedback: evaluation.feedback,
+          aiReviewStatus: "completed",
+          aiProvider: evaluation.provider,
+          aiModel: evaluation.model,
+          provider: evaluation.provider,
+          rubricBreakdown: rubricBreakdown as unknown as Prisma.InputJsonValue,
           status,
         },
         select: {
@@ -149,6 +172,10 @@ export async function POST(req: Request) {
           totalCount: true,
           codeQualityScore: true,
           aiFeedback: true,
+          rubricBreakdown: true,
+          provider: true,
+          aiProvider: true,
+          aiModel: true,
           status: true,
           createdAt: true,
           challenge: {

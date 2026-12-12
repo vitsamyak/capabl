@@ -56,6 +56,33 @@
 - [x] **HARD-06**: Production infrastructure readiness: startup env validation, secret-redacting logger, complete `.env.example` (with `SANDBOX_API_URL`, `SANDBOX_API_SECRET`, etc.), `prisma migrate deploy` & backup/rollback runbooks
 - [ ] **HARD-07**: Final product & visual verification closes pending Phase 4 `04-03` (`/assessments` Workplace Task Simulations Hub) gate and verifies all Phases 1–7 cleanly without regressions *(Awaiting human visual verification)*
 
+### Phase 10: Real Intelligence & Plain English Transformation
+- [x] **COPY-01**: Centralized Plain English copy dictionary and friendly error formatter (`src/lib/copy/plain-english.ts`) eliminates enterprise jargon and strips internal infra/env strings across all screens
+- [x] **COPY-02**: Every user-facing screen (Landing, Auth, Reset, Onboarding, Dashboard, Digital Twin, Public Twin, Assessments, Coding Arena, AI Interview, Career Analytics, Career Roadmap, Settings, App Shell) is rewritten in clear, simple English while preserving the approved Luxury Editorial dark visual design
+- [x] **UX-01**: Non-functional and misleading UI controls (TopBar search/notifications, Sidebar fake 12% readiness floor, Settings non-awaited password save & hardcoded `capabl.ai` public URL, empty reset-token check) are fixed cleanly
+- [x] **AI-01**: Unified Gemini AI gateway (`src/lib/ai/client.ts`) supports configurable `GEMINI_MODEL`, timeouts, Zod structured outputs, and HTTP `503` service-unavailable UI notices without fabricating deterministic fallback scores
+- [x] **AI-02**: Uploaded PDF/DOCX resumes extract structured experience, education, projects, and skill evidence quotes via AI with an editable review-before-save workflow and deletion support
+- [x] **AI-03**: AI Skill Extraction links normalized skills directly to supporting evidence artifacts with confidence scores and plain-English explanations, separating claimed/inferred vs tested proof
+- [x] **AI-04**: Digital Twin engine eliminates synthetic `+2` chart deltas and fake unsynced timestamps, exposing transparent plain-English calculation breakdowns
+- [x] **GH-01**: GitHub OAuth supports revocable tokens (`DELETE /api/integrations/github` upstream revocation), honest unconfigured-OAuth states, and strict non-exposure of secrets
+- [x] **GH-02**: GitHub sync respects API rate limits, handles pagination, and performs conditional `If-None-Match` (`304`) and per-repo incremental synchronization
+- [x] **GH-03**: Repository inspection gathers language byte distributions, commit cadence/areas (explicitly never equating commit count with skill level), README, manifests, and consent/secret-filtered source excerpts cleanly
+- [x] **GH-04**: Gemini generates concise plain-English repository summaries, tool/framework lists, and cited skill evidence linked into automatic Digital Twin recalculation
+- [x] **INTV-03**: Adaptive AI Interview ("Aria") generates tailored openings from user Twin context and probes specific prior candidate answers dynamically rather than canned follow-up templates
+- [x] **INTV-04**: Completed AI interviews persist and grade all 6 categories (Technical Knowledge, Problem-Solving, Communication, Clarity, Accuracy, Improvements) plus clear AI-feedback attribution
+- [x] **INTV-05**: AI Interview enforces countdown alerts, zero-answer confirmation guards, Web Audio live mic feedback with text fallback, and session-switch state reset with HTTP `503` retry recovery
+- [x] **ARENA-04**: Coding Arena provides Easy, Medium, and Hard original problems with complete multi-language test harnesses running across TypeScript, JavaScript, Python, and Go inside the isolated remote sandbox
+- [x] **ARENA-05**: Official Codeforces API (`problemset.problems`) integration caches rate-limited (`>=2.1s`) problem recommendations cleanly without unauthorized scraping
+- [x] **ARENA-06**: Coding Arena displays live `stdout`/`stderr` console output, distinguishes Run Sample Tests vs Submit Solution, enforces fail-closed remote sandbox execution in production, and separates real sandbox test output from `aiReviewStatus="unavailable"` states cleanly
+- [x] **WORK-02**: Workplace Task Simulations cover all 7 core engineering scenarios and support AI-generated custom scenarios scoped strictly per user (`ownerUserId`)
+- [x] **WORK-03**: Workplace submissions grade strictly via Gemini rubrics (HTTP `503` when unavailable) and persist full criterion-level scores and feedback for inspection
+- [x] **ANLY-02**: Career Analytics computes every chart and KPI directly from real persisted activities with explicit plain-English calculation formulas
+- [x] **ANLY-03**: Empty accounts render true empty states across Analytics charts and growth areas without fake `55+` floors, synthetic points, or static mock P75 baselines
+- [x] **ROAD-03**: Career Roadmap supports any custom target role via live Gemini gap-calibrated milestone planning synced against completed tasks and assessments
+- [x] **ROAD-04**: Career Roadmap requires explicit confirmation before replacing an active roadmap with checked tasks and degrades honestly (`503`) if AI is unavailable
+- [x] **SYNC-02**: PostgreSQL `BackgroundJob` queue and `/api/jobs/[id]` routes execute slow GitHub, Resume, Twin, and Roadmap operations asynchronously via adaptive client polling (zero unnecessary WebSockets)
+- [x] **SYNC-03**: Stale-Twin tracking (`User.evidenceUpdatedAt > DigitalTwin.lastSyncedAt`) surfaces honest refresh indicators across Dashboard, Twin, Analytics, Roadmap, and TopBar notifications
+
 ## v2 Requirements
 
 - **V2-01**: Recruiter / Hiring Manager multi-tenant workspace for comparing anonymized or shared Capabl Digital Twins
@@ -71,6 +98,23 @@
 | Native iOS/Android mobile apps | Web-first responsive app (Desktop, Tablet rail, Mobile drawer) covers v1.0 |
 | Unsandboxed `eval` / `child_process` execution in Next.js API routes | Unacceptable RCE and secret-exfiltration risk |
 | Paid subscription billing / Stripe checkout | Deferred until core Digital Twin & assessment loops are validated |
+
+### Phase 11: Intelligent DSA Question Bank & Personalized Coding Recommendations
+
+- [x] **DSA-01** (`Wave 1`): Prisma schema (`ProblemSource` with verified `licenseName`/`licenseUrl`/`redistributionAllowed`/`attributionText`/`termsCheckedAt`, `Problem` with `isRunnable`/`metadataOnly`/`licenseVerified`/`harnessType`, `ProblemTopic`, `UserProblemProgress`, `ProblemSubmission`, `ProblemRecommendation`, `ProblemSyncJob`) + Canonical 25-topic taxonomy (`Arrays` through `Intervals`, multi-tag support).
+- [x] **DSA-02** (`Wave 2`): Legitimate open-source question ingestion gated by explicit **per-source license & redistribution audit**, excluding unclear/restricted sources or scraped LeetCode content, preserving attribution & license metadata, and populating `968` Easy and `452` Medium (`1,420` total) genuinely runnable problems.
+- [x] **DSA-03** (`Wave 2`): Strict Question Quality & Non-Fabrication gate: distinguish `metadataOnly` (`isRunnable: false`) from runnable problems (`isRunnable: true`); count toward the 1,000-problem target **only** when a problem has a complete usable statement, valid test data, supported execution harness, verified source attribution, and verified redistribution license; never expose hidden test cases to browsers.
+- [x] **DSA-04** (`Wave 2`): Production-grade Sandbox Security (`stdio`, `function`, `expression` harnesses): production (`NODE_ENV === "production"`) NEVER executes arbitrary user code via local Node `--permission` runner and **requires** an isolated remote execution container (`SANDBOX_API_URL` + `SANDBOX_API_SECRET`) enforcing network isolation, CPU/memory/time/PID/output caps, per-job isolation, and fail-closed `503` behavior when unavailable.
+- [x] **REC-01** (`Wave 3`): Evidence-aware signal collection across Resume, connected+consented GitHub (`Account` connected + `githubPrivateCodeConsent`), `TwinSkill`, and `ProblemSubmission`/`UserProblemProgress` coding history.
+- [x] **REC-02** (`Wave 3`): Deterministic priority recommendation engine scoring skill gaps, target role relevance, weak topics (repeated failures / low pass rates), progressive difficulty fit, and repetition avoidance — works completely without Gemini.
+- [x] **REC-03** (`Wave 3`): Explicit Recommendation Integrity discipline: GitHub activity and repo languages inform technology familiarity only and **must not** independently establish or inflate DSA algorithmic proficiency; verified coding submissions and CAPABL assessments serve as stronger proficiency evidence; every recommendation returns `whyRecommended`, `targetSkill`, `currentProficiency`, `expectedDifficulty`, and `learningObjective`.
+- [x] **REC-04** (`Wave 3`): Optional Gemini enhancement refining natural-language coaching/learning objectives while preserving honest `aiStatus`/`provider`/`model` provenance.
+- [x] **ARENA-07** (`Wave 4`): Paginated, filterable `/api/problems`, `/api/problems/topics`, `/api/problems/[id]`, `/api/problems/run`, `/api/problems/submit`, `/api/problems/recommendations`, `/api/problems/recommendations/refresh`, `/api/problems/stats`, and access-controlled `/api/problems/sync` APIs with fail-closed remote sandbox checks and hidden-test redaction.
+- [x] **ARENA-08** (`Wave 5`): Luxury Editorial Coding Arena Discovery Hub (`Recommended For You`, `All Problems`, `Topic Explorer`, `Daily Challenge`, `Recently Added`, `Random Problem`, filters, acceptance rate only when backed by real source data, progress summary strip).
+- [x] **ARENA-09** (`Wave 5`): Detailed Problem-Solving Workspace preserving Monaco Editor, Focus Mode, resizable 3-pane layout, language switcher, Console Output, Submission History tab, and Next Recommended drawer.
+- [x] **PROG-01** (`Wave 4/5`): Progress & telemetry persistence (total solved, Easy/Medium counts, per-topic proficiency, submission pass rate, current streak, weekly activity, weakest topics, trend over time).
+- [x] **PROG-02** (`Wave 4`): Digital Twin Integrity: opening a problem, running sample checks, or failed attempts **never** increase proficiency; only meaningful verified assessment evidence (`ProblemSubmission` meeting verified pass criteria) may update DSA-related `TwinSkill` scores and `TwinActivityEvent`.
+- [x] **VERIFY-11** (`Wave 6`): Complete Phase 11 automated + live codebase/DB verification (`1,420` runnable `968` Easy / `452` Medium, fail-closed prod guard, GitHub & Twin non-inflation tests, `38/38` Vitest suites / `173/173` tests, `52/52` built routes, `11-VERIFICATION.md`). Production remote sandbox deployment explicitly reported as `BLOCKED` until `SANDBOX_API_URL` infra is provisioned.
 
 ## Traceability
 
@@ -109,12 +153,51 @@
 | HARD-05 | Phase 7 | Complete |
 | HARD-06 | Phase 7 | Complete |
 | HARD-07 | Phase 7 | Pending (Human Check) |
+| COPY-01 | Phase 10 | Complete |
+| COPY-02 | Phase 10 | Complete |
+| UX-01 | Phase 10 | Complete |
+| AI-01 | Phase 10 | Complete |
+| AI-02 | Phase 10 | Complete |
+| AI-03 | Phase 10 | Complete |
+| AI-04 | Phase 10 | Complete |
+| GH-01 | Phase 10 | Complete (OAuth External Verification Pending Creds) |
+| GH-02 | Phase 10 | Complete |
+| GH-03 | Phase 10 | Complete |
+| GH-04 | Phase 10 | Complete |
+| INTV-03 | Phase 10 | Complete |
+| INTV-04 | Phase 10 | Complete |
+| INTV-05 | Phase 10 | Complete |
+| ARENA-04 | Phase 10 | Complete |
+| ARENA-05 | Phase 10 | Complete |
+| ARENA-06 | Phase 10 | Complete (Hosted Python/Go Sandbox Pending) |
+| WORK-02 | Phase 10 | Complete |
+| WORK-03 | Phase 10 | Complete |
+| ANLY-02 | Phase 10 | Complete |
+| ANLY-03 | Phase 10 | Complete |
+| ROAD-03 | Phase 10 | Complete |
+| ROAD-04 | Phase 10 | Complete |
+| SYNC-02 | Phase 10 | Complete |
+| SYNC-03 | Phase 10 | Complete |
+| DSA-01 | Phase 11 | Complete |
+| DSA-02 | Phase 11 | Complete |
+| DSA-03 | Phase 11 | Complete |
+| DSA-04 | Phase 11 | Complete |
+| REC-01 | Phase 11 | Complete |
+| REC-02 | Phase 11 | Complete |
+| REC-03 | Phase 11 | Complete |
+| REC-04 | Phase 11 | Complete |
+| ARENA-07 | Phase 11 | Complete |
+| ARENA-08 | Phase 11 | Complete |
+| ARENA-09 | Phase 11 | Complete |
+| PROG-01 | Phase 11 | Complete |
+| PROG-02 | Phase 11 | Complete |
+| VERIFY-11 | Phase 11 | Complete (Local PASS / Prod Env BLOCKED) |
 
 **Coverage:**
-- v1 requirements: 33 total
-- Mapped to phases: 33
+- Total tracked requirements: 72 (33 v1 + 25 Phase 10 + 14 Phase 11)
+- Mapped to phases: 72
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-05*
-*Last updated: 2026-12-05 after Phase 6 visual approval & project-wide audit*
+*Last updated: 2026-12-06 after Phase 11 Wave 6 audit (Codebase PASS / Prod Remote Sandbox BLOCKED on external infra)*

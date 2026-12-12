@@ -1,0 +1,44 @@
+{
+  "taskId": "arena-multilanguage",
+  "title": "Production-Ready Multi-Language Coding Arena Upgrade",
+  "mode": "implement",
+  "objective": "Upgrade CAPABL Coding Arena to support C, C++, Java, Python, JavaScript, TypeScript, Go, and Rust with genuine compilation/execution, problem-type harnesses, canonical verdicts, dynamic runtime verification, security isolation, and production deployment readiness.",
+  "acceptance_criteria": [
+    "Server-side language registry defines C (C17), C++ (C++20), Java (21), Python, JavaScript, TypeScript (tsc + Node), Go, and Rust with server-controlled compiler/runtime commands.",
+    "Dynamic sandbox capability verification prevents exposing unverified or unavailable languages in the UI.",
+    "Remote container runner (docker/sandbox-runner/) and optional Judge0 adapter implement real compilation, execution, stdio/function/class harnesses, timeouts, memory limits, execution time/memory reporting, and canonical verdicts.",
+    "Production mode strictly fails closed (HTTP 503) when remote sandbox is unavailable and never updates Digital Twin scores or marks submissions accepted on execution failure.",
+    "Dev-only local sandbox executes all locally verified compilers/runtimes in isolated temp directories with stripped env and zero shell invocation.",
+    "Coding Arena UI includes redesigned language selector with icons, independent per-language drafts, Monaco syntax highlighting, compilation/runtime error reporting, and preserves all existing discovery, Focus Mode, resizable panes, submissions, and Twin integrations.",
+    "Real execution test matrix passes across every locally verified runtime plus remote sandbox protocol/security/persistence tests, and production blockers are honestly documented."
+  ],
+  "non_goals": [
+    "Do not execute arbitrary user code directly inside Next.js server process or unrestricted shell.",
+    "Do not fake language support or fabricate execution/score results.",
+    "Do not claim production readiness while remote sandbox is unconfigured.",
+    "Do not modify design.zip, designImage.jpg, or existing problem statements/expected outputs."
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    ".planning/arena-multilanguage/**",
+    ".planning/STATE.md",
+    ".planning/ROADMAP.md",
+    ".planning/PRODUCTION-CHECKLIST.md",
+    ".gravitas/sessions/arena-multilanguage/**",
+    ".env.example",
+    "docker/sandbox-runner/**",
+    "src/lib/validation.ts",
+    "src/lib/env.ts",
+    "src/lib/sandbox/**",
+    "src/lib/assessments/catalog.ts",
+    "src/lib/dsa/**",
+    "src/app/api/arena/**",
+    "src/app/api/problems/**",
+    "src/app/(workspace)/arena/**",
+    "src/components/arena/**",
+    "src/components/brand/BrandIcons.tsx",
+    "tests/**"
+  ],
+  "verification": "full"
+}

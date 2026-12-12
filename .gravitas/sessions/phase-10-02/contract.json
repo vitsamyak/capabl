@@ -1,0 +1,45 @@
+{
+  "task_id": "phase-10-02",
+  "mode": "feature",
+  "objective": "Implement unified configurable Gemini AI gateway (src/lib/ai/client.ts), AI structured Resume parsing with editable user review before persistence, real AI Skill Extraction without fabricated deterministic scores, and transparent Digital Twin score formulas.",
+  "acceptance_criteria": [
+    "Gemini gateway supports configurable GEMINI_MODEL env var, AbortSignal timeouts, Zod JSON validation, and HTTP 503 unavailability mapping with zero fake heuristic fallbacks",
+    "Resume upload extracts structured education, experience, projects, and skill evidence quotes into pending_review state for user edit/approval before saving",
+    "Skill extraction links every skill to concrete artifactIds and separates Claimed/Inferred vs Verified skills cleanly",
+    "Digital Twin removes synthetic +2 deltas and fake lastSyncedAt timestamps and exposes an explicit plain-English score calculation explanation"
+  ],
+  "non_goals": [
+    "Do not hardcode retired model names without env override, do not fake scores when AI fails, and do not expose raw PII resume text publicly"
+  ],
+  "risk": "high",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "prisma/",
+    ".env.example",
+    "src/lib/env.ts",
+    "src/lib/ai/",
+    "src/lib/parsers/",
+    "src/lib/twin/",
+    "src/app/api/evidence/resume/",
+    "src/app/api/twin/",
+    "src/components/onboarding/",
+    "src/components/twin/",
+    "src/components/dashboard/",
+    "tests/",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

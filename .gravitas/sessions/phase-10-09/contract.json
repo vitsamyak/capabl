@@ -1,0 +1,34 @@
+{
+  "task_id": "phase-10-09",
+  "mode": "verify",
+  "objective": "Execute complete Phase 10 cross-wave integration verification, Judge Demo isolation & empty-start checks, external credential smoke tests, security/CSP audit, plain-English compliance verification, and build/test regression gate prior to human visual sign-off.",
+  "acceptance_criteria": [
+    "npx prisma validate, tsc --noEmit, npm run lint, full Vitest suite, and npm run build pass with zero failures or relaxed assertions",
+    "Individual Judge Demo workspaces preserve empty onboarding start, per-browser isolation, live AI when configured, honest 503 alerts when unavailable, and clean reset-to-zero",
+    "Zero fabricated fallback scorers, banned enterprise jargon, leaked secret/env names, or security regressions remain",
+    "10-VERIFICATION.md, STATE.md, ROADMAP.md, REQUIREMENTS.md, PROJECT.md, and PRODUCTION-CHECKLIST.md are fully synchronized"
+  ],
+  "non_goals": [
+    "Do not deploy to production, alter normal user accounts, or skip failing tests"
+  ],
+  "risk": "low",
+  "budget": "balanced",
+  "allowed_write_scope": [
+    "tests/phase10-integration.test.ts",
+    ".planning/",
+    ".gravitas/"
+  ],
+  "verification": "full",
+  "mandatory_phase10_rules": [
+    "Never silently substitute deterministic or fabricated results for unavailable AI inference.",
+    "Every AI-generated result must identify its actual processing status and persist provider/model metadata where appropriate.",
+    "GitHub skill extraction must use actual repository evidence, not commit counts alone.",
+    "Require explicit consent before analyzing private repository source code with an external AI provider.",
+    "Distinguish Codeforces problem metadata from actual code execution and hidden test-case evaluation; never claim Codeforces API provides execution or full test suites.",
+    "All user-facing text must use simple, professional English across loading, empty, error, success, and notification states.",
+    "Label all remaining illustrative sample content clearly.",
+    "Implement meaningful live processing states and timestamps without introducing unnecessary WebSockets.",
+    "Preserve individual Judge Demo workspace isolation and all Phase 7 security guarantees.",
+    "Clearly distinguish implemented, locally verified, externally verified, and production-deployed integrations."
+  ]
+}

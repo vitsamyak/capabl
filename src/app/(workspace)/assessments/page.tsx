@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -6,6 +7,12 @@ import {
   AssessmentsHub,
   type AssessmentChallengeSummary,
 } from "@/components/assessments/AssessmentsHub";
+
+export const metadata: Metadata = {
+  title: "Skill Assessments | CAPABL",
+  description:
+    "Solve coding challenges and realistic workplace engineering scenarios graded against weighted rubrics.",
+};
 
 export default async function AssessmentsPage() {
   const session = await auth();
@@ -17,10 +24,14 @@ export default async function AssessmentsPage() {
 
   const [challenges, submissions] = await Promise.all([
     db.assessmentChallenge.findMany({
+      where: {
+        OR: [{ ownerUserId: null }, { ownerUserId: session.user.id }],
+      },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
         slug: true,
+        ownerUserId: true,
         title: true,
         kind: true,
         difficulty: true,
@@ -42,6 +53,10 @@ export default async function AssessmentsPage() {
         timeComplexity: true,
         spaceComplexity: true,
         aiFeedback: true,
+        rubricBreakdown: true,
+        provider: true,
+        aiProvider: true,
+        aiModel: true,
         status: true,
         createdAt: true,
         challenge: {
@@ -68,6 +83,14 @@ export default async function AssessmentsPage() {
 
   const serializedSubmissions = submissions.map((s) => ({
     ...s,
+    rubricBreakdown:
+      s.rubricBreakdown && typeof s.rubricBreakdown === "object"
+        ? (s.rubricBreakdown as {
+            criteriaScores?: Array<{ name: string; score: number; summary: string }>;
+            strengths?: string[];
+            improvements?: string[];
+          })
+        : null,
     createdAt: s.createdAt.toISOString(),
   }));
 

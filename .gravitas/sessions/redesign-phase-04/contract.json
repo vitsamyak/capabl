@@ -1,0 +1,40 @@
+{
+  "task_id": "redesign-phase-04",
+  "title": "CAPABL Complete Visual Redesign — Phase 4: Interactive Practice & AI Suites",
+  "status": "in_progress",
+  "created_at": "2026-12-07T01:40:00Z",
+  "allowed_write_scope": [
+    "src/components/ui/WorkspaceInteractions.tsx",
+    "src/components/arena/CodingArenaWorkspace.tsx",
+    "src/components/assessments/AssessmentsHub.tsx",
+    "src/components/interview/InterviewWorkspace.tsx",
+    "src/components/settings/SettingsView.tsx",
+    "src/app/(workspace)/arena/page.tsx",
+    "src/app/(workspace)/assessments/page.tsx",
+    "src/app/(workspace)/interview/page.tsx",
+    "src/app/(workspace)/settings/page.tsx",
+    "tests/phase4-interactive-suites.test.ts",
+    ".planning/**",
+    ".gravitas/sessions/redesign-phase-04/**"
+  ],
+  "forbidden_write_scope": [
+    "prisma/schema.prisma",
+    "src/app/api/**",
+    "src/lib/sandbox/**",
+    "src/lib/dsa/**",
+    "src/lib/ai/**",
+    "src/lib/auth.ts",
+    "public/monaco/**",
+    "design.zip",
+    "designImage.jpg"
+  ],
+  "acceptance_criteria": [
+    "Shared WorkspaceInteractions primitives (ConfirmActionDialog, AiStatusBadge, WorkspacePanelHeader) built atop Phase 1 UI tokens",
+    "CodingArenaWorkspace redesigned with Editor Settings popover, keyboard shortcuts, Reset starter confirmation, mobile tab switcher, actual execution durationMs display, while preserving Monaco single-instance stability, Focus Mode, 3-pane resize, sandbox isolation, and hidden test protection",
+    "AssessmentsHub redesigned with KPI InteractiveCards, layoutId tabs, guided 3-section scenario completion meter, optional pre-submit review confirmation, full results rubric + strengths/improvements, and expandable Past Submissions",
+    "InterviewWorkspace redesigned with calibrated Setup panel, 5-turn Aria progress stepper, accessible Voice/Text interface, Feedback ReadinessRing + 5-axis scores + Next Steps",
+    "SettingsView organized into clean Profile/Security, Connected Accounts (with BrandIcon & confirmation dialogs), Privacy/Notifications, and Workspace/Appearance sections with dirty-state Discard & Demo Reset protections",
+    "npx prisma validate, npx tsc --noEmit, npm run lint, npm run test, and npm run build pass with zero errors",
+    "STOP cleanly after Phase 4 completion and visual preview delivery — do NOT start Phase 5"
+  ]
+}

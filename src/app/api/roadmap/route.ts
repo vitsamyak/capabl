@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { aiUnavailableNextResponse } from "@/lib/ai/client";
 import {
   getOrCreateCareerRoadmap,
   regenerateCareerRoadmap,
@@ -59,15 +60,18 @@ export async function POST(req: Request) {
       );
     }
 
-    const snapshot = await regenerateCareerRoadmap(session.user.id, {
+    const result = await regenerateCareerRoadmap(session.user.id, {
       targetRole: parsed.data.targetRole,
       weeklyHours: parsed.data.weeklyHours,
     });
-    if (!snapshot) {
+    if (!result) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
+    if ("aiUnavailable" in result) {
+      return aiUnavailableNextResponse(result.aiUnavailable);
+    }
 
-    return NextResponse.json(snapshot);
+    return NextResponse.json(result);
   } catch {
     return NextResponse.json(
       { error: "Unable to regenerate career roadmap right now." },

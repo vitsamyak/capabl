@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ensureChallengesSeeded } from "@/lib/assessments/catalog";
-import type { SandboxTestCase } from "@/lib/sandbox/runner";
+import { getCachedOrSyncCodeforcesProblems } from "@/lib/assessments/codeforces";
+import { getVerifiedSandboxCapabilities } from "@/lib/sandbox/languages";
+import {
+  isRemoteSandboxConfigured,
+  type SandboxTestCase,
+} from "@/lib/sandbox/runner";
 
 export async function GET() {
   const session = await auth();
@@ -12,7 +17,7 @@ export async function GET() {
 
   await ensureChallengesSeeded();
 
-  const [challenges, submissions] = await Promise.all([
+  const [challenges, submissions, codeforcesCatalog, sandboxCapabilities] = await Promise.all([
     db.assessmentChallenge.findMany({
       where: { kind: "coding" },
       orderBy: { createdAt: "asc" },
@@ -44,10 +49,15 @@ export async function GET() {
         timeComplexity: true,
         spaceComplexity: true,
         aiFeedback: true,
+        aiReviewStatus: true,
+        aiProvider: true,
+        aiModel: true,
         status: true,
         createdAt: true,
       },
     }),
+    getCachedOrSyncCodeforcesProblems({ limit: 18 }),
+    getVerifiedSandboxCapabilities(),
   ]);
 
   const sanitizedChallenges = challenges.map((c) => {
@@ -66,5 +76,8 @@ export async function GET() {
   return NextResponse.json({
     challenges: sanitizedChallenges,
     submissions,
+    externalPractice: codeforcesCatalog,
+    remoteSandboxEnabled: isRemoteSandboxConfigured(),
+    sandboxCapabilities,
   });
 }
