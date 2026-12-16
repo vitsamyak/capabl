@@ -14,7 +14,7 @@ export function buildContentSecurityPolicy(): string {
     "worker-src 'self' blob:",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://accounts.google.com https://github.com",
     "object-src 'none'",
   ].join("; ");
 }

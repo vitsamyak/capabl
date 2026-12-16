@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { logger } from "@/lib/logger";
 import {
   enforceRateLimit,
   RATE_LIMIT_POLICIES,
@@ -43,12 +45,16 @@ export async function POST(req: Request) {
     const { name, email, password } = parsed.data;
     const existing = await db.user.findUnique({
       where: { email },
-      select: { id: true },
+      select: { id: true, passwordHash: true },
     });
 
     if (existing) {
       return NextResponse.json(
-        { error: "An account with this email already exists." },
+        {
+          error: existing.passwordHash
+            ? "An account with this email already exists."
+            : "An account with this email already exists via Google or GitHub sign-in. Sign in with that provider or use Forgot Password to set a password.",
+        },
         { status: 409 }
       );
     }
@@ -89,7 +95,20 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ user }, { status: 201 });
-  } catch {
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 }
+      );
+    }
+
+    logger.error("auth.register_failed", {
+      message: err instanceof Error ? err.message : "unknown_error",
+    });
     return NextResponse.json(
       { error: "Unable to create account right now." },
       { status: 500 }

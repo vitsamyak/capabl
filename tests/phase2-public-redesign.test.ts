@@ -52,7 +52,11 @@ vi.mock("motion/react", async (importOriginal) => {
   };
 });
 
-import { AuthView } from "@/components/auth/AuthView";
+import {
+  AuthView,
+  mapAuthErrorMessage,
+  sanitizeCallbackUrl,
+} from "@/components/auth/AuthView";
 import { LandingHero } from "@/components/marketing/LandingHero";
 import { ProjectOverviewPresentation } from "@/components/marketing/ProjectOverviewPresentation";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
@@ -86,12 +90,24 @@ describe("Redesign Phase 2 — Public-Facing 5-Page Suite", () => {
 
   it("renders /auth with official Google & GitHub SVG icons and Judge Demo option", () => {
     const html = renderToStaticMarkup(
-      React.createElement(AuthView, { judgeDemoEnabled: true })
+      React.createElement(AuthView, {
+        judgeDemoEnabled: true,
+        googleOAuthEnabled: true,
+        githubOAuthEnabled: true,
+      })
     );
     expect(html).toContain("Continue with Google");
+    expect(html).toContain("Continue with GitHub");
     expect(html).toContain("Explore as Judge");
     expect(html).toContain("GitHub Connected");
     expect(html).not.toContain(">G</span>");
+
+    expect(mapAuthErrorMessage("OAuthAccountNotLinked")).toContain(
+      "already exists using a different sign-in method"
+    );
+    expect(sanitizeCallbackUrl("/onboarding?step=6")).toBe("/onboarding?step=6");
+    expect(sanitizeCallbackUrl("//evil.example")).toBeNull();
+    expect(sanitizeCallbackUrl("https://evil.example")).toBeNull();
   });
 
   it("renders /onboarding 8-step setup with progress bar and Save & Exit", () => {

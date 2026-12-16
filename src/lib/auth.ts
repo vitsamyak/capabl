@@ -12,6 +12,7 @@ import {
   authorizeCredentials,
   isSessionInvalidatedByPasswordReset,
 } from "@/lib/security/credentials-auth";
+import { ensureUserProvisioned } from "@/lib/security/user-provisioning";
 
 function secureAccountTokens<T extends Record<string, unknown>>(account: T): T {
   return {
@@ -42,6 +43,9 @@ const providers = [
         Google({
           clientId: process.env.GOOGLE_CLIENT_ID,
           clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          authorization: {
+            params: { prompt: "select_account" },
+          },
         }),
       ]
     : []),
@@ -84,9 +88,11 @@ const providers = [
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: encryptedAdapter,
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/auth",
+    newUser: "/onboarding",
   },
   providers,
   callbacks: {
@@ -180,12 +186,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
+    async createUser({ user }) {
+      if (user.id) {
+        await ensureUserProvisioned(user.id);
+      }
+    },
     async linkAccount({ user, account, profile }) {
       if (account.provider === "github" && user.id) {
         await syncGitHubUserIdentity({ userId: user.id, account, profile });
       }
     },
     async signIn({ user, account, profile }) {
+      if (user.id && account?.provider !== "judge-demo") {
+        await ensureUserProvisioned(user.id);
+      }
       if (account?.provider === "github" && user.id) {
         await syncGitHubUserIdentity({ userId: user.id, account, profile });
       }

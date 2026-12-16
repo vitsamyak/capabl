@@ -29,6 +29,10 @@ export default async function WorkspaceLayout({
     },
   });
 
+  if (!user) {
+    redirect("/auth");
+  }
+
   return (
     <SessionProviderWrapper>
       <AppShell
